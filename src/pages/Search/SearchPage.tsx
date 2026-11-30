@@ -1,8 +1,34 @@
 import React, { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { PRODUCTS, SEARCH_ASSETS } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
+import { getThemeTokens } from '../../theme/themeConfig';
+
+const MP_TRENDING_RECIPES = [
+  {
+    id: 'recipe-1',
+    title: 'Grilled Chicken & Avocado Salad',
+    image: '/assets/figma/mp/recipe-salad.png',
+    tags: ['15min', 'Easy', 'One-person meal'],
+    query: 'Beef',
+  },
+  {
+    id: 'recipe-2',
+    title: 'Creamy Shrimp Pasta',
+    image: '/assets/figma/mp/recipe-pasta.png',
+    tags: ['30min', 'Easy'],
+    query: 'Milk',
+  },
+  {
+    id: 'recipe-3',
+    title: 'Margherita Pizza',
+    image: '/assets/figma/mp/recipe-pizza.png',
+    tags: ['30min', 'Easy'],
+    query: 'Wine',
+  },
+];
 
 const DISCOVER_TERMS = [
   'Buy Cognac, Get 2 Bottles of Red or White Wine',
@@ -63,6 +89,9 @@ export const SearchPage: React.FC = () => {
   const searchHistory = useAppStore((s) => s.searchHistory);
   const submitSearch = useAppStore((s) => s.submitSearch);
   const clearSearchHistory = useAppStore((s) => s.clearSearchHistory);
+  const showToast = useAppStore((s) => s.showToast);
+  const appTheme = useAppStore((s) => s.appTheme);
+  const t = getThemeTokens(appTheme);
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 
   const [inputValue, setInputValue] = useState('');
@@ -73,13 +102,20 @@ export const SearchPage: React.FC = () => {
 
   const handleSearchSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const term = inputValue.trim() || 'Milk';
+    const term = inputValue.trim() || (t.isMp ? 'Beef' : 'Milk');
     submitSearch(term);
   };
 
+  const mpHeadingStyle = t.isMp
+    ? { fontFamily: t.headingFont, color: t.headingColor, fontWeight: 600 }
+    : undefined;
+
   return (
-    <div className="min-h-dvh bg-[#F7F7F7] pb-[32px]">
-      {/* Fixed Navigation Search Bar (Figma 6834:66928) */}
+    <div
+      className="min-h-dvh pb-[32px]"
+      style={{ backgroundColor: t.canvasBg }}
+    >
+      {/* Fixed Navigation Search Bar (Figma 6834:66928 WE / 9103:245730 MP) */}
       <header className="app-fixed-bar top-0 z-40 bg-white pt-[env(safe-area-inset-top)]">
         <form
           onSubmit={handleSearchSubmit}
@@ -98,10 +134,14 @@ export const SearchPage: React.FC = () => {
             />
           </button>
 
-          <div className="flex-1 h-[36px] bg-white border border-[#E0E0E0] rounded-[8px] flex items-center overflow-hidden min-w-0">
+          <div
+            className={`flex-1 h-[36px] bg-white border border-[#E0E0E0] flex items-center overflow-hidden min-w-0 ${
+              t.isMp ? 'rounded-none' : 'rounded-[8px]'
+            }`}
+          >
             <div className="flex-1 h-full flex items-center gap-[8px] pl-[12px] pr-[6px] min-w-0">
               <img
-                src={SEARCH_ASSETS.search}
+                src={t.isMp ? t.icons.search : SEARCH_ASSETS.search}
                 alt=""
                 className="w-[16px] h-[16px] shrink-0 object-contain"
               />
@@ -109,11 +149,11 @@ export const SearchPage: React.FC = () => {
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Search products"
+                placeholder={t.isMp ? 'Beef' : 'Search products'}
                 aria-label="Search products"
                 className="flex-1 min-w-0 bg-transparent text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] outline-none"
               />
-              {inputValue.length > 0 && (
+              {inputValue.length > 0 ? (
                 <button
                   type="button"
                   onClick={() => setInputValue('')}
@@ -122,13 +162,31 @@ export const SearchPage: React.FC = () => {
                 >
                   ×
                 </button>
-              )}
+              ) : t.isMp ? (
+                <button
+                  type="button"
+                  onClick={() => showToast('该功能暂未实现')}
+                  aria-label="Scan barcode"
+                  className="w-[24px] h-[24px] flex items-center justify-center shrink-0 active:opacity-70"
+                >
+                  <img
+                    src={t.icons.qrScan}
+                    alt=""
+                    className="w-[18px] h-[18px] object-contain"
+                  />
+                </button>
+              ) : null}
             </div>
 
-            <div className="h-full flex items-center pr-[4px] py-[4px] shrink-0">
+            <div className={`h-full flex items-center shrink-0 ${t.isMp ? 'pr-[2px] py-[2px]' : 'pr-[4px] py-[4px]'}`}>
               <button
                 type="submit"
-                className="h-[28px] min-w-[64px] px-[12px] rounded-[4px] bg-[#FFF6F5] text-[#E40032] text-[12px] leading-[16px] font-semibold flex items-center justify-center active:opacity-80"
+                className={
+                  t.isMp
+                    ? 'h-[30px] min-w-[64px] px-[12px] rounded-none bg-[#F2F2F2] text-[12px] leading-[16px] font-medium flex items-center justify-center active:opacity-80'
+                    : 'h-[28px] min-w-[64px] px-[12px] rounded-[4px] bg-[#FFF6F5] text-[#E40032] text-[12px] leading-[16px] font-semibold flex items-center justify-center active:opacity-80'
+                }
+                style={t.isMp ? { color: t.primary } : undefined}
               >
                 Search
               </button>
@@ -142,12 +200,20 @@ export const SearchPage: React.FC = () => {
             className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
           >
             <img
-              src={SEARCH_ASSETS.cartEntry}
+              src={t.isMp ? t.icons.tabCart : SEARCH_ASSETS.cartEntry}
               alt=""
-              className="w-[28px] h-[28px] object-contain"
+              className={t.isMp ? 'w-[22px] h-[22px] object-contain' : 'w-[28px] h-[28px] object-contain'}
+              style={t.isMp ? { filter: 'brightness(0)' } : undefined}
             />
             {cartCount > 0 && (
-              <span className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full bg-[#FFCF00] border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center">
+              <span
+                className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full border border-white text-[9px] leading-[12px] font-medium flex items-center justify-center"
+                style={
+                  t.isMpOpt1
+                    ? { backgroundColor: t.accentBlue, color: t.gold }
+                    : { backgroundColor: '#FFCF00', color: '#1A1A1A' }
+                }
+              >
                 {cartCount > 99 ? '99+' : cartCount}
               </span>
             )}
@@ -155,13 +221,16 @@ export const SearchPage: React.FC = () => {
         </form>
       </header>
 
-      {/* Main Search Entry Content (Figma 5908:440003) */}
-      <div className="pt-[56px] px-[12px] flex flex-col gap-[16px]">
+      {/* Main Search Entry Content (Figma 5908:440003 WE / 9103:245730 MP) */}
+      <div className={`pt-[56px] flex flex-col gap-[16px] ${t.isMp ? 'px-[16px]' : 'px-[12px]'}`}>
         {/* Search History — Hidden completely when empty per Figma sticky note 8021:103680 */}
         {searchHistory.length > 0 && (
           <section className="flex flex-col gap-[8px]">
             <div className="h-[40px] py-[8px] flex items-center justify-between">
-              <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+              <h2
+                className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                style={mpHeadingStyle}
+              >
                 Search history
               </h2>
               <button
@@ -196,7 +265,10 @@ export const SearchPage: React.FC = () => {
         {/* Discover Section (Figma 5908:440020) */}
         <section className="flex flex-col gap-[8px]">
           <div className="h-[40px] py-[8px] flex items-center justify-between">
-            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+            <h2
+              className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+              style={mpHeadingStyle}
+            >
               Discover
             </h2>
           </div>
@@ -215,7 +287,59 @@ export const SearchPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Ranking Horizontal Carousel (Figma 8506:124186) */}
+        {/* MP: Trending Recipes (Figma 9103:245730) | WE: Ranking Horizontal Carousel */}
+        {t.isMp ? (
+          <section className="flex flex-col gap-[10px] pt-[4px]">
+            <div className="h-[40px] flex items-center justify-between">
+              <h2
+                className="text-[16px] leading-[24px] font-semibold"
+                style={mpHeadingStyle}
+              >
+                Trending Recipes
+              </h2>
+              <button
+                type="button"
+                onClick={() => showToast('该功能暂未实现')}
+                aria-label="View all recipes"
+                className="w-[24px] h-[24px] flex items-center justify-center text-[#1A1A1A] active:opacity-60"
+              >
+                <ArrowRight className="w-[18px] h-[18px]" strokeWidth={1.6} />
+              </button>
+            </div>
+
+            <div className="-mx-[16px] px-[16px] flex gap-[12px] overflow-x-auto no-scrollbar pb-[4px]">
+              {MP_TRENDING_RECIPES.map((recipe) => (
+                <button
+                  key={recipe.id}
+                  type="button"
+                  onClick={() => submitSearch(recipe.query)}
+                  className="w-[144px] shrink-0 text-left flex flex-col active:opacity-85 transition-opacity"
+                >
+                  <div className="w-[144px] h-[96px] overflow-hidden bg-[#EAE6DE] shrink-0">
+                    <img
+                      src={recipe.image}
+                      alt={recipe.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <p className="mt-[10px] text-[14px] leading-[19px] font-medium text-[#1A1A1A] line-clamp-2">
+                    {recipe.title}
+                  </p>
+                  <div className="mt-[8px] flex flex-wrap gap-[6px]">
+                    {recipe.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-[6px] py-[2px] border border-[#D4D4D4] text-[11px] leading-[16px] text-[#5E5E5E] bg-transparent rounded-none"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : (
         <section className="-mx-[12px] px-[12px] py-[12px] flex gap-[12px] overflow-x-auto no-scrollbar">
           {/* Card 1: Trending picks (Figma 8506:124187) */}
           <div
@@ -355,6 +479,7 @@ export const SearchPage: React.FC = () => {
             </div>
           </div>
         </section>
+        )}
       </div>
     </div>
   );

@@ -266,7 +266,14 @@ export function computePricingSummary(
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-const MP_ALLOWED_PAGES = new Set<RoutePage>(['home', 'categories', 'cart', 'pdp']);
+const MP_ALLOWED_PAGES = new Set<RoutePage>([
+  'home',
+  'categories',
+  'cart',
+  'pdp',
+  'search',
+  'search-results',
+]);
 
 function getInitialThemeFromUrl(): AppTheme {
   if (typeof window === 'undefined') return 'we';
@@ -589,10 +596,6 @@ export const useAppStore = create<AppState>()(
 
       submitSearch: (query) => {
         const state = get();
-        if (state.appTheme !== 'we') {
-          state.showToast('该功能暂未实现');
-          return;
-        }
         const cleaned = query.trim();
         if (!cleaned) return;
         const deduped = [

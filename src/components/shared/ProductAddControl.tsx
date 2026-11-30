@@ -79,7 +79,10 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
             addToCart(productId, 1, resolvedVariantId);
           }}
           className={`w-full h-[28px] rounded-[2px] border bg-white text-[12px] font-medium inline-flex items-center justify-center gap-1 active:opacity-80 transition-colors ${className}`}
-          style={{ borderColor: t.primary, color: t.primary }}
+          style={{
+            borderColor: t.isMpOpt1 ? t.accentBlue : t.primary,
+            color: t.isMpOpt1 ? t.accentBlue : t.primary,
+          }}
         >
           <Plus className="w-[13px] h-[13px]" strokeWidth={2} />
           <span>Add</span>
@@ -102,7 +105,12 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         >
           <Minus className="w-[13px] h-[13px]" strokeWidth={2.2} />
         </button>
-        <span className="text-[12px] font-semibold text-[#1A1A1A] tabular-nums">{qty}</span>
+        <span
+          className="text-[12px] font-semibold tabular-nums"
+          style={{ color: t.isMpOpt1 ? t.accentBlue : '#1A1A1A' }}
+        >
+          {qty}
+        </span>
         <button
           type="button"
           aria-label="Increase quantity"
@@ -148,9 +156,11 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         <span
           className="w-[24px] h-[24px] rounded-[4px] inline-flex items-center justify-center"
           style={
-            t.isMp
-              ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
-              : { backgroundColor: '#E40032', color: '#FFFFFF' }
+            t.isMpOpt1
+              ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.accentBlue}`, color: t.accentBlue, borderRadius: '2px' }
+              : t.isMpBefore
+                ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
+                : { backgroundColor: '#E40032', color: '#FFFFFF' }
           }
         >
           <Plus className="w-[15px] h-[15px]" strokeWidth={2.2} />
@@ -184,7 +194,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
               : t.isMpOpt1
                 ? {
                     backgroundColor: t.accentBlue,
-                    color: '#FFFFFF',
+                    color: t.gold,
                     borderRadius: '2px',
                   }
                 : {
@@ -216,9 +226,11 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         }}
         className="w-[24px] h-[24px] inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
         style={
-          t.isMpBefore
-            ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
-            : { backgroundColor: t.isMpOpt1 ? t.accentBlue : t.primary, color: '#FFFFFF', borderRadius: t.isMp ? '2px' : '4px' }
+          t.isMpOpt1
+            ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.accentBlue}`, color: t.accentBlue, borderRadius: '2px' }
+            : t.isMpBefore
+              ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
+              : { backgroundColor: t.primary, color: '#FFFFFF', borderRadius: '4px' }
         }
       >
         <Minus className="w-[15px] h-[15px]" strokeWidth={2.2} />
@@ -235,9 +247,11 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         }}
         className="w-[24px] h-[24px] inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
         style={
-          t.isMpBefore
-            ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
-            : { backgroundColor: t.isMpOpt1 ? t.accentBlue : t.primary, color: '#FFFFFF', borderRadius: t.isMp ? '2px' : '4px' }
+          t.isMpOpt1
+            ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.accentBlue}`, color: t.accentBlue, borderRadius: '2px' }
+            : t.isMpBefore
+              ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
+              : { backgroundColor: t.primary, color: '#FFFFFF', borderRadius: '4px' }
         }
       >
         <Plus className="w-[15px] h-[15px]" strokeWidth={2.2} />

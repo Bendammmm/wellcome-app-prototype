@@ -1,5 +1,7 @@
 import React from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
+import { useAppStore } from '../../store/useAppStore';
+import { getThemeTokens } from '../../theme/themeConfig';
 
 interface QuantityStepperProps {
   value: number;
@@ -21,15 +23,23 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
   size = 'sm',
   showTrashOnOne = false,
 }) => {
+  const appTheme = useAppStore((s) => s.appTheme);
+  const t = getThemeTokens(appTheme);
+
   const btnCls =
     size === 'md'
-      ? 'w-[36px] h-[36px] rounded-[6px]'
-      : 'w-[24px] h-[24px] rounded-[4px]';
+      ? t.isMp
+        ? 'w-[36px] h-[36px] rounded-[2px]'
+        : 'w-[36px] h-[36px] rounded-[6px]'
+      : t.isMp
+        ? 'w-[24px] h-[24px] rounded-[2px]'
+        : 'w-[24px] h-[24px] rounded-[4px]';
   const numCls =
     size === 'md'
       ? 'w-[36px] h-[36px] text-[16px] leading-[36px]'
       : 'w-[32px] h-[24px] text-[16px] leading-[24px]';
   const iconCls = size === 'md' ? 'w-[18px] h-[18px]' : 'w-[16px] h-[16px]';
+  const textColor = t.isMpOpt1 ? t.accentBlue : '#1A1A1A';
 
   const canDecrease = value > min;
 
@@ -43,7 +53,8 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           e.stopPropagation();
           if (canDecrease) onChange(value - 1);
         }}
-        className={`${btnCls} bg-[#F7F7F7] text-[#1A1A1A] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5] disabled:opacity-35`}
+        className={`${btnCls} bg-[#F7F7F7] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5] disabled:opacity-35`}
+        style={{ color: textColor }}
       >
         {showTrashOnOne && value === 1 ? (
           <Trash2 className={iconCls} strokeWidth={1.8} />
@@ -51,7 +62,10 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           <Minus className={iconCls} strokeWidth={2} />
         )}
       </button>
-      <span className={`${numCls} text-center font-normal text-[#1A1A1A] tabular-nums`}>
+      <span
+        className={`${numCls} text-center font-normal tabular-nums`}
+        style={{ color: textColor }}
+      >
         {value}
       </span>
       <button
@@ -61,7 +75,8 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           e.stopPropagation();
           onChange(value + 1);
         }}
-        className={`${btnCls} bg-[#F7F7F7] text-[#1A1A1A] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5]`}
+        className={`${btnCls} bg-[#F7F7F7] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5]`}
+        style={{ color: textColor }}
       >
         <Plus className={iconCls} strokeWidth={2} />
       </button>

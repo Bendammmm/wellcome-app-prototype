@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PRODUCTS, SEARCH_ASSETS } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { FilterDrawer, productMatchesFilterOption } from './FilterDrawer';
+import { getThemeTokens } from '../../theme/themeConfig';
 import type { Product } from '../../types';
 
 type SortMode = 'relevance' | 'sales' | 'price_asc' | 'price_desc';
@@ -88,7 +90,14 @@ export const SearchResultsPage: React.FC = () => {
   const searchQuery = useAppStore((s) => s.searchQuery);
   const submitSearch = useAppStore((s) => s.submitSearch);
   const showToast = useAppStore((s) => s.showToast);
+  const appTheme = useAppStore((s) => s.appTheme);
+  const t = getThemeTokens(appTheme);
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
+
+  const mpActiveColor = t.isMpOpt1 ? t.accentBlue : t.primary;
+  const mpHeadingStyle = t.isMp
+    ? { fontFamily: t.headingFont, color: t.headingColor, fontWeight: 600 }
+    : undefined;
 
   const [inputValue, setInputValue] = useState(searchQuery);
   const [sortMode, setSortMode] = useState<SortMode>('relevance');
@@ -194,7 +203,7 @@ export const SearchResultsPage: React.FC = () => {
         : SEARCH_ASSETS.sortPrice;
 
   return (
-    <div className="min-h-dvh bg-[#F7F7F7] pb-[36px]">
+    <div className="min-h-dvh pb-[36px]" style={{ backgroundColor: t.canvasBg }}>
       {/* Sticky Header: Navigation search bar + Filter bar (Figma 8506:261799 + Sticky note 8506:261761) */}
       <header className="app-fixed-bar top-0 z-40 bg-white pt-[env(safe-area-inset-top)]">
         {/* Navigation row (h-[48px]) */}
@@ -215,9 +224,13 @@ export const SearchResultsPage: React.FC = () => {
             />
           </button>
 
-          <div className="flex-1 h-[36px] bg-white border border-[#E0E0E0] rounded-[8px] flex items-center pl-[12px] pr-[8px] gap-[8px] min-w-0">
+          <div
+            className={`flex-1 h-[36px] bg-white border border-[#E0E0E0] flex items-center pl-[12px] pr-[8px] gap-[8px] min-w-0 ${
+              t.isMp ? 'rounded-none' : 'rounded-[8px]'
+            }`}
+          >
             <img
-              src={SEARCH_ASSETS.search}
+              src={t.isMp ? t.icons.search : SEARCH_ASSETS.search}
               alt=""
               className="w-[16px] h-[16px] shrink-0 object-contain"
             />
@@ -251,12 +264,20 @@ export const SearchResultsPage: React.FC = () => {
             className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
           >
             <img
-              src={SEARCH_ASSETS.cartEntry}
+              src={t.isMp ? t.icons.tabCart : SEARCH_ASSETS.cartEntry}
               alt=""
-              className="w-[28px] h-[28px] object-contain"
+              className={t.isMp ? 'w-[22px] h-[22px] object-contain' : 'w-[28px] h-[28px] object-contain'}
+              style={t.isMp ? { filter: 'brightness(0)' } : undefined}
             />
             {cartCount > 0 && (
-              <span className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full bg-[#FFCF00] border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center">
+              <span
+                className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full border border-white text-[9px] leading-[12px] font-medium flex items-center justify-center"
+                style={
+                  t.isMpOpt1
+                    ? { backgroundColor: t.accentBlue, color: t.gold }
+                    : { backgroundColor: '#FFCF00', color: '#1A1A1A' }
+                }
+              >
                 {cartCount > 99 ? '99+' : cartCount}
               </span>
             )}
@@ -275,10 +296,13 @@ export const SearchResultsPage: React.FC = () => {
                 type="button"
                 onClick={() => setSortMode('relevance')}
                 className={`h-[40px] px-[8px] flex items-center justify-center text-[14px] leading-[20px] whitespace-nowrap ${
-                  sortMode === 'relevance'
-                    ? 'font-semibold text-[#E40032]'
-                    : 'font-normal text-[#1A1A1A]'
+                  sortMode === 'relevance' ? 'font-semibold' : 'font-normal text-[#1A1A1A]'
                 }`}
+                style={
+                  sortMode === 'relevance'
+                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
+                    : undefined
+                }
               >
                 Relevance
               </button>
@@ -287,10 +311,13 @@ export const SearchResultsPage: React.FC = () => {
                 type="button"
                 onClick={() => setSortMode('sales')}
                 className={`h-[40px] px-[8px] flex items-center justify-center text-[14px] leading-[20px] whitespace-nowrap ${
-                  sortMode === 'sales'
-                    ? 'font-semibold text-[#E40032]'
-                    : 'font-normal text-[#1A1A1A]'
+                  sortMode === 'sales' ? 'font-semibold' : 'font-normal text-[#1A1A1A]'
                 }`}
+                style={
+                  sortMode === 'sales'
+                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
+                    : undefined
+                }
               >
                 Sales
               </button>
@@ -300,27 +327,57 @@ export const SearchResultsPage: React.FC = () => {
                 onClick={handlePriceSortClick}
                 className={`h-[40px] px-[8px] flex items-center justify-center gap-[2px] text-[14px] leading-[20px] whitespace-nowrap ${
                   sortMode === 'price_asc' || sortMode === 'price_desc'
-                    ? 'font-semibold text-[#E40032]'
+                    ? 'font-semibold'
                     : 'font-normal text-[#1A1A1A]'
                 }`}
+                style={
+                  sortMode === 'price_asc' || sortMode === 'price_desc'
+                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
+                    : undefined
+                }
               >
                 <span>Price</span>
-                <img
-                  src={priceSortIcon}
-                  alt=""
-                  className="w-[14px] h-[14px] object-contain"
-                />
+                {t.isMp ? (
+                  <span className="inline-flex flex-col -space-y-[4px] ml-[1px]">
+                    <ChevronUp
+                      className="w-[10px] h-[10px]"
+                      strokeWidth={2.4}
+                      style={{
+                        color: sortMode === 'price_asc' ? mpActiveColor : '#B8B8B8',
+                      }}
+                    />
+                    <ChevronDown
+                      className="w-[10px] h-[10px]"
+                      strokeWidth={2.4}
+                      style={{
+                        color: sortMode === 'price_desc' ? mpActiveColor : '#B8B8B8',
+                      }}
+                    />
+                  </span>
+                ) : (
+                  <img
+                    src={priceSortIcon}
+                    alt=""
+                    className="w-[14px] h-[14px] object-contain"
+                  />
+                )}
               </button>
             </div>
 
             <button
               type="button"
-              onClick={() => setFilterDrawerOpen(true)}
+              onClick={() => {
+                if (t.isMp) {
+                  showToast('该功能暂未实现');
+                  return;
+                }
+                setFilterDrawerOpen(true);
+              }}
               className="w-[84px] h-[40px] px-[8px] flex items-center justify-center gap-[2px] shrink-0"
             >
               <img
                 src={
-                  activeDrawerFilterCount > 0
+                  activeDrawerFilterCount > 0 && !t.isMp
                     ? SEARCH_ASSETS.filterActive
                     : SEARCH_ASSETS.filter
                 }
@@ -329,8 +386,13 @@ export const SearchResultsPage: React.FC = () => {
               />
               <span
                 className={`text-[14px] leading-[20px] font-normal whitespace-nowrap ${
-                  activeDrawerFilterCount > 0 ? 'text-[#E40032]' : 'text-[#1A1A1A]'
+                  activeDrawerFilterCount > 0 ? '' : 'text-[#1A1A1A]'
                 }`}
+                style={
+                  activeDrawerFilterCount > 0
+                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
+                    : undefined
+                }
               >
                 Filter
               </span>
@@ -361,9 +423,17 @@ export const SearchResultsPage: React.FC = () => {
                   className="flex flex-col items-center gap-[2px] shrink-0"
                 >
                   <div
-                    className={`relative w-[64px] h-[64px] rounded-[4px] bg-white overflow-hidden border transition-colors ${
-                      selected ? 'border-[#E40032] bg-[#FFF6F5]' : 'border-transparent'
-                    }`}
+                    className={`relative w-[64px] h-[64px] bg-white overflow-hidden border transition-colors ${
+                      t.isMp ? 'rounded-none' : 'rounded-[4px]'
+                    } ${!selected ? 'border-transparent' : ''}`}
+                    style={
+                      selected
+                        ? {
+                            borderColor: t.isMp ? mpActiveColor : '#E40032',
+                            backgroundColor: t.isMp ? t.primarySoftBg : '#FFF6F5',
+                          }
+                        : undefined
+                    }
                   >
                     <img
                       src={qf.image}
@@ -372,9 +442,14 @@ export const SearchResultsPage: React.FC = () => {
                     />
                   </div>
                   <span
-                    className={`py-[4px] text-[10px] leading-[14px] font-medium whitespace-nowrap ${
-                      selected ? 'text-[#E40032] font-semibold' : 'text-[#1A1A1A]'
+                    className={`py-[4px] text-[10px] leading-[14px] whitespace-nowrap ${
+                      selected ? 'font-semibold' : 'font-medium text-[#1A1A1A]'
                     }`}
+                    style={
+                      selected
+                        ? { color: t.isMp ? mpActiveColor : '#E40032' }
+                        : undefined
+                    }
                   >
                     {qf.label}
                   </span>
@@ -402,9 +477,16 @@ export const SearchResultsPage: React.FC = () => {
 
               {/* Inline "Do you mean..." Card (Figma 5923:73226) */}
               {isMilkContext && (
-                <div className="bg-white rounded-[8px] p-[8px] flex flex-col gap-[8px] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                <div
+                  className={`bg-white p-[8px] flex flex-col gap-[8px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] ${
+                    t.isMp ? 'rounded-none' : 'rounded-[8px]'
+                  }`}
+                >
                   <div className="py-[4px]">
-                    <h3 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+                    <h3
+                      className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                      style={mpHeadingStyle}
+                    >
                       Do you mean...
                     </h3>
                   </div>
@@ -414,7 +496,9 @@ export const SearchResultsPage: React.FC = () => {
                         key={item.term}
                         type="button"
                         onClick={() => submitSearch(item.term)}
-                        className="bg-[#F7F7F7] h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] text-[#1A1A1A] flex items-center justify-center active:bg-[#EAEAEA] transition-colors"
+                        className={`h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] text-[#1A1A1A] flex items-center justify-center active:bg-[#EAEAEA] transition-colors ${
+                          t.isMp ? 'bg-[#F7F5F0]' : 'bg-[#F7F7F7]'
+                        }`}
                       >
                         {item.boldPart ? (
                           item.boldFirst ? (
@@ -457,7 +541,10 @@ export const SearchResultsPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex flex-col gap-[4px]">
-                  <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+                  <h2
+                    className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                    style={mpHeadingStyle}
+                  >
                     Can&apos;t find it? Tell us what you need.
                   </h2>
                   <p className="text-[12px] leading-[16px] font-normal text-[#969696]">
@@ -468,9 +555,17 @@ export const SearchResultsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() =>
-                      showToast("Thanks! We've logged your product request.")
+                      showToast(
+                        t.isMp
+                          ? '该功能暂未实现'
+                          : "Thanks! We've logged your product request."
+                      )
                     }
-                    className="bg-[#E40032] h-[32px] px-[12px] rounded-[4px] text-white text-[12px] leading-[16px] font-semibold flex items-center justify-center active:opacity-90"
+                    className="h-[32px] px-[12px] text-white text-[12px] leading-[16px] font-semibold flex items-center justify-center active:opacity-90"
+                    style={{
+                      backgroundColor: t.isMp ? t.primary : '#E40032',
+                      borderRadius: t.isMp ? t.ctaRadius : '4px',
+                    }}
                   >
                     Contact Us
                   </button>
@@ -481,7 +576,8 @@ export const SearchResultsPage: React.FC = () => {
                         setActiveQuickFilter(null);
                         setSelectedFilters({});
                       }}
-                      className="text-[12px] leading-[16px] font-semibold text-[#E40032] underline"
+                      className="text-[12px] leading-[16px] font-semibold underline"
+                      style={{ color: t.isMp ? mpActiveColor : '#E40032' }}
                     >
                       Clear active filters
                     </button>
@@ -493,15 +589,37 @@ export const SearchResultsPage: React.FC = () => {
             {/* You May Like 2-Column Feed (Figma 5923:79481) */}
             <section className="w-full px-[8px] flex flex-col gap-[8px]">
               <div className="px-[8px] py-[12px]">
-                <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+                <h2
+                  className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                  style={mpHeadingStyle}
+                >
                   You May Like
                 </h2>
               </div>
-              <div className="grid grid-cols-2 gap-[8px]">
-                {youMayLikeProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} variant="grid" />
-                ))}
-              </div>
+              {t.isMp ? (
+                <div className="flex gap-[8px] items-start">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+                    {youMayLikeProducts
+                      .filter((_, i) => i % 2 === 0)
+                      .map((product) => (
+                        <ProductCard key={product.id} product={product} variant="grid" />
+                      ))}
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+                    {youMayLikeProducts
+                      .filter((_, i) => i % 2 === 1)
+                      .map((product) => (
+                        <ProductCard key={product.id} product={product} variant="grid" />
+                      ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-[8px]">
+                  {youMayLikeProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} variant="grid" />
+                  ))}
+                </div>
+              )}
             </section>
           </div>
         )}
