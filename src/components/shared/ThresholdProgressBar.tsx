@@ -39,8 +39,8 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
 
   const accentTextColor = t.isMpOpt1 ? '#28443C' : t.isMpBefore ? '#155D2D' : '#E40032';
   const barColor = t.isMpOpt1 ? '#28443C' : t.isMpBefore ? '#155D2D' : '#FF5800';
-  const bgColor = t.isMpOpt1 ? '#F7F5F0' : t.isMpBefore ? '#FFFFFF' : '#FFF2EB';
-  const borderColor = t.isMpOpt1 ? '#E6E2D8' : t.isMpBefore ? '#EAEAEA' : '#FFE4D6';
+  const bgColor = t.isMp ? '#FFFFFF' : '#FFF2EB';
+  const borderColor = t.isMp ? '#EAEAEA' : '#FFE4D6';
 
   const renderMessage = () => {
     if (!meetsMinimum) {
@@ -159,7 +159,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
       className={`w-full px-3 py-2 flex items-center gap-2 text-left transition-colors ${className}`}
       style={{
         backgroundColor: bgColor,
-        borderTop: t.isMpOpt1 ? '1px solid #E6E2D8' : undefined,
+        borderTop: t.isMp ? '1px solid #EAEAEA' : undefined,
       }}
     >
       <div

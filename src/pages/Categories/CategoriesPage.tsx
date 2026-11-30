@@ -278,7 +278,7 @@ export const CategoriesPage: React.FC = () => {
       {/* 2. Top Category Icons Bar + View all (Figma 5892:437602) */}
       <section
         className="relative border-b border-[#E0E0E0]"
-        style={{ backgroundColor: t.isMp ? t.canvasBg : '#FFFFFF' }}
+        style={{ backgroundColor: t.isMpOpt1 ? t.canvasBg : '#FFFFFF' }}
       >
         <div className="px-[8px] py-[8px] pr-[64px] flex items-start gap-[4px] overflow-x-auto no-scrollbar">
           {TOP_CATEGORIES.map((cat) => {
@@ -327,7 +327,7 @@ export const CategoriesPage: React.FC = () => {
             setExpandOpen((o) => !o);
           }}
           className="absolute right-0 inset-y-0 w-[62px] shadow-[-6px_0_10px_-2px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-[2px] px-[6px]"
-          style={{ backgroundColor: t.isMp ? t.canvasBg : '#FFFFFF' }}
+          style={{ backgroundColor: t.isMpOpt1 ? t.canvasBg : '#FFFFFF' }}
         >
           <span className="text-[12px] leading-[16px] font-semibold text-[#666666] whitespace-nowrap">
             View all

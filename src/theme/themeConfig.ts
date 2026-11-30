@@ -139,7 +139,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       headingFont: "'Lora', Georgia, serif",
       heroFont: "'Lora', Georgia, serif",
       feedTabActive: '#28443C',
-      thresholdBg: '#F7F5F0',
+      thresholdBg: '#FFFFFF',
       thresholdAccent: '#28443C',
       tabBarBg: '#28443C',
       tabBarActive: '#DDB97D',
