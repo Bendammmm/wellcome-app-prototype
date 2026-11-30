@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/mp",
+      "destination": "/mp.html"
+    },
+    {
+      "source": "/mp-before",
+      "destination": "/mp.html"
+    },
+    {
+      "source": "/mp/(.*)",
+      "destination": "/mp.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

@@ -8,4 +8,12 @@ export default defineConfig({
     host: true,
     port: 5173,
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        mp: 'mp.html',
+      },
+    },
+  },
 })
