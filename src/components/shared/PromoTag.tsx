@@ -48,8 +48,8 @@ export const PromoTag: React.FC<PromoTagProps> = ({
       <span
         className={`inline-flex items-center justify-center border text-[10px] font-semibold leading-[12px] px-1.5 py-[1px] rounded-[3px] ${className}`}
         style={{
-          borderColor: t.priceColor,
-          color: t.priceColor,
+          borderColor: t.primary,
+          color: t.primary,
           backgroundColor: t.brand50,
         }}
       >
@@ -76,7 +76,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
         className={`inline-flex items-center gap-1 h-[18px] text-[11px] font-medium leading-[16px] px-[6px] rounded-[2px] whitespace-nowrap ${className}`}
         style={{
           backgroundColor: t.primarySoftBg,
-          color: t.priceColor,
+          color: t.primary,
         }}
       >
         {applied && (

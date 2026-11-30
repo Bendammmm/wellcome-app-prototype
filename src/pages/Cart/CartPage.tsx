@@ -440,9 +440,11 @@ export const CartPage: React.FC = () => {
               }}
             />
             <span className="font-semibold shrink-0">
-              {isDelivery ? 'Delivery' : 'Click & Collect'}
+              {isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
             </span>
-            <span className="truncate text-[#3D3D3D]">{navLocation}</span>
+            <span className="truncate text-[#3D3D3D]">
+              {t.isTc ? '至 笑笑廣場' : navLocation}
+            </span>
             <img src={ICONS.chevronDown} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
           </button>
 

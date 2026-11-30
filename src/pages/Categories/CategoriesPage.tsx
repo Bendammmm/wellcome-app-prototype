@@ -438,7 +438,7 @@ export const CategoriesPage: React.FC = () => {
                 </span>
                 <p
                   className="text-[11px] leading-[14px] text-white/95 font-normal"
-                  style={t.isMp ? { fontFamily: t.heroFont } : undefined}
+                  style={t.isMp ? { fontFamily: t.adHeroFont } : undefined}
                 >
                   A great evening, beautifully simple.
                 </p>

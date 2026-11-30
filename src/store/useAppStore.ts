@@ -278,6 +278,7 @@ const MP_ALLOWED_PAGES = new Set<RoutePage>([
 function getInitialThemeFromUrl(): AppTheme {
   if (typeof window === 'undefined') return 'we';
   const pathname = window.location.pathname.toLowerCase();
+  if (pathname.startsWith('/mp-before-tc')) return 'mp-before-tc';
   if (pathname.startsWith('/mp-before')) return 'mp-before';
   if (pathname.startsWith('/mp-tc')) return 'mp-opt1-tc';
   if (pathname.startsWith('/mp')) return 'mp-opt1';
@@ -293,9 +294,11 @@ function syncBrowserThemeMeta(theme: AppTheme) {
       ? '/mp-tc'
       : theme === 'mp-opt1'
         ? '/mp'
-        : theme === 'mp-before'
-          ? '/mp-before'
-          : '/';
+        : theme === 'mp-before-tc'
+          ? '/mp-before-tc'
+          : theme === 'mp-before'
+            ? '/mp-before'
+            : '/';
   const url = new URL(window.location.href);
   url.pathname = targetPath;
   url.searchParams.delete('theme');

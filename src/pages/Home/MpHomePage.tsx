@@ -560,7 +560,7 @@ export const MpHomePage: React.FC = () => {
             <div className="w-[18px] h-[1px] bg-white/55" />
             <h1
               className="text-[20px] leading-[26px] font-normal text-white"
-              style={{ fontFamily: t.heroFont }}
+              style={{ fontFamily: t.adHeroFont }}
             >
               A great evening,
               <br />
@@ -839,7 +839,7 @@ export const MpHomePage: React.FC = () => {
                   <div>
                     <span
                       className="inline-block px-2.5 py-1 text-[14px] leading-[18px] font-semibold text-white transition-colors"
-                      style={{ backgroundColor: t.sage, fontFamily: t.heroFont }}
+                      style={{ backgroundColor: t.sage, fontFamily: t.adHeroFont }}
                     >
                       Fresh pre-order
                     </span>
@@ -847,7 +847,7 @@ export const MpHomePage: React.FC = () => {
                   <div>
                     <h2
                       className="text-[24px] leading-[28px] font-normal text-white"
-                      style={{ fontFamily: t.heroFont, color: '#FFFFFF' }}
+                      style={{ fontFamily: t.adHeroFont, color: '#FFFFFF' }}
                     >
                       Bring Home,
                       <br />
@@ -877,14 +877,14 @@ export const MpHomePage: React.FC = () => {
                             className="absolute top-0 left-0 px-1.5 py-0.5 text-[9px] font-semibold text-white"
                             style={{ backgroundColor: t.primary }}
                           >
-                            Signature
+                            {tc('Signature', t.isTc)}
                           </span>
                         )}
                       </div>
                       <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
                         <div>
                           <p className="text-[12px] leading-[16px] font-normal text-[#1A1A1A] line-clamp-2">
-                            {p.name}
+                            {tc(p.name, t.isTc)}
                           </p>
                           {/* Reserved promo-tag slot so card height stays uniform */}
                           <div className="h-[20px] flex items-center mt-0.5" />
@@ -922,7 +922,7 @@ export const MpHomePage: React.FC = () => {
                 <div className="h-[168px] flex flex-col justify-end space-y-2.5">
                   <h2
                     className="text-[22px] leading-[24px] font-normal text-[#DED6C9]"
-                    style={{ fontFamily: t.heroFont, color: '#DED6C9' }}
+                    style={{ fontFamily: t.adHeroFont, color: '#DED6C9' }}
                   >
                     Good Company
                     <br />
@@ -952,7 +952,7 @@ export const MpHomePage: React.FC = () => {
                       <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
                         <div>
                           <p className="text-[12px] leading-[16px] font-normal text-[#1A1A1A] line-clamp-2">
-                            {p.name}
+                            {tc(p.name, t.isTc)}
                           </p>
                           <div className="h-[20px] flex items-center mt-0.5">
                             {p.promo && <PromoTag label={p.promo} />}
@@ -1105,7 +1105,7 @@ export const MpHomePage: React.FC = () => {
         <section className="space-y-3">
           <div className="px-4 flex items-center justify-between">
             <h2 className="text-[16px] leading-[22px] font-semibold" style={headingStyle}>
-              Today&apos;s deal
+              {tc("Today's deal", t.isTc)}
             </h2>
             <button
               type="button"

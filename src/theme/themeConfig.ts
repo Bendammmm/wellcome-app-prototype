@@ -33,8 +33,10 @@ export interface BrandThemeTokens {
   headingColor: string;
   /** Section / floor heading font family */
   headingFont: string;
-  /** Editorial hero display font family */
+  /** Editorial hero / price display font family */
   heroFont: string;
+  /** Ad banner overlay headline font family (stays Lora on New even in TC) */
+  adHeroFont: string;
   /** Feed active tab color (#E40032 WE & MP Before | #28443C MP Opt1) */
   feedTabActive: string;
   /** Threshold bar bg (#FFF2EB WE & MP Before | #F7F5F0 MP Opt1) */
@@ -68,13 +70,14 @@ export interface BrandThemeTokens {
 }
 
 export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
-  if (theme === 'mp-before') {
+  if (theme === 'mp-before' || theme === 'mp-before-tc') {
+    const isTc = theme === 'mp-before-tc';
     return {
       theme,
       isMp: true,
       isMpBefore: true,
       isMpOpt1: false,
-      isTc: false,
+      isTc,
       brandName: 'Market Place',
       primary: '#155D2D',
       priceColor: '#155D2D',
@@ -92,6 +95,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       headingColor: '#1A1A1A',
       headingFont: "'Noto Serif HK', Georgia, serif",
       heroFont: "'Noto Serif HK', Georgia, serif",
+      adHeroFont: "'Noto Serif HK', Georgia, serif",
       feedTabActive: '#155D2D',
       thresholdBg: '#FFF2EB',
       thresholdAccent: '#FF5800',
@@ -142,6 +146,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       headingColor: '#28443C',
       headingFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Lora', Georgia, serif",
       heroFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Lora', Georgia, serif",
+      adHeroFont: "'Lora', Georgia, serif",
       feedTabActive: '#28443C',
       thresholdBg: '#FFFFFF',
       thresholdAccent: '#28443C',
@@ -190,6 +195,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
     headingColor: '#1A1A1A',
     headingFont: "'Noto Sans', sans-serif",
     heroFont: "'Noto Sans', sans-serif",
+    adHeroFont: "'Noto Sans', sans-serif",
     feedTabActive: '#E40032',
     thresholdBg: '#FFF2EB',
     thresholdAccent: '#FF5800',

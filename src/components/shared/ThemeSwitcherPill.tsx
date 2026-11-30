@@ -3,15 +3,11 @@ import { Palette, X } from 'lucide-react';
 import type { AppTheme } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
 
-const MP_THEME_OPTIONS: { id: AppTheme; label: string; dot: string }[] = [
-  { id: 'mp-before', label: 'Before', dot: '#155D2D' },
-  { id: 'mp-opt1', label: 'New', dot: '#28443C' },
-  { id: 'mp-opt1-tc', label: 'New TC', dot: '#0F3655' },
-];
-
 /**
- * Floating live theme switcher pill — ONLY shown on Market Place URLs (/mp, /mp-before)
- * to toggle between MP Before and MP Option 1. Completely hidden on WE (/).
+ * Floating live switcher pill — ONLY shown on Market Place URLs (/mp, /mp-before, /mp-tc, /mp-before-tc)
+ * - Design toggle: Before | New
+ * - Independent language toggle: EN | 繁
+ * Completely hidden on WE (/).
  */
 export const ThemeSwitcherPill: React.FC = () => {
   const appTheme = useAppStore((s) => s.appTheme);
@@ -22,7 +18,32 @@ export const ThemeSwitcherPill: React.FC = () => {
   // Strict brand isolation: never show theme switcher on WE (/)
   if (appTheme === 'we') return null;
 
-  const currentOpt = MP_THEME_OPTIONS.find((t) => t.id === appTheme) ?? MP_THEME_OPTIONS[1];
+  const isBefore = appTheme === 'mp-before' || appTheme === 'mp-before-tc';
+  const isTc = appTheme === 'mp-before-tc' || appTheme === 'mp-opt1-tc';
+
+  const selectDesign = (design: 'before' | 'new') => {
+    const next: AppTheme =
+      design === 'before'
+        ? isTc
+          ? 'mp-before-tc'
+          : 'mp-before'
+        : isTc
+          ? 'mp-opt1-tc'
+          : 'mp-opt1';
+    setAppTheme(next);
+  };
+
+  const toggleLanguage = () => {
+    const next: AppTheme = isBefore
+      ? isTc
+        ? 'mp-before'
+        : 'mp-before-tc'
+      : isTc
+        ? 'mp-opt1'
+        : 'mp-opt1-tc';
+    setAppTheme(next);
+  };
+
   const bottomOffsetClass =
     activePage === 'cart'
       ? 'bottom-[174px]'
@@ -41,9 +62,9 @@ export const ThemeSwitcherPill: React.FC = () => {
         >
           <span
             className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: currentOpt.dot }}
+            style={{ backgroundColor: isBefore ? '#155D2D' : '#28443C' }}
           />
-          <span>{currentOpt.label}</span>
+          <span>{isBefore ? 'Before' : 'New'} · {isTc ? '繁' : 'EN'}</span>
           <Palette className="w-3.5 h-3.5 text-white/80" />
         </button>
       </div>
@@ -53,33 +74,52 @@ export const ThemeSwitcherPill: React.FC = () => {
   return (
     <div className={`app-fixed-bar ${bottomOffsetClass} z-50 pointer-events-none flex justify-center px-2`}>
       <div className="pointer-events-auto inline-flex items-center gap-1 p-1 rounded-full bg-[#1A1A1A]/92 backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.28)] border border-white/15">
-        {MP_THEME_OPTIONS.map((opt) => {
-          const active = appTheme === opt.id;
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setAppTheme(opt.id)}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                active
-                  ? 'bg-white text-[#1A1A1A] shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{
-                  backgroundColor: opt.dot,
-                  boxShadow:
-                    opt.id === 'mp-opt1' && active
-                      ? '0 0 0 1.5px #DDB97D'
-                      : undefined,
-                }}
-              />
-              <span>{opt.label}</span>
-            </button>
-          );
-        })}
+        {/* Before / New toggle */}
+        <button
+          type="button"
+          onClick={() => selectDesign('before')}
+          className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+            isBefore
+              ? 'bg-white text-[#1A1A1A] shadow-xs'
+              : 'text-white/80 hover:text-white'
+          }`}
+        >
+          <span className="w-2 h-2 rounded-full shrink-0 bg-[#155D2D]" />
+          <span>Before</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => selectDesign('new')}
+          className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+            !isBefore
+              ? 'bg-white text-[#1A1A1A] shadow-xs'
+              : 'text-white/80 hover:text-white'
+          }`}
+        >
+          <span
+            className="w-2 h-2 rounded-full shrink-0 bg-[#28443C]"
+            style={{
+              boxShadow: !isBefore ? '0 0 0 1.5px #DDB97D' : undefined,
+            }}
+          />
+          <span>New</span>
+        </button>
+
+        <span className="w-[1px] h-[16px] bg-white/20 mx-0.5 shrink-0" />
+
+        {/* Independent EN / 繁 switch */}
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          aria-label="Switch language between English and Traditional Chinese"
+          className="h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap bg-white/12 text-white hover:bg-white/20 active:scale-95"
+        >
+          <span className={!isTc ? 'text-[#DDB97D] font-bold' : 'text-white/55'}>EN</span>
+          <span className="text-white/35">/</span>
+          <span className={isTc ? 'text-[#DDB97D] font-bold' : 'text-white/55'}>繁</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setCollapsed(true)}

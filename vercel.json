@@ -9,6 +9,10 @@
       "destination": "/mp.html"
     },
     {
+      "source": "/mp-before-tc",
+      "destination": "/mp.html"
+    },
+    {
       "source": "/mp-tc",
       "destination": "/mp.html"
     },

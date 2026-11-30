@@ -67,7 +67,7 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
           className="inline-flex items-center px-1.5 py-[1px] rounded-[4px] text-[10px] font-medium leading-[14px]"
           style={{
             backgroundColor: t.primarySoftBg,
-            color: t.priceColor,
+            color: t.primary,
           }}
         >
           {tc(savedText, t.isTc)}
