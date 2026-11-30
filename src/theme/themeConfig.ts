@@ -145,7 +145,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       canvasBg: '#F7F5F0',
       headingColor: '#28443C',
       headingFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Lora', Georgia, serif",
-      heroFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Lora', Georgia, serif",
+      heroFont: "'Lora', Georgia, serif",
       adHeroFont: "'Lora', Georgia, serif",
       feedTabActive: '#28443C',
       thresholdBg: '#FFFFFF',

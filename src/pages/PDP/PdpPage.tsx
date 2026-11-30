@@ -7,6 +7,7 @@ import {
 import { ASSETS, ICONS, PRODUCTS, getProductById } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { CountdownTimer } from '../../components/shared/CountdownTimer';
 import { PriceBlock } from '../../components/shared/PriceBlock';
@@ -248,20 +249,24 @@ export const PdpPage: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between px-3 border-t border-[#F2F2F2]">
-          {ANCHOR_TABS.map((t) => {
-            const active = activeAnchor === t.id;
+          {ANCHOR_TABS.map((tab) => {
+            const active = activeAnchor === tab.id;
             return (
               <button
-                key={t.id}
+                key={tab.id}
                 type="button"
-                onClick={() => handleScrollTo(t.id)}
+                onClick={() => handleScrollTo(tab.id)}
                 className={`py-2 text-[12px] border-b-2 transition-colors ${
                   active
                     ? 'border-[#E40032] text-[#E40032] font-bold'
                     : 'border-transparent text-[#3D3D3D] font-medium'
                 }`}
               >
-                {t.label}
+                {t.isTc
+                  ? tab.label === 'Offer(s)'
+                    ? '優惠'
+                    : tc(tab.label, true)
+                  : tab.label}
               </button>
             );
           })}
@@ -303,14 +308,17 @@ export const PdpPage: React.FC = () => {
                     {v.label}
                   </p>
                   <div className="flex items-end gap-[4px] whitespace-nowrap">
-                    <span className="inline-flex items-start font-bold text-[#1A1A1A]">
+                    <span
+                      className="inline-flex items-start font-bold text-[#1A1A1A]"
+                      style={isMp ? { fontFamily: t.heroFont } : undefined}
+                    >
                       <span className="text-[10px] leading-[16px]">&#36;</span>
                       <span className="text-[16px] leading-[20px]">{intPart}</span>
                       <span className="text-[10px] leading-[16px]">.{decPart}</span>
                     </span>
                     {v.unitPriceText && (
                       <span className="text-[10px] leading-[14px] font-medium text-[#666666]">
-                        {v.unitPriceText}
+                        {tc(v.unitPriceText, t.isTc)}
                       </span>
                     )}
                   </div>
@@ -330,7 +338,7 @@ export const PdpPage: React.FC = () => {
             className="absolute right-0 inset-y-0 w-[69px] bg-white shadow-[-8px_0_14px_-2px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-[2px] text-[10px] leading-[14px] font-medium text-[#666666]"
           >
             <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain" />
-            <span>{product.variants.length} options</span>
+            <span>{t.isTc ? `${product.variants.length} 個規格` : `${product.variants.length} options`}</span>
           </button>
         </section>
       )}
@@ -372,14 +380,16 @@ export const PdpPage: React.FC = () => {
               {/* Figma 7650:77009: 28px/36px bold price + 14px/20px unit price */}
               <div className="flex items-baseline gap-[4px] whitespace-nowrap">
                 <span
-                  className="inline-flex items-start font-bold text-[#E40032] text-[28px] leading-[36px]"
-                  style={isMp ? { fontFamily: t.heroFont } : undefined}
+                  className={`inline-flex items-start font-bold text-[28px] leading-[36px] ${
+                    isMp ? '' : 'text-[#E40032]'
+                  }`}
+                  style={isMp ? { fontFamily: t.heroFont, color: t.priceColor } : undefined}
                 >
                   &#36;{activePrice.toFixed(2)}
                 </span>
                 {activeUnitPrice ? (
                   <span className="text-[14px] leading-[20px] font-normal text-[#666666]">
-                    {activeUnitPrice}
+                    {tc(activeUnitPrice, t.isTc)}
                   </span>
                 ) : activeOriginalPrice ? (
                   <span className="text-[14px] leading-[20px] font-normal text-[#666666] line-through">
@@ -399,7 +409,7 @@ export const PdpPage: React.FC = () => {
                       key={tag}
                       className="h-[20px] px-[8px] rounded-[4px] bg-[#FFEC99] text-[#3D3D3D] text-[12px] leading-[16px] font-normal inline-flex items-center justify-center whitespace-nowrap"
                     >
-                      {tag}
+                      {tc(tag, t.isTc)}
                     </span>
                   ))}
                 </div>
@@ -412,12 +422,12 @@ export const PdpPage: React.FC = () => {
                 className="text-[18px] leading-[28px] font-bold text-[#1A1A1A]"
                 style={mpHeadingStyle}
               >
-                {activeTitle}
+                {tc(activeTitle, t.isTc)}
               </h1>
 
               {product.description && (
                 <p className="text-[14px] leading-[20px] font-normal text-[#666666]">
-                  {product.description}
+                  {tc(product.description, t.isTc)}
                 </p>
               )}
             </div>
@@ -429,7 +439,7 @@ export const PdpPage: React.FC = () => {
                   {product.highlights?.rank ?? 'Top 10'}
                 </span>
                 <span className="text-[12px] leading-[16px] font-normal text-[#666666]">
-                  Wine Hot List
+                  {tc('Wine Hot List', t.isTc)}
                 </span>
               </div>
               <div className="p-[8px] rounded-[4px] bg-[#F7F7F7] flex flex-col gap-[2px] shrink-0 whitespace-nowrap">
@@ -443,23 +453,23 @@ export const PdpPage: React.FC = () => {
                   </span>
                 </div>
                 <span className="text-[12px] leading-[16px] font-normal text-[#666666]">
-                  Rating
+                  {tc('Rating', t.isTc)}
                 </span>
               </div>
               <div className="p-[8px] rounded-[4px] bg-[#F7F7F7] flex flex-col gap-[2px] shrink-0 whitespace-nowrap">
                 <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">
-                  {product.highlights?.sold ?? product.soldText ?? '2k sold'}
+                  {tc(product.highlights?.sold ?? product.soldText ?? '2k sold', t.isTc)}
                 </span>
                 <span className="text-[12px] leading-[16px] font-normal text-[#666666]">
-                  Sales volume
+                  {tc('Sales volume', t.isTc)}
                 </span>
               </div>
               <div className="p-[8px] rounded-[4px] bg-[#F7F7F7] flex flex-col gap-[2px] shrink-0 whitespace-nowrap">
                 <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">
-                  {product.highlights?.origin ?? 'Australia'}
+                  {tc(product.highlights?.origin ?? 'Australia', t.isTc)}
                 </span>
                 <span className="text-[12px] leading-[16px] font-normal text-[#666666]">
-                  Origin
+                  {tc('Origin', t.isTc)}
                 </span>
               </div>
             </div>
@@ -468,9 +478,27 @@ export const PdpPage: React.FC = () => {
 
         {/* 4. Delivery & Click & Collect Info Card (Figma 1630:129508) */}
         <section className={`bg-white rounded-[12px] ${padAll} space-y-[12px]`}>
-          <div className="bg-[#FFF6F5] rounded-[8px] p-[12px] text-[12px] leading-[16px] text-[#1A1A1A]">
-            Place an order now to get delivery between{' '}
-            <strong className="font-semibold">18:00-21:00 on 19 Nov</strong>
+          <div
+            className="rounded-[8px] p-[12px] text-[12px] leading-[16px] text-[#1A1A1A] bg-[#FFF6F5]"
+            style={
+              t.isMpOpt1
+                ? {
+                    backgroundColor: t.brand50,
+                    color: '#1A1A1A',
+                  }
+                : { color: '#1A1A1A' }
+            }
+          >
+            {t.isTc ? (
+              <>
+                現時落單，預計於 <strong className="font-semibold">11月19日 18:00-21:00</strong> 送達
+              </>
+            ) : (
+              <>
+                Place an order now to get delivery between{' '}
+                <strong className="font-semibold">18:00-21:00 on 19 Nov</strong>
+              </>
+            )}
           </div>
           <button
             type="button"
@@ -504,7 +532,7 @@ export const PdpPage: React.FC = () => {
                 ) : (
                   <img src={ICONS.truckRed} alt="" className="w-[16px] h-[16px] object-contain" />
                 )}
-                Click &amp; Collect
+                {tc('Click & Collect', t.isTc)}
               </span>
               <span className="bg-[#F7F7F7] px-[8px] py-[4px] rounded-[4px] inline-flex items-center gap-[4px] text-[12px] leading-[16px] font-normal text-[#1A1A1A]">
                 {isMp ? (
@@ -526,7 +554,7 @@ export const PdpPage: React.FC = () => {
                 ) : (
                   <img src={ICONS.truckRed} alt="" className="w-[16px] h-[16px] object-contain" />
                 )}
-                Delivery
+                {t.isTc ? '送貨上門' : 'Delivery'}
               </span>
             </div>
             <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
@@ -539,7 +567,7 @@ export const PdpPage: React.FC = () => {
           <div className="bg-white rounded-[12px] overflow-hidden">
             <div className={padAll}>
               <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
-                Offers
+                {tc('Offers', t.isTc)}
               </h2>
             </div>
             <div className={padX}>
@@ -551,10 +579,10 @@ export const PdpPage: React.FC = () => {
                 />
                 <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
                   <span className="self-start h-[20px] px-[8px] rounded-[4px] bg-[#FFEC99] text-[#3D3D3D] text-[12px] leading-[16px] inline-flex items-center">
-                    50% Off
+                    {tc('50% Off', t.isTc)}
                   </span>
                   <p className="text-[12px] leading-[16px] text-[#3D3D3D]">
-                    Selected brand items enjoy a 50% off discount, while stocks last.
+                    {tc('Selected brand items enjoy a 50% off discount, while stocks last.', t.isTc)}
                   </p>
                 </div>
                 <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
@@ -569,10 +597,10 @@ export const PdpPage: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
                   <span className="self-start h-[20px] px-[8px] rounded-[4px] bg-[#FFEC99] text-[#3D3D3D] text-[12px] leading-[16px] inline-flex items-center">
-                    Free Gift
+                    {tc('Free Gift', t.isTc)}
                   </span>
                   <p className="text-[12px] leading-[16px] text-[#3D3D3D]">
-                    Purchase any Burge wine over &#36;100 and receive cheese.
+                    {tc('Purchase any Burge wine over $100 and receive cheese.', t.isTc)}
                   </p>
                 </div>
                 <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
@@ -598,10 +626,18 @@ export const PdpPage: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0 relative z-10 flex flex-col gap-[2px]">
               <p className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A]">
-                Collect <span className="text-[#E40032]">1 more stamp</span> to redeem a mug.
+                {t.isTc ? (
+                  <>
+                    再儲 <span className="text-[#E40032]">1 個印花</span> 即可換領馬克杯。
+                  </>
+                ) : (
+                  <>
+                    Collect <span className="text-[#E40032]">1 more stamp</span> to redeem a mug.
+                  </>
+                )}
               </p>
               <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                Purchase this item to participate in stamp collecting.
+                {t.isTc ? '購買此貨品即可參與儲印花活動。' : 'Purchase this item to participate in stamp collecting.'}
               </p>
             </div>
           </div>
@@ -610,10 +646,10 @@ export const PdpPage: React.FC = () => {
           <div className="bg-white rounded-[12px] overflow-hidden">
             <div className={`${padAll} flex flex-col gap-[4px]`}>
               <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
-                Bundle discount
+                {tc('Bundle discount', t.isTc)}
               </h2>
               <p className="text-[12px] leading-[16px] font-normal text-[#666666]">
-                Buy together and enjoy a special discount!
+                {tc('Buy together and enjoy a special discount!', t.isTc)}
               </p>
             </div>
             <div className={`${padX} pb-[12px] space-y-[12px]`}>
@@ -641,9 +677,12 @@ export const PdpPage: React.FC = () => {
                       </div>
                       <div className="px-[4px] pt-[4px] pb-[8px] flex flex-col gap-[8px]">
                         <p className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A] line-clamp-2 min-h-[32px]">
-                          {b.name}
+                          {tc(b.name, t.isTc)}
                         </p>
-                        <span className="inline-flex items-start font-bold text-[#E40032]">
+                        <span
+                          className={`inline-flex items-start font-bold ${isMp ? '' : 'text-[#E40032]'}`}
+                          style={isMp ? { color: t.priceColor, fontFamily: t.heroFont } : undefined}
+                        >
                           <span className="text-[10px] leading-[16px]">&#36;</span>
                           <span className="text-[16px] leading-[20px]">{b.price}</span>
                           <span className="text-[10px] leading-[16px]">.00</span>
@@ -655,10 +694,18 @@ export const PdpPage: React.FC = () => {
               </div>
               <div className="pt-[12px] border-t border-[#E0E0E0] flex items-center justify-between gap-[12px]">
                 <div className="flex items-baseline gap-[4px] min-w-0">
-                  <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">Total</span>
-                  <span className="text-[16px] leading-[20px] font-bold text-[#E40032]">&#36;200.00</span>
-                  <span className="bg-[#FFF6F5] text-[#E40032] text-[10px] leading-[14px] font-medium px-[2px] rounded-[2px] whitespace-nowrap">
-                    Saved &#36;83.00
+                  <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">{tc('Total', t.isTc)}</span>
+                  <span
+                    className={`text-[16px] leading-[20px] font-bold ${isMp ? '' : 'text-[#E40032]'}`}
+                    style={isMp ? { color: t.priceColor, fontFamily: t.heroFont } : undefined}
+                  >
+                    &#36;200.00
+                  </span>
+                  <span
+                    className="bg-[#FFF6F5] text-[10px] leading-[14px] font-medium px-[4px] rounded-[2px] whitespace-nowrap"
+                    style={isMp ? { backgroundColor: t.primarySoftBg, color: t.primary } : { color: '#E40032' }}
+                  >
+                    {tc('Saved $83.00', t.isTc)}
                   </span>
                 </div>
                 <button
@@ -666,7 +713,7 @@ export const PdpPage: React.FC = () => {
                   onClick={handleAddBundle}
                   className="h-[32px] px-[12px] rounded-[4px] bg-[#E40032] text-white text-[12px] leading-[16px] font-semibold shrink-0 active:opacity-90"
                 >
-                  Add to cart
+                  {tc('Add to cart', t.isTc)}
                 </button>
               </div>
             </div>
@@ -678,7 +725,7 @@ export const PdpPage: React.FC = () => {
           <div className={`${padAll} flex items-center gap-[8px]`}>
             <div className="flex-1 flex items-center gap-[4px] min-w-0">
               <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
-                Reviews
+                {tc('Reviews', t.isTc)}
               </h2>
               <span className="text-[14px] leading-[20px] font-normal text-[#666666]">(1.2k+)</span>
             </div>
@@ -701,7 +748,7 @@ export const PdpPage: React.FC = () => {
                   key={tag.label}
                   className="h-[28px] px-[12px] rounded-full bg-[#F7F7F7] text-[12px] leading-[16px] inline-flex items-center gap-[4px]"
                 >
-                  <span className="text-[#1A1A1A]">{tag.label}</span>
+                  <span className="text-[#1A1A1A]">{tc(tag.label, t.isTc)}</span>
                   <span className="text-[#666666]">{tag.count}</span>
                 </span>
               ))}
@@ -722,7 +769,7 @@ export const PdpPage: React.FC = () => {
                 </div>
                 <div className="flex items-start gap-[12px]">
                   <p className="flex-1 text-[14px] leading-[20px] text-[#3D3D3D] line-clamp-3">
-                    This bottle of liquor is very delicious, and the packaging is also very exquisite. When I got it, I thought it was a work of art and couldn&apos;t bear to open it.
+                    {tc("This bottle of liquor is very delicious, and the packaging is also very exquisite. When I got it, I thought it was a work of art and couldn't bear to open it.", t.isTc)}
                   </p>
                   <img
                     src={ASSETS.wineBottleClean}
@@ -744,7 +791,7 @@ export const PdpPage: React.FC = () => {
                   <span className="text-[12px] leading-[16px] text-[#666666]">19 Sep 2026</span>
                 </div>
                 <p className="text-[14px] leading-[20px] text-[#3D3D3D]">
-                  I&apos;ve repurchased it many times, and it&apos;s still great.
+                  {tc("I've repurchased it many times, and it's still great.", t.isTc)}
                 </p>
               </div>
             </div>
@@ -757,7 +804,7 @@ export const PdpPage: React.FC = () => {
             className={`${padX} text-[16px] leading-[24px] font-bold text-[#1A1A1A] mb-[8px]`}
             style={mpHeadingStyle}
           >
-            Related Products
+            {tc('Related Products', t.isTc)}
           </h2>
           <div className={`flex gap-[8px] overflow-x-auto no-scrollbar ${padX}`}>
             {relatedProducts.map((p) => (
@@ -779,7 +826,7 @@ export const PdpPage: React.FC = () => {
             className={`w-full ${padAll} flex items-center justify-between`}
           >
             <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
-              Product details
+              {tc('Product details', t.isTc)}
             </h2>
             {detailsOpen ? (
               <ChevronUp className="w-4 h-4 text-[#666666]" />
@@ -883,7 +930,7 @@ export const PdpPage: React.FC = () => {
             }`}
             style={mpHeadingStyle}
           >
-            You May Like
+            {tc('You May Like', t.isTc)}
           </h2>
           {(() => {
             const expanded = Array.from({ length: recPages }, (_, pageIdx) =>
@@ -989,7 +1036,7 @@ export const PdpPage: React.FC = () => {
             onClick={handlePrimaryAddToCart}
             className="h-[40px] px-[16px] rounded-[8px] bg-[#E40032] text-white text-[14px] leading-[20px] font-semibold active:opacity-90 transition-opacity whitespace-nowrap"
           >
-            Add to Cart
+            {tc('Add to Cart', t.isTc)}
           </button>
         </div>
       </footer>
