@@ -38,7 +38,8 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-viewport-outer">
-      {/* Desktop-only preview helper sidebar (hidden on mobile phones <= 440px) */}
+      {/* Desktop-only preview helper sidebar (WE only; hidden on MP /mp & /mp-before) */}
+      {!t.isMp && (
       <aside className="hidden lg:flex fixed left-6 top-6 max-h-[calc(100vh-48px)] overflow-y-auto flex-col gap-3 w-[230px] bg-white/95 backdrop-blur rounded-[16px] p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-black/5 z-40">
         <div>
           <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#E40032] bg-[#FFF0F2] px-2 py-0.5 rounded-full">
@@ -113,6 +114,7 @@ export const App: React.FC = () => {
           </button>
         </div>
       </aside>
+      )}
 
       {/* Main 393px Mobile App Shell */}
       <main
