@@ -207,14 +207,7 @@ export const SearchPage: React.FC = () => {
               style={t.isMp ? { filter: 'brightness(0)' } : undefined}
             />
             {cartCount > 0 && (
-              <span
-                className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full border border-white text-[9px] leading-[12px] font-medium flex items-center justify-center"
-                style={
-                  t.isMpOpt1
-                    ? { backgroundColor: t.accentBlue, color: t.gold }
-                    : { backgroundColor: '#FFCF00', color: '#1A1A1A' }
-                }
-              >
+              <span className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full bg-[#FFCF00] border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center">
                 {cartCount > 99 ? '99+' : cartCount}
               </span>
             )}

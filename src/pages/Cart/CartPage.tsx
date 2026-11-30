@@ -211,7 +211,9 @@ export const CartPage: React.FC = () => {
           <div className="flex items-center gap-[8px] min-w-0">
             <PromoTag label="10% off" applied />
             <span className="text-[12px] leading-[16px] text-[#3D3D3D] truncate">
-              Offer applied, Saved: &#36;{(totalAmount * 0.1).toFixed(2)}
+              {t.isTc
+                ? `已享優惠，慳 $${(totalAmount * 0.1).toFixed(2)}`
+                : `Offer applied, Saved: $${(totalAmount * 0.1).toFixed(2)}`}
             </span>
           </div>
           <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
@@ -227,8 +229,12 @@ export const CartPage: React.FC = () => {
             <PromoTag label="Buy 2 for $30" applied={totalQty >= 2} />
             <span className="text-[12px] leading-[16px] text-[#3D3D3D] truncate">
               {totalQty >= 2
-                ? `Offer applied, Saved: $${saved.toFixed(2)}`
-                : 'Add 1 more to get 2 for $30'}
+                ? t.isTc
+                  ? `已享優惠，慳 $${saved.toFixed(2)}`
+                  : `Offer applied, Saved: $${saved.toFixed(2)}`
+                : t.isTc
+                  ? '再買 1 件即享 2 件 $30'
+                  : 'Add 1 more to get 2 for $30'}
             </span>
           </div>
           <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
@@ -242,8 +248,12 @@ export const CartPage: React.FC = () => {
             <PromoTag label="2 for 20% off" applied={totalQty >= 2} />
             <span className="text-[12px] leading-[16px] text-[#3D3D3D] truncate">
               {totalQty >= 2
-                ? `Offer applied, Saved: $${(totalAmount * 0.2).toFixed(2)}`
-                : 'Add 1 more item to get 20% off'}
+                ? t.isTc
+                  ? `已享優惠，慳 $${(totalAmount * 0.2).toFixed(2)}`
+                  : `Offer applied, Saved: $${(totalAmount * 0.2).toFixed(2)}`
+                : t.isTc
+                  ? '再買 1 件即享 8 折'
+                  : 'Add 1 more item to get 20% off'}
             </span>
           </div>
           <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
@@ -306,7 +316,7 @@ export const CartPage: React.FC = () => {
 
               {meta.product.shortSpec && (
                 <p className="text-[12px] leading-[16px] text-[#666666] mt-[2px]">
-                  {meta.product.shortSpec}
+                  {tc(meta.product.shortSpec, t.isTc)}
                 </p>
               )}
               {meta.isExtraLeadTime && (
@@ -342,7 +352,7 @@ export const CartPage: React.FC = () => {
               className="w-6 h-6 rounded-[4px] object-contain border border-[#F0F0F0]"
             />
             <PromoTag label="Gift" variant="gift" />
-            <span className="truncate flex-1">{meta.product.giftItem.name}</span>
+            <span className="truncate flex-1">{tc(meta.product.giftItem.name, t.isTc)}</span>
             <span className="shrink-0">x{meta.product.giftItem.qty}</span>
           </div>
         )}
@@ -554,7 +564,7 @@ export const CartPage: React.FC = () => {
                         {tc('Earliest', t.isTc)}
                       </span>
                       <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                        {mainPricing.earliestDateLabel}
+                        {tc(mainPricing.earliestDateLabel, t.isTc)}
                       </span>
                     </div>
                   </div>
@@ -577,7 +587,15 @@ export const CartPage: React.FC = () => {
                       <span className="inline-flex items-center gap-[4px] text-[12px] leading-[16px] text-[#3D3D3D] min-w-0">
                         <img src={ICONS.timeOutline} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
                         <span className="truncate">
-                          Get it by <strong className="font-bold">12 Jun</strong> without case items
+                          {t.isTc ? (
+                            <>
+                              不含原箱貨品最快 <strong className="font-bold">6月12日</strong> 送達
+                            </>
+                          ) : (
+                            <>
+                              Get it by <strong className="font-bold">12 Jun</strong> without case items
+                            </>
+                          )}
                         </span>
                       </span>
                       <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
@@ -594,7 +612,7 @@ export const CartPage: React.FC = () => {
               <section className="bg-white rounded-[12px] p-3">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-[14px] font-bold text-[#1A1A1A]">
-                    Redeem with &#36;49.9 Spend
+                    {tc('Redeem with $49.9 Spend', t.isTc)}
                   </h3>
                   <button
                     type="button"
@@ -634,13 +652,13 @@ export const CartPage: React.FC = () => {
             {/* Unavailable items (Figma 8585:131831) — full-bleed white thumb with centered Out of stock pill */}
             <section className="bg-white rounded-[12px] p-[12px]">
               <h3 className="text-[14px] leading-[20px] font-bold text-[#1A1A1A] mb-[12px]">
-                Unavailable items
+                {tc('Unavailable items', t.isTc)}
               </h3>
               <div className="flex items-center gap-[8px]">
                 <div className="relative w-[76px] h-[76px] bg-white flex items-center justify-center shrink-0 overflow-hidden">
                   <img src={ASSETS.fujiApple} alt="" className="w-full h-full object-contain opacity-65" />
                   <span className="absolute inset-x-1 top-1/2 -translate-y-1/2 bg-black/55 text-white text-[10px] leading-[16px] text-center py-[2px] rounded-full">
-                    Out of stock
+                    {tc('Out of stock', t.isTc)}
                   </span>
                 </div>
                 <div
@@ -648,7 +666,7 @@ export const CartPage: React.FC = () => {
                   style={{ backgroundColor: t.isMp ? t.canvasBg : '#F7F7F7' }}
                 >
                   <div className="flex items-center justify-between text-[12px] leading-[16px] text-[#3D3D3D] mb-[8px]">
-                    <span className="font-medium">Related Products</span>
+                    <span className="font-medium">{tc('Related Products', t.isTc)}</span>
                     <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain" />
                   </div>
                   <div className="flex items-center gap-[8px]">
@@ -677,7 +695,7 @@ export const CartPage: React.FC = () => {
                   className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
                   style={t.isMp ? { fontFamily: t.headingFont, color: t.headingColor } : undefined}
                 >
-                  Promo code
+                  {tc('Promo code', t.isTc)}
                 </h3>
               </div>
               <div className="h-[40px] rounded-[8px] bg-white border border-[#E0E0E0] px-[12px] flex items-center justify-between gap-[8px] focus-within:border-[#E40032]">
@@ -685,7 +703,7 @@ export const CartPage: React.FC = () => {
                   type="text"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder="Enter payment promo code"
+                  placeholder={tc('Enter payment promo code', t.isTc)}
                   className="flex-1 min-w-0 text-[12px] leading-[16px] text-[#1A1A1A] placeholder:text-[#666666] bg-transparent outline-none"
                 />
                 <button
@@ -697,12 +715,12 @@ export const CartPage: React.FC = () => {
                     promoInput.trim() ? 'text-[#E40032]' : 'text-[#C4C4C4]'
                   }`}
                 >
-                  Apply
+                  {tc('Apply', t.isTc)}
                 </button>
               </div>
               {appliedPromoCode && (
                 <p className="text-[11px] text-[#2C8232] font-semibold mt-1.5">
-                  ✓ {appliedPromoCode} applied (-&#36;{promoCodeDiscount.toFixed(2)})
+                  ✓ {appliedPromoCode} {t.isTc ? '已套用' : 'applied'} (-&#36;{promoCodeDiscount.toFixed(2)})
                 </p>
               )}
             </section>
@@ -725,7 +743,7 @@ export const CartPage: React.FC = () => {
                     className="inline-flex items-center gap-[2px] text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
                     style={t.isMp ? { fontFamily: t.headingFont, color: t.headingColor } : undefined}
                   >
-                    <span>Pre-order</span>
+                    <span>{tc('Pre-order', t.isTc)}</span>
                     {t.isMp ? (
                       <ChevronRight className="w-[16px] h-[16px]" style={{ color: t.primary }} />
                     ) : (
@@ -734,10 +752,10 @@ export const CartPage: React.FC = () => {
                   </span>
                   <div className="inline-flex items-center gap-[2px] shrink-0">
                     <span className="px-[4px] py-[2px] rounded-[4px] bg-white/80 text-[10px] leading-[14px] text-[#3D3D3D] font-normal">
-                      Earliest
+                      {tc('Earliest', t.isTc)}
                     </span>
                     <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                      15 Jun 18:00
+                      {tc('15 Jun 18:00', t.isTc)}
                     </span>
                   </div>
                 </div>

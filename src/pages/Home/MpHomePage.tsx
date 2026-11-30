@@ -724,7 +724,7 @@ export const MpHomePage: React.FC = () => {
                     active
                       ? {
                           backgroundColor: t.accentBlue,
-                          color: t.isMpOpt1 ? t.gold : '#FFFFFF',
+                          color: t.gold,
                         }
                       : { backgroundColor: '#FFFFFF', color: '#1A1A1A' }
                   }

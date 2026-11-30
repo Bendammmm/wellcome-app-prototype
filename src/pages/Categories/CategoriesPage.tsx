@@ -470,7 +470,7 @@ export const CategoriesPage: React.FC = () => {
                         ? active
                           ? {
                               backgroundColor: t.accentBlue,
-                              color: t.isMpOpt1 ? t.gold : '#FFFFFF',
+                              color: t.gold,
                             }
                           : { backgroundColor: t.canvasBg, color: '#1A1A1A' }
                         : undefined
