@@ -719,7 +719,10 @@ export const MpHomePage: React.FC = () => {
                   className="h-[30px] min-w-[64px] px-3.5 rounded-full text-[12px] leading-[16px] font-medium shrink-0 transition-colors"
                   style={
                     active
-                      ? { backgroundColor: t.accentBlue, color: '#FFFFFF' }
+                      ? {
+                          backgroundColor: t.accentBlue,
+                          color: t.isMpOpt1 ? t.gold : '#FFFFFF',
+                        }
                       : { backgroundColor: '#FFFFFF', color: '#1A1A1A' }
                   }
                 >

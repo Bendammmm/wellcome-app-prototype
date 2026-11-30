@@ -107,7 +107,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       brandName: 'Market Place',
       primary: '#28443C',
       primarySoftBg: '#EBF0EE',
-      accentBlue: '#28443C',
+      accentBlue: '#0F3655',
       gold: '#DDB97D',
       sage: '#9CAF88',
       canvasBg: '#F7F5F0',

@@ -463,7 +463,10 @@ export const CategoriesPage: React.FC = () => {
                     style={
                       t.isMp
                         ? active
-                          ? { backgroundColor: t.primary, color: '#FFFFFF' }
+                          ? {
+                              backgroundColor: t.accentBlue,
+                              color: t.isMpOpt1 ? t.gold : '#FFFFFF',
+                            }
                           : { backgroundColor: t.canvasBg, color: '#1A1A1A' }
                         : undefined
                     }
