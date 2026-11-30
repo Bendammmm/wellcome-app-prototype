@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 
 interface PriceBlockProps {
   price: number;
@@ -54,7 +55,7 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
       </span>
 
       {unitPriceText ? (
-        <span className={`${sizeMap.sub} font-normal ${unitColor}`}>{unitPriceText}</span>
+        <span className={`${sizeMap.sub} font-normal ${unitColor}`}>{tc(unitPriceText, t.isTc)}</span>
       ) : originalPrice && originalPrice > price ? (
         <span className={`${sizeMap.sub} font-normal line-through pb-[1px] ${origColor}`}>
           &#36;{originalPrice.toFixed(2)}
@@ -69,7 +70,7 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
             color: t.priceColor,
           }}
         >
-          {savedText}
+          {tc(savedText, t.isTc)}
         </span>
       )}
     </div>

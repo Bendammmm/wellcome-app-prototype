@@ -1,4 +1,4 @@
-export type AppTheme = 'we' | 'mp-before' | 'mp-opt1';
+export type AppTheme = 'we' | 'mp-before' | 'mp-opt1' | 'mp-opt1-tc';
 
 export type RoutePage =
   | 'splash'

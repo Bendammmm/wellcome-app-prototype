@@ -3,6 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 import { getCartQtyForProduct, useAppStore } from '../../store/useAppStore';
 import { getProductById } from '../../data/catalog';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 
 interface ProductAddControlProps {
   productId: string;
@@ -64,7 +65,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           onClick={(e) => e.stopPropagation()}
           className={`w-full h-[28px] rounded-[2px] border border-[#E0E0E0] bg-[#F5F5F5] text-[#B8B8B8] text-[12px] font-medium inline-flex items-center justify-center gap-1 cursor-not-allowed ${className}`}
         >
-          Out of stock
+          {tc('Out of stock', t.isTc)}
         </button>
       );
     }
@@ -85,7 +86,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           }}
         >
           <Plus className="w-[13px] h-[13px]" strokeWidth={2} />
-          <span>Add</span>
+          <span>{tc('Add', t.isTc)}</span>
         </button>
       );
     }

@@ -15,6 +15,7 @@ import { ProductCard } from '../../components/shared/ProductCard';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { PromoTag } from '../../components/shared/PromoTag';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
+import { tc } from '../../i18n/mpTc';
 
 const MP_ASSETS = {
   heroSteak: '/assets/figma/mp/hero-steak.png',
@@ -413,11 +414,11 @@ export const MpHomePage: React.FC = () => {
           >
             <img src={t.icons.search} alt="" className="w-[15px] h-[15px] object-contain shrink-0" />
             <span className="text-[13px] leading-[18px] text-[#858585] truncate flex-1">
-              Coca-Cola
+              {tc('Coca-Cola', t.isTc)}
             </span>
             <img src={t.icons.qrScan} alt="" className="w-[20px] h-[20px] object-contain shrink-0 mr-1" />
             <span className="h-[28px] px-3 bg-[#F2F4F3] text-[#1A1A1A] text-[12px] leading-[16px] font-medium inline-flex items-center">
-              Search
+              {tc('Search', t.isTc)}
             </span>
           </button>
 
@@ -432,7 +433,7 @@ export const MpHomePage: React.FC = () => {
                 alt="Notice"
                 className="w-[20px] h-[20px] object-contain"
               />
-              <span className="text-[10px] leading-[12px] font-medium">Notice</span>
+              <span className="text-[10px] leading-[12px] font-medium">{tc('Notice', t.isTc)}</span>
             </button>
             <button
               type="button"
@@ -444,7 +445,7 @@ export const MpHomePage: React.FC = () => {
                 alt="Store"
                 className="w-[20px] h-[20px] object-contain"
               />
-              <span className="text-[10px] leading-[12px] font-medium">Store</span>
+              <span className="text-[10px] leading-[12px] font-medium">{tc('Store', t.isTc)}</span>
             </button>
           </div>
         </header>
@@ -491,9 +492,11 @@ export const MpHomePage: React.FC = () => {
                     className="w-[15px] h-[15px] object-contain shrink-0"
                   />
                   <span className="font-bold shrink-0">
-                    {isDelivery ? 'Delivery' : 'Click & Collect'}
+                    {isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
                   </span>
-                  <span className="truncate font-normal text-white/90">{navLocation}</span>
+                  <span className="truncate font-normal text-white/90">
+                    {t.isTc ? '至 金利商業大廈...' : navLocation}
+                  </span>
                   <img
                     src={ICONS.chevronDown}
                     alt=""
@@ -513,7 +516,7 @@ export const MpHomePage: React.FC = () => {
                     alt="Notice"
                     className="w-[22px] h-[22px] object-contain"
                   />
-                  <span className="text-[10px] leading-[13px] text-white/90">Notice</span>
+                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Notice', t.isTc)}</span>
                 </button>
                 <button
                   type="button"
@@ -525,7 +528,7 @@ export const MpHomePage: React.FC = () => {
                     alt="Store"
                     className="w-[22px] h-[22px] object-contain"
                   />
-                  <span className="text-[10px] leading-[13px] text-white/90">Store</span>
+                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Store', t.isTc)}</span>
                 </button>
               </div>
             </div>
@@ -537,11 +540,11 @@ export const MpHomePage: React.FC = () => {
               className="w-full h-[40px] bg-white pl-3 pr-1 flex items-center gap-2 shadow-sm"
             >
               <img src={t.icons.search} alt="" className="w-[15px] h-[15px] object-contain shrink-0" />
-              <span className="text-[14px] leading-[20px] text-[#858585]">Coca-Cola</span>
+              <span className="text-[14px] leading-[20px] text-[#858585]">{tc('Coca-Cola', t.isTc)}</span>
               <div className="flex-1" />
               <img src={t.icons.qrScan} alt="" className="w-[20px] h-[20px] object-contain shrink-0 mr-1" />
               <span className="h-[32px] px-4 bg-[#F2F4F3] text-[#1A1A1A] text-[13px] leading-[18px] font-medium inline-flex items-center justify-center">
-                Search
+                {tc('Search', t.isTc)}
               </span>
             </button>
           </div>
@@ -585,7 +588,7 @@ export const MpHomePage: React.FC = () => {
                 <img src={cat.img} alt={cat.label} className="w-full h-full object-cover" />
               </div>
               <span className="text-[12px] leading-[15px] text-[#3D3D3D] font-normal text-center line-clamp-2">
-                {cat.label}
+                {tc(cat.label, t.isTc)}
               </span>
             </button>
           ))}
@@ -610,7 +613,7 @@ export const MpHomePage: React.FC = () => {
             className="px-4 text-[16px] leading-[22px] font-semibold transition-colors"
             style={headingStyle}
           >
-            Pick up where you left off
+            {tc('Pick up where you left off', t.isTc)}
           </h2>
 
           <div className="flex gap-2 overflow-x-auto no-scrollbar px-4">
@@ -657,7 +660,7 @@ export const MpHomePage: React.FC = () => {
                     className="text-[14px] leading-[20px] font-medium transition-colors"
                     style={subTitleStyle}
                   >
-                    {group.title}
+                    {tc(group.title, t.isTc)}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#666666]" />
                 </div>
@@ -726,7 +729,7 @@ export const MpHomePage: React.FC = () => {
                       : { backgroundColor: '#FFFFFF', color: '#1A1A1A' }
                   }
                 >
-                  {cat}
+                  {tc(cat, t.isTc)}
                 </button>
               );
             })}
@@ -774,7 +777,7 @@ export const MpHomePage: React.FC = () => {
                     <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
                       <div>
                         <p className="text-[13px] leading-[18px] font-normal text-[#1A1A1A] line-clamp-2">
-                          {p.name}
+                          {tc(p.name, t.isTc)}
                         </p>
                         <div className="h-[20px] flex items-center mt-0.5">
                           {'promo' in p && p.promo && <PromoTag label={p.promo} />}
@@ -788,7 +791,7 @@ export const MpHomePage: React.FC = () => {
                             size="sm"
                           />
                           <p className="text-[10px] leading-[12px] text-[#3D3D3D] font-medium mt-0.5 h-[12px]">
-                            {'saved' in p && p.saved ? p.saved : ''}
+                            {'saved' in p && p.saved ? tc(p.saved, t.isTc) : ''}
                           </p>
                         </div>
 
@@ -994,7 +997,7 @@ export const MpHomePage: React.FC = () => {
         <section className="px-4 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-[16px] leading-[22px] font-semibold" style={headingStyle}>
-              Our Brands
+              {tc('Our Brands', t.isTc)}
             </h2>
             <ChevronRight className="w-4 h-4 text-[#666666]" />
           </div>
@@ -1129,7 +1132,7 @@ export const MpHomePage: React.FC = () => {
         <section className="space-y-2">
           <div className="px-4 flex items-center justify-between">
             <h2 className="text-[16px] leading-[22px] font-semibold" style={headingStyle}>
-              Featured Brands
+              {tc('Featured Brands', t.isTc)}
             </h2>
             <ChevronRight className="w-4 h-4 text-[#666666]" />
           </div>
@@ -1263,7 +1266,7 @@ export const MpHomePage: React.FC = () => {
                         }
                   }
                 >
-                  {tab.label}
+                  {tc(tab.label, t.isTc)}
                 </button>
               );
             })}
@@ -1368,7 +1371,7 @@ export const MpHomePage: React.FC = () => {
                   ref={feedSentinelRef}
                   className="py-5 text-center text-[11px] text-[#858585]"
                 >
-                  {feedPages < 20 ? 'Loading more curated picks…' : 'You have reached the end'}
+                  {feedPages < 20 ? tc('Loading more curated picks…', t.isTc) : tc('You have reached the end', t.isTc)}
                 </div>
               </>
             );

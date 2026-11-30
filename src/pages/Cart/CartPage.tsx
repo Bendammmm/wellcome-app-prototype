@@ -26,6 +26,7 @@ import {
 } from '../../data/catalog';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 import type { CartItem, OrderRecord } from '../../types';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { PriceBlock } from '../../components/shared/PriceBlock';
@@ -299,7 +300,7 @@ export const CartPage: React.FC = () => {
                 className="text-left block w-full"
               >
                 <p className="text-[14px] leading-[20px] font-normal text-[#1A1A1A] line-clamp-2">
-                  {meta.title}
+                  {tc(meta.title, t.isTc)}
                 </p>
               </button>
 
@@ -485,7 +486,7 @@ export const CartPage: React.FC = () => {
             <img src={ICONS.promoOutline} alt="" className="w-[14px] h-[14px] object-contain" />
           </span>
           <p className="text-[12px] leading-[16px] text-[#3D3D3D] font-normal truncate">
-            Hang Seng enJoy Card Day, Spend over &#36;600 get 8% off
+            {tc('Hang Seng enJoy Card Day, Spend over $600 get 8% off', t.isTc)}
           </p>
         </div>
 
@@ -539,7 +540,7 @@ export const CartPage: React.FC = () => {
                       className="inline-flex items-center gap-[2px] text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
                       style={t.isMp ? { fontFamily: t.headingFont, color: t.headingColor } : undefined}
                     >
-                      <span>{isDelivery ? 'Home Delivery' : 'Click & Collect'}</span>
+                      <span>{isDelivery ? tc('Home Delivery', t.isTc) : tc('Click & Collect', t.isTc)}</span>
                       {t.isMp ? (
                         <ChevronRight className="w-[16px] h-[16px]" style={{ color: t.primary }} />
                       ) : (
@@ -548,7 +549,7 @@ export const CartPage: React.FC = () => {
                     </button>
                     <div className="inline-flex items-center gap-[2px] shrink-0">
                       <span className="px-[4px] py-[2px] rounded-[4px] bg-white/80 text-[10px] leading-[14px] text-[#3D3D3D] font-normal">
-                        Earliest
+                        {tc('Earliest', t.isTc)}
                       </span>
                       <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
                         {mainPricing.earliestDateLabel}
@@ -764,7 +765,7 @@ export const CartPage: React.FC = () => {
                   : undefined
               }
             >
-              You May Like
+              {tc('You May Like', t.isTc)}
             </button>
             <button
               type="button"
@@ -783,7 +784,7 @@ export const CartPage: React.FC = () => {
                   : undefined
               }
             >
-              Your Usuals
+              {tc('Your Usuals', t.isTc)}
             </button>
           </div>
 
@@ -811,7 +812,7 @@ export const CartPage: React.FC = () => {
                   </div>
                 </div>
                 <div ref={recSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
-                  {recPages < 20 ? 'Loading more picks…' : 'You have reached the end'}
+                  {recPages < 20 ? tc('Loading more picks…', t.isTc) : tc('You have reached the end', t.isTc)}
                 </div>
               </>
             );
@@ -880,7 +881,7 @@ export const CartPage: React.FC = () => {
                     className="w-[24px] h-[24px] object-contain"
                   />
                 )}
-                <span>All</span>
+                <span>{tc('All', t.isTc)}</span>
               </button>
 
               <button
@@ -895,7 +896,7 @@ export const CartPage: React.FC = () => {
                 className="text-right"
               >
                 <div className="inline-flex items-center gap-1.5">
-                  <span className="text-[14px] font-bold text-[#1A1A1A]">Total:</span>
+                  <span className="text-[14px] font-bold text-[#1A1A1A]">{tc('Total:', t.isTc)}</span>
                   <PriceBlock
                     price={pricing.finalTotal}
                     savedText={
@@ -909,9 +910,13 @@ export const CartPage: React.FC = () => {
                 </div>
                 {pricing.subtotalAfterPromo > 0 && (
                   <p className="text-[11px] text-[#666666]">
-                    {pricing.hasFreeDelivery
-                      ? `Free ${isDelivery ? 'Delivery' : 'Pick-up'} saved $${pricing.freeDeliverySaved}`
-                      : `Includes ${isDelivery ? 'delivery' : 'pick-up'} fee $${pricing.deliveryFee}`}
+                    {t.isTc
+                      ? pricing.hasFreeDelivery
+                        ? `免運費已慳 $${pricing.freeDeliverySaved}`
+                        : `含運費 $${pricing.deliveryFee}`
+                      : pricing.hasFreeDelivery
+                        ? `Free ${isDelivery ? 'Delivery' : 'Pick-up'} saved $${pricing.freeDeliverySaved}`
+                        : `Includes ${isDelivery ? 'delivery' : 'pick-up'} fee $${pricing.deliveryFee}`}
                   </p>
                 )}
               </button>
@@ -923,7 +928,7 @@ export const CartPage: React.FC = () => {
               onClick={handleCheckoutPress}
               className="w-full h-[46px] rounded-[10px] bg-[#E40032] text-white text-[15px] font-bold active:opacity-90 disabled:opacity-40 transition-opacity"
             >
-              {`Check out (${pricing.totalUnits})`}
+              {`${tc('Check out', t.isTc)} (${pricing.totalUnits})`}
             </button>
           </div>
         )}

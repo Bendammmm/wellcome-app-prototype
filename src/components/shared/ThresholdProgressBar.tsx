@@ -43,6 +43,33 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   const borderColor = t.isMp ? '#EAEAEA' : '#FFE4D6';
 
   const renderMessage = () => {
+    if (t.isTc) {
+      const tcMode = isDelivery ? '送貨' : '自取';
+      if (!meetsMinimum) {
+        return (
+          <>
+            再買 <span className="font-bold" style={{ color: accentTextColor }}>&#36;{toMin}</span> 即可{isDelivery ? '起送' : '起取'}
+          </>
+        );
+      }
+      if (!hasFreeDelivery) {
+        return (
+          <>
+            可享{tcMode}服務，再買{' '}
+            <span className="font-bold" style={{ color: accentTextColor }}>&#36;{toFree}</span> 即享免運費
+          </>
+        );
+      }
+      if (!hasMaxReward) {
+        return (
+          <>
+            已享免運費，再買{' '}
+            <span className="font-bold" style={{ color: accentTextColor }}>&#36;{toMax}</span> 即享 88 折
+          </>
+        );
+      }
+      return <>已達最高獎賞，盡享所有優惠！</>;
+    }
     if (!meetsMinimum) {
       return (
         <>

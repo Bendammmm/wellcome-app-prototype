@@ -5,6 +5,7 @@ import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 
 const MP_TRENDING_RECIPES = [
   {
@@ -149,7 +150,7 @@ export const SearchPage: React.FC = () => {
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder={t.isMp ? 'Beef' : 'Search products'}
+                placeholder={t.isMp ? tc('Beef', t.isTc) : 'Search products'}
                 aria-label="Search products"
                 className="flex-1 min-w-0 bg-transparent text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] outline-none"
               />
@@ -188,7 +189,7 @@ export const SearchPage: React.FC = () => {
                 }
                 style={t.isMp ? { color: t.primary } : undefined}
               >
-                Search
+                {tc('Search', t.isTc)}
               </button>
             </div>
           </div>
@@ -231,7 +232,7 @@ export const SearchPage: React.FC = () => {
                 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
                 style={mpHeadingStyle}
               >
-                Search history
+                {tc('Search history', t.isTc)}
               </h2>
               <button
                 type="button"
@@ -255,7 +256,7 @@ export const SearchPage: React.FC = () => {
                   onClick={() => submitSearch(term)}
                   className="bg-white h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] font-normal text-[#1A1A1A] flex items-center justify-center active:bg-[#EFEFEF] transition-colors"
                 >
-                  {term}
+                  {tc(term, t.isTc)}
                 </button>
               ))}
             </div>
@@ -269,7 +270,7 @@ export const SearchPage: React.FC = () => {
               className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
               style={mpHeadingStyle}
             >
-              Discover
+              {tc('Discover', t.isTc)}
             </h2>
           </div>
 
@@ -281,7 +282,7 @@ export const SearchPage: React.FC = () => {
                 onClick={() => submitSearch(term)}
                 className="bg-white h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] font-normal text-[#1A1A1A] flex items-center justify-center text-left active:bg-[#EFEFEF] transition-colors"
               >
-                {term}
+                {tc(term, t.isTc)}
               </button>
             ))}
           </div>
@@ -295,7 +296,7 @@ export const SearchPage: React.FC = () => {
                 className="text-[16px] leading-[24px] font-semibold"
                 style={mpHeadingStyle}
               >
-                Trending Recipes
+                {tc('Trending Recipes', t.isTc)}
               </h2>
               <button
                 type="button"
@@ -323,7 +324,7 @@ export const SearchPage: React.FC = () => {
                     />
                   </div>
                   <p className="mt-[10px] text-[14px] leading-[19px] font-medium text-[#1A1A1A] line-clamp-2">
-                    {recipe.title}
+                    {tc(recipe.title, t.isTc)}
                   </p>
                   <div className="mt-[8px] flex flex-wrap gap-[6px]">
                     {recipe.tags.map((tag) => (
@@ -331,7 +332,7 @@ export const SearchPage: React.FC = () => {
                         key={tag}
                         className="px-[6px] py-[2px] border border-[#D4D4D4] text-[11px] leading-[16px] text-[#5E5E5E] bg-transparent rounded-none"
                       >
-                        {tag}
+                        {tc(tag, t.isTc)}
                       </span>
                     ))}
                   </div>

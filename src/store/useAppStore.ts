@@ -279,6 +279,7 @@ function getInitialThemeFromUrl(): AppTheme {
   if (typeof window === 'undefined') return 'we';
   const pathname = window.location.pathname.toLowerCase();
   if (pathname.startsWith('/mp-before')) return 'mp-before';
+  if (pathname.startsWith('/mp-tc')) return 'mp-opt1-tc';
   if (pathname.startsWith('/mp')) return 'mp-opt1';
   return 'we';
 }
@@ -288,7 +289,13 @@ function syncBrowserThemeMeta(theme: AppTheme) {
   document.title =
     theme === 'we' ? 'Wellcome App Prototype' : 'Market Place App Prototype';
   const targetPath =
-    theme === 'mp-opt1' ? '/mp' : theme === 'mp-before' ? '/mp-before' : '/';
+    theme === 'mp-opt1-tc'
+      ? '/mp-tc'
+      : theme === 'mp-opt1'
+        ? '/mp'
+        : theme === 'mp-before'
+          ? '/mp-before'
+          : '/';
   const url = new URL(window.location.href);
   url.pathname = targetPath;
   url.searchParams.delete('theme');

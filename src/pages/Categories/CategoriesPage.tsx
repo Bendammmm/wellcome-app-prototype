@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ICONS, PRODUCTS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 import { AppTabBar } from '../../components/shared/AppTabBar';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
@@ -250,7 +251,7 @@ export const CategoriesPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.isMp ? 'Beef' : 'Search products'}
+              placeholder={t.isMp ? tc('Beef', t.isTc) : 'Search products'}
               className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] bg-transparent outline-none"
             />
             {t.isMp && (
@@ -269,7 +270,7 @@ export const CategoriesPage: React.FC = () => {
                   : 'rounded-[4px] bg-[#FFF6F5] text-[#E40032]'
               }`}
             >
-              Search
+              {tc('Search', t.isTc)}
             </button>
           </div>
         </div>
@@ -309,7 +310,7 @@ export const CategoriesPage: React.FC = () => {
                       : 'font-normal text-[#3D3D3D]'
                   }`}
                 >
-                  {cat.label}
+                  {tc(cat.label, t.isTc)}
                 </span>
               </button>
             );
@@ -330,7 +331,7 @@ export const CategoriesPage: React.FC = () => {
           style={{ backgroundColor: t.isMpOpt1 ? t.canvasBg : '#FFFFFF' }}
         >
           <span className="text-[12px] leading-[16px] font-semibold text-[#666666] whitespace-nowrap">
-            View all
+            {tc('View all', t.isTc)}
           </span>
           <img
             src={ICONS.chevronDown}
@@ -414,7 +415,7 @@ export const CategoriesPage: React.FC = () => {
                       : undefined
                   }
                 >
-                  <span className="line-clamp-2">{sub}</span>
+                  <span className="line-clamp-2">{tc(sub, t.isTc)}</span>
                 </button>
               );
             })}
@@ -475,7 +476,7 @@ export const CategoriesPage: React.FC = () => {
                         : undefined
                     }
                   >
-                    {chip}
+                    {tc(chip, t.isTc)}
                   </button>
                 );
               })}
@@ -491,7 +492,7 @@ export const CategoriesPage: React.FC = () => {
               }}
               className="inline-flex items-center gap-[4px] pl-[6px] bg-white text-[12px] leading-[16px] text-[#1A1A1A] font-medium shrink-0"
             >
-              <span>Filter</span>
+              <span>{tc('Filter', t.isTc)}</span>
               <img
                 src={CAT_ASSETS.filterHorizontal}
                 alt=""
@@ -529,11 +530,11 @@ export const CategoriesPage: React.FC = () => {
                       className="text-left block w-full"
                     >
                       <p className="text-[13px] leading-[18px] font-normal text-[#1A1A1A] line-clamp-2">
-                        {item.name}
+                        {tc(item.name, t.isTc)}
                       </p>
                     </button>
                     <p className="text-[11px] leading-[16px] text-[#666666] mt-[2px]">
-                      {item.soldText}
+                      {tc(item.soldText, t.isTc)}
                     </p>
                     {item.promoTag && (
                       <div className="mt-[4px]">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 
 export const AppTabBar: React.FC = () => {
   const activePage = useAppStore((s) => s.activePage);
@@ -80,7 +81,7 @@ export const AppTabBar: React.FC = () => {
                 color: tab.active ? t.tabBarActive : t.tabBarInactive,
               }}
             >
-              {tab.label}
+              {tc(tab.label, t.isTc)}
             </span>
           </button>
         ))}

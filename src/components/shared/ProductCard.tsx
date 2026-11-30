@@ -5,6 +5,7 @@ import { getThemeTokens } from '../../theme/themeConfig';
 import { PriceBlock } from './PriceBlock';
 import { PromoTag } from './PromoTag';
 import { ProductAddControl } from './ProductAddControl';
+import { tc } from '../../i18n/mpTc';
 
 interface ProductCardProps {
   product: Product;
@@ -56,7 +57,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-[12px] leading-[16px] font-medium text-[#1A1A1A] line-clamp-2">
-            {product.name}
+            {tc(product.name, t.isTc)}
           </p>
         </div>
         <div className="relative flex items-center gap-1.5 shrink-0">
@@ -116,11 +117,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   : 'text-[14px] leading-[20px]'
               }`}
             >
-              {product.name}
+              {tc(product.name, t.isTc)}
             </p>
             {product.soldText && (
               <span className="text-[12px] leading-[16px] text-[#666666] whitespace-nowrap">
-                {product.soldText}
+                {tc(product.soldText, t.isTc)}
               </span>
             )}
           </div>

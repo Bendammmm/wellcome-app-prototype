@@ -5,6 +5,7 @@ export interface BrandThemeTokens {
   isMp: boolean;
   isMpBefore: boolean;
   isMpOpt1: boolean;
+  isTc: boolean;
   brandName: string;
   /** Primary brand accent (#E40032 WE | #155D2D MP Before | #28443C MP Opt1 Brand 500) */
   primary: string;
@@ -73,6 +74,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       isMp: true,
       isMpBefore: true,
       isMpOpt1: false,
+      isTc: false,
       brandName: 'Market Place',
       primary: '#155D2D',
       priceColor: '#155D2D',
@@ -115,12 +117,14 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
     };
   }
 
-  if (theme === 'mp-opt1') {
+  if (theme === 'mp-opt1' || theme === 'mp-opt1-tc') {
+    const isTc = theme === 'mp-opt1-tc';
     return {
       theme,
       isMp: true,
       isMpBefore: false,
       isMpOpt1: true,
+      isTc,
       brandName: 'Market Place',
       primary: '#28443C',
       priceColor: '#426D5E',
@@ -136,8 +140,8 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       sage: '#9CAF88',
       canvasBg: '#F7F5F0',
       headingColor: '#28443C',
-      headingFont: "'Lora', Georgia, serif",
-      heroFont: "'Lora', Georgia, serif",
+      headingFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Lora', Georgia, serif",
+      heroFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Lora', Georgia, serif",
       feedTabActive: '#28443C',
       thresholdBg: '#FFFFFF',
       thresholdAccent: '#28443C',
@@ -168,6 +172,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
     isMp: false,
     isMpBefore: false,
     isMpOpt1: false,
+    isTc: false,
     brandName: 'Wellcome',
     primary: '#E40032',
     priceColor: '#E40032',

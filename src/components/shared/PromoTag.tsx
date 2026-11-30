@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, Clock } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
+import { tc } from '../../i18n/mpTc';
 
 interface PromoTagProps {
   label: string;
@@ -18,6 +19,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
 }) => {
   const appTheme = useAppStore((s) => s.appTheme);
   const t = getThemeTokens(appTheme);
+  const displayLabel = tc(label, t.isTc);
 
   if (variant === 'new') {
     return (
@@ -26,7 +28,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
           t.isMp ? 'bg-[#9E0E11] rounded-none' : 'bg-[#E40032] rounded-[4px] text-[12px] font-normal px-[4px]'
         } ${className}`}
       >
-        {label}
+        {displayLabel}
       </span>
     );
   }
@@ -36,7 +38,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
       <span
         className={`inline-flex items-center justify-center bg-[#666666]/85 text-white text-[10px] font-medium leading-[14px] px-2 py-[2px] rounded-full ${className}`}
       >
-        {label}
+        {displayLabel}
       </span>
     );
   }
@@ -51,7 +53,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
           backgroundColor: t.brand50,
         }}
       >
-        {label}
+        {displayLabel}
       </span>
     );
   }
@@ -62,7 +64,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
         className={`inline-flex items-center gap-1 bg-[#FFF5CC] text-[#3D3D3D] text-[10px] font-medium leading-[14px] px-1.5 py-[2px] rounded-[4px] ${className}`}
       >
         <Clock className="w-2.5 h-2.5 text-[#3D3D3D]" strokeWidth={2.2} />
-        {label}
+        {displayLabel}
       </span>
     );
   }
@@ -85,7 +87,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
             <Check className="w-2 h-2" strokeWidth={3} />
           </span>
         )}
-        {label}
+        {displayLabel}
       </span>
     );
   }

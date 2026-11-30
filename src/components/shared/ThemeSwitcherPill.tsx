@@ -4,8 +4,9 @@ import type { AppTheme } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
 
 const MP_THEME_OPTIONS: { id: AppTheme; label: string; dot: string }[] = [
-  { id: 'mp-before', label: 'MP Before', dot: '#155D2D' },
-  { id: 'mp-opt1', label: 'MP Opt 1', dot: '#28443C' },
+  { id: 'mp-before', label: 'Before', dot: '#155D2D' },
+  { id: 'mp-opt1', label: 'New', dot: '#28443C' },
+  { id: 'mp-opt1-tc', label: 'New TC', dot: '#0F3655' },
 ];
 
 /**
