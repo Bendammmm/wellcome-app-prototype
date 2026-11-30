@@ -35,7 +35,7 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
     hero: { sym: 'text-[16px] leading-[1] mt-[3px]', main: 'text-[28px] leading-[1]', dec: 'text-[16px] leading-[1] mt-[3px]', sub: 'text-[13px] leading-[1]' },
   }[size];
 
-  const mainColor = inverse ? '#FFFFFF' : t.primary;
+  const mainColor = inverse ? '#FFFFFF' : t.priceColor;
   const unitColor = inverse ? 'text-white/80' : 'text-[#666666]';
   const origColor = inverse ? 'text-white/75' : 'text-[#858585]';
 
@@ -66,7 +66,7 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
           className="inline-flex items-center px-1.5 py-[1px] rounded-[4px] text-[10px] font-medium leading-[14px]"
           style={{
             backgroundColor: t.primarySoftBg,
-            color: t.primary,
+            color: t.priceColor,
           }}
         >
           {savedText}

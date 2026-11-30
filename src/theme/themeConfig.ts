@@ -6,10 +6,20 @@ export interface BrandThemeTokens {
   isMpBefore: boolean;
   isMpOpt1: boolean;
   brandName: string;
-  /** Primary brand accent (#E40032 WE | #155D2D MP Before | #28443C MP Opt1) */
+  /** Primary brand accent (#E40032 WE | #155D2D MP Before | #28443C MP Opt1 Brand 500) */
   primary: string;
-  /** Soft tint background for pills/badges/chips */
+  /** Price text color (#E40032 WE | #155D2D MP Before | #426D5E MP Opt1 Brand 400) */
+  priceColor: string;
+  /** Soft tint background for pills/badges/chips (#FFF0F2 WE | #EBF3ED Before | #E3EFE8 Opt1 Brand 100) */
   primarySoftBg: string;
+  /** Softest brand tint (#FFF6F5 WE | #F2F7F4 Before | #F3F8F5 Opt1 Brand 50) */
+  brand50: string;
+  /** Brand scale 100–700 */
+  brand100: string;
+  brand200: string;
+  brand300: string;
+  brand400: string;
+  brand700: string;
   /** Secondary accent pill (e.g. Top Sales active pill: #155D2D Before | #0F3655 Opt1) */
   accentBlue: string;
   /** Gold accent (#E5C89C Before | #DDB97D Opt1) */
@@ -65,7 +75,14 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       isMpOpt1: false,
       brandName: 'Market Place',
       primary: '#155D2D',
+      priceColor: '#155D2D',
       primarySoftBg: '#EBF3ED',
+      brand50: '#F2F7F4',
+      brand100: '#EBF3ED',
+      brand200: '#CDE3D4',
+      brand300: '#9CC7AA',
+      brand400: '#1F7A3E',
+      brand700: '#0E401F',
       accentBlue: '#155D2D',
       gold: '#E5C89C',
       sage: '#155D2D',
@@ -106,7 +123,14 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       isMpOpt1: true,
       brandName: 'Market Place',
       primary: '#28443C',
-      primarySoftBg: '#EBF0EE',
+      priceColor: '#426D5E',
+      primarySoftBg: '#E3EFE8',
+      brand50: '#F3F8F5',
+      brand100: '#E3EFE8',
+      brand200: '#C5DCD0',
+      brand300: '#A0C4B3',
+      brand400: '#426D5E',
+      brand700: '#192D26',
       accentBlue: '#0F3655',
       gold: '#DDB97D',
       sage: '#9CAF88',
@@ -146,7 +170,14 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
     isMpOpt1: false,
     brandName: 'Wellcome',
     primary: '#E40032',
+    priceColor: '#E40032',
     primarySoftBg: '#FFF0F2',
+    brand50: '#FFF6F5',
+    brand100: '#FFF0F2',
+    brand200: '#FFD6DC',
+    brand300: '#FFA8B5',
+    brand400: '#E40032',
+    brand700: '#A80024',
     accentBlue: '#E40032',
     gold: '#FFCF00',
     sage: '#2C8232',

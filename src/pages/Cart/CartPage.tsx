@@ -472,7 +472,7 @@ export const CartPage: React.FC = () => {
             t.isMp
               ? {
                   background: t.isMpOpt1
-                    ? 'linear-gradient(180deg, #E8EFE9 0%, #FFFFFF 100%)'
+                    ? 'linear-gradient(180deg, #E3EFE8 0%, #FFFFFF 100%)'
                     : 'linear-gradient(180deg, #E8F3EC 0%, #FFFFFF 100%)',
                 }
               : undefined

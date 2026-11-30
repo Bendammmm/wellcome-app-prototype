@@ -84,7 +84,13 @@
 
 [data-theme='mp-opt1'] {
   --mp-primary: #28443c;
-  --mp-primary-soft: #ebf0ee;
+  --mp-brand-50: #f3f8f5;
+  --mp-brand-100: #e3efe8;
+  --mp-brand-200: #c5dcd0;
+  --mp-brand-300: #a0c4b3;
+  --mp-brand-400: #426d5e;
+  --mp-brand-700: #192d26;
+  --mp-primary-soft: #e3efe8;
   --mp-canvas: #f7f5f0;
 }
 
@@ -109,13 +115,21 @@
 }
 
 [data-theme='mp-before'] .bg-\[\#FFF6F5\],
-[data-theme='mp-opt1'] .bg-\[\#FFF6F5\],
 [data-theme='mp-before'] .bg-\[\#FFF0F2\],
-[data-theme='mp-opt1'] .bg-\[\#FFF0F2\],
-[data-theme='mp-before'] .bg-\[\#FFEC99\],
-[data-theme='mp-opt1'] .bg-\[\#FFEC99\] {
+[data-theme='mp-before'] .bg-\[\#FFEC99\] {
   background-color: var(--mp-primary-soft) !important;
   color: var(--mp-primary) !important;
+}
+
+[data-theme='mp-opt1'] .bg-\[\#FFF6F5\] {
+  background-color: var(--mp-brand-50) !important;
+  color: var(--mp-primary) !important;
+}
+
+[data-theme='mp-opt1'] .bg-\[\#FFF0F2\],
+[data-theme='mp-opt1'] .bg-\[\#FFEC99\] {
+  background-color: var(--mp-brand-100) !important;
+  color: var(--mp-brand-400) !important;
 }
 
 /* Warm heritage canvas background in MP themes */
