@@ -23,23 +23,25 @@ export const RefundSuccessPage: React.FC = () => {
     <div className="min-h-dvh bg-[#F5F5F5] pb-[92px] flex flex-col gap-[8px]">
       {/* Top White Navigation Bar (Figma 2265:52089 -> 2218:25062) */}
       <div className="bg-white sticky top-0 z-20">
-        <header className="pt-[max(4px,env(safe-area-inset-top))] h-[48px] px-[12px] flex items-center">
-          <button
-            type="button"
-            aria-label="Go back"
-            onClick={goBack}
-            className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
-          >
-            <img
-              src={REFUND_ASSETS.chevronLeft}
-              alt=""
-              className="w-[26px] h-[26px] object-contain"
-            />
-          </button>
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-medium text-[#1A1A1A]">
-            After-sales Details
-          </h1>
-          <div className="w-[36px] h-[36px] shrink-0" />
+        <header className="pt-[env(safe-area-inset-top)]">
+          <div className="h-[48px] px-[12px] flex items-center">
+            <button
+              type="button"
+              aria-label="Go back"
+              onClick={goBack}
+              className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
+            >
+              <img
+                src={REFUND_ASSETS.chevronLeft}
+                alt=""
+                className="w-[26px] h-[26px] object-contain"
+              />
+            </button>
+            <h1 className="flex-1 text-center text-[16px] leading-[24px] font-medium text-[#1A1A1A]">
+              After-sales Details
+            </h1>
+            <div className="w-[36px] h-[36px] shrink-0" />
+          </div>
         </header>
 
         {/* 3-Step Progress Bar (Figma 2218:24983) */}

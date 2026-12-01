@@ -136,23 +136,25 @@ export const RefundRequestPage: React.FC = () => {
   return (
     <div className="min-h-dvh bg-[#F5F5F5] pb-[118px] flex flex-col">
       {/* Top White Navigation Bar (Figma 2258:50045 -> 2258:50046) */}
-      <header className="sticky top-0 z-20 bg-white pt-[max(4px,env(safe-area-inset-top))] h-[48px] px-[12px] flex items-center border-b border-[#F2F2F2]">
-        <button
-          type="button"
-          aria-label="Go back"
-          onClick={goBack}
-          className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
-        >
-          <img
-            src={REFUND_ASSETS.chevronLeft}
-            alt=""
-            className="w-[26px] h-[26px] object-contain"
-          />
-        </button>
-        <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-          Request Refund
-        </h1>
-        <div className="w-[36px] h-[36px] shrink-0" />
+      <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
+        <div className="h-[48px] px-[12px] flex items-center">
+          <button
+            type="button"
+            aria-label="Go back"
+            onClick={goBack}
+            className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
+          >
+            <img
+              src={REFUND_ASSETS.chevronLeft}
+              alt=""
+              className="w-[26px] h-[26px] object-contain"
+            />
+          </button>
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+            Request Refund
+          </h1>
+          <div className="w-[36px] h-[36px] shrink-0" />
+        </div>
       </header>
 
       {/* Section Title: Home Delivery (2258:50061) */}

@@ -206,7 +206,7 @@ export const SearchResultsPage: React.FC = () => {
   return (
     <div className="min-h-dvh pb-[36px]" style={{ backgroundColor: t.canvasBg }}>
       {/* Sticky Header: Navigation search bar + Filter bar (Figma 8506:261799 + Sticky note 8506:261761) */}
-      <header className="app-fixed-bar top-0 z-40 bg-white pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-40 bg-white pt-[env(safe-area-inset-top)]">
         {/* Navigation row (h-[48px]) */}
         <form
           onSubmit={handleSearchSubmit}
@@ -401,7 +401,7 @@ export const SearchResultsPage: React.FC = () => {
       </header>
 
       {/* Main Content Area */}
-      <div className={showFilterBar ? 'pt-[88px]' : 'pt-[48px]'}>
+      <div>
         {/* Quick Filter Visual Row (Figma 5923:49770) — scrolls naturally under sticky bar */}
         {showFilterBar && isMilkContext && (
           <div className="flex gap-[8px] overflow-x-auto no-scrollbar pt-[12px] px-[16px] pb-[4px]">

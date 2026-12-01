@@ -204,22 +204,24 @@ export const FeedbackPage: React.FC = () => {
   return (
     <div className="min-h-dvh bg-[#F5F5F5] pb-[118px] flex flex-col">
       {/* Top White Navigation Bar (Figma 3109:137166 -> 6337:101687) */}
-      <header className="sticky top-0 z-20 bg-white pt-[max(4px,env(safe-area-inset-top))] h-[48px] px-[16px] flex items-center">
-        <button
-          type="button"
-          aria-label="Go back"
-          onClick={goBack}
-          className="w-[32px] h-[32px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
-        >
-          <img
-            src={FEEDBACK_ASSETS.chevronLeft}
-            alt=""
-            className="w-[32px] h-[32px] object-contain"
-          />
-        </button>
-        <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-black pr-[32px]">
-          Feedback
-        </h1>
+      <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)]">
+        <div className="h-[48px] px-[16px] flex items-center">
+          <button
+            type="button"
+            aria-label="Go back"
+            onClick={goBack}
+            className="w-[32px] h-[32px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
+          >
+            <img
+              src={FEEDBACK_ASSETS.chevronLeft}
+              alt=""
+              className="w-[32px] h-[32px] object-contain"
+            />
+          </button>
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-black pr-[32px]">
+            Feedback
+          </h1>
+        </div>
       </header>
 
       {/* Order Info Row (Figma 3007:346991) */}

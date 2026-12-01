@@ -39,10 +39,12 @@ export const PaymentSuccessPage: React.FC = () => {
       {/* Top White Section (Figma 2329:178516 -> 6853:253162 + 1891:42828) */}
       <div className="bg-white">
         {/* Top Navigation Bar */}
-        <header className="pt-[max(8px,env(safe-area-inset-top))] h-[48px] px-[12px] flex items-center justify-center">
-          <h1 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-            Payment result
-          </h1>
+        <header className="pt-[env(safe-area-inset-top)]">
+          <div className="h-[48px] px-[12px] flex items-center justify-center">
+            <h1 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+              Payment result
+            </h1>
+          </div>
         </header>
 
         {/* Main Result Summary */}

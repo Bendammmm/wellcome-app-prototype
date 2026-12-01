@@ -164,23 +164,25 @@ export const ShoppingListPage: React.FC = () => {
   return (
     <div className="min-h-dvh bg-[#F7F7F7] pb-[92px] flex flex-col gap-[8px]">
       {/* Top White Navigation Bar (Figma 5999:299274 -> 8593:61905) */}
-      <header className="sticky top-0 z-20 bg-white pt-[max(4px,env(safe-area-inset-top))] h-[48px] px-[12px] flex items-center gap-[8px] border-b border-[#F2F2F2]">
-        <button
-          type="button"
-          aria-label="Go back"
-          onClick={goBack}
-          className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
-        >
-          <img
-            src={INSTORE_ASSETS.chevronLeftDark}
-            alt=""
-            className="w-[28px] h-[28px] object-contain"
-          />
-        </button>
-        <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate">
-          Shopping List
-        </h1>
-        <div className="w-[36px] h-[36px] shrink-0" />
+      <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
+        <div className="h-[48px] px-[12px] flex items-center gap-[8px]">
+          <button
+            type="button"
+            aria-label="Go back"
+            onClick={goBack}
+            className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
+          >
+            <img
+              src={INSTORE_ASSETS.chevronLeftDark}
+              alt=""
+              className="w-[28px] h-[28px] object-contain"
+            />
+          </button>
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate">
+            Shopping List
+          </h1>
+          <div className="w-[36px] h-[36px] shrink-0" />
+        </div>
       </header>
 
       {/* Checklist Items Container (Figma 5999:298810) */}

@@ -116,8 +116,8 @@ export const SearchPage: React.FC = () => {
       className="min-h-dvh pb-[32px]"
       style={{ backgroundColor: t.canvasBg }}
     >
-      {/* Fixed Navigation Search Bar (Figma 6834:66928 WE / 9103:245730 MP) */}
-      <header className="app-fixed-bar top-0 z-40 bg-white pt-[env(safe-area-inset-top)]">
+      {/* Sticky Navigation Search Bar (Figma 6834:66928 WE / 9103:245730 MP) */}
+      <header className="sticky top-0 z-40 bg-white pt-[env(safe-area-inset-top)]">
         <form
           onSubmit={handleSearchSubmit}
           className="h-[48px] px-[12px] flex items-center gap-[8px]"
@@ -216,7 +216,7 @@ export const SearchPage: React.FC = () => {
       </header>
 
       {/* Main Search Entry Content (Figma 5908:440003 WE / 9103:245730 MP) */}
-      <div className={`pt-[56px] flex flex-col gap-[16px] ${t.isMp ? 'px-[16px]' : 'px-[12px]'}`}>
+      <div className={`pt-[8px] flex flex-col gap-[16px] ${t.isMp ? 'px-[16px]' : 'px-[12px]'}`}>
         {/* Search History — Hidden completely when empty per Figma sticky note 8021:103680 */}
         {searchHistory.length > 0 && (
           <section className="flex flex-col gap-[8px]">
