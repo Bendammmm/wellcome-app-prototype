@@ -182,7 +182,6 @@ export const CategoriesPage: React.FC = () => {
   const [expandOpen, setExpandOpen] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [priceFilter, setPriceFilter] = useState<'all' | 'under50' | 'offers'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
 
   const activeTopCat =
     TOP_CATEGORIES.find((c) => c.id === activeTopCatId) ?? TOP_CATEGORIES[0];
@@ -212,17 +211,12 @@ export const CategoriesPage: React.FC = () => {
           ];
 
     return base.filter((item) => {
-      if (searchQuery.trim()) {
-        if (!item.name.toLowerCase().includes(searchQuery.trim().toLowerCase())) {
-          return false;
-        }
-      }
       if (activeChip === 'Offers' && !item.promoTag && !item.originalPrice) return false;
       if (priceFilter === 'under50' && item.price >= 50) return false;
       if (priceFilter === 'offers' && !item.promoTag && !item.originalPrice) return false;
       return true;
     });
-  }, [activeTopCatId, activeChip, priceFilter, searchQuery]);
+  }, [activeTopCatId, activeChip, priceFilter]);
 
   return (
     <div
@@ -237,8 +231,10 @@ export const CategoriesPage: React.FC = () => {
         }}
       >
         <div className="h-[48px] px-[12px] flex items-center">
-          <div
-            className={`h-[36px] w-full bg-white flex items-center pl-[12px] pr-[4px] gap-[8px] ${
+          <button
+            type="button"
+            onClick={() => navigate('search')}
+            className={`h-[36px] w-full bg-white flex items-center pl-[12px] pr-[4px] gap-[8px] text-left ${
               t.isMp ? 'rounded-none' : 'rounded-[8px] border border-[#E0E0E0]'
             }`}
           >
@@ -247,13 +243,9 @@ export const CategoriesPage: React.FC = () => {
               alt=""
               className="w-[16px] h-[16px] object-contain shrink-0"
             />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.isMp ? tc('Beef', t.isTc) : 'Search products'}
-              className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] bg-transparent outline-none"
-            />
+            <span className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#858585] truncate">
+              {t.isMp ? tc('Beef', t.isTc) : 'Search products'}
+            </span>
             {t.isMp && (
               <img
                 src={t.icons.qrScan}
@@ -261,18 +253,16 @@ export const CategoriesPage: React.FC = () => {
                 className="w-[18px] h-[18px] object-contain shrink-0"
               />
             )}
-            <button
-              type="button"
-              onClick={() => setSearchQuery((q) => q.trim())}
-              className={`h-[28px] px-[12px] text-[12px] leading-[16px] font-semibold shrink-0 active:opacity-80 ${
+            <span
+              className={`h-[28px] px-[12px] text-[12px] leading-[16px] font-semibold shrink-0 inline-flex items-center ${
                 t.isMp
                   ? 'rounded-none bg-[#F2F4F3] text-[#1A1A1A]'
                   : 'rounded-[4px] bg-[#FFF6F5] text-[#E40032]'
               }`}
             >
               {tc('Search', t.isTc)}
-            </button>
-          </div>
+            </span>
+          </button>
         </div>
       </header>
 
