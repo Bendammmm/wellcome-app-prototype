@@ -62,7 +62,7 @@ export const DeliveryTickerButton: React.FC<DeliveryTickerButtonProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-[4px] text-[14px] leading-[20px] text-[#1A1A1A] min-w-0 ${className}`}
+      className={`inline-flex items-center gap-[4px] text-[14px] leading-[20px] text-[#1A1A1A] max-w-full min-w-0 ${className}`}
     >
       <span
         aria-hidden="true"
@@ -80,12 +80,12 @@ export const DeliveryTickerButton: React.FC<DeliveryTickerButtonProps> = ({
         }}
       />
 
-      <span className="relative h-[20px] min-w-0 flex-1 overflow-hidden flex items-center text-left">
+      <span className="relative h-[20px] min-w-0 max-w-full overflow-hidden inline-flex items-center text-left">
         {hasCycled && (
           <span
             key={`out-${phase}`}
             aria-hidden="true"
-            className="delivery-ticker-exit absolute inset-0 flex items-center min-w-0 pointer-events-none"
+            className="delivery-ticker-exit absolute left-0 top-0 bottom-0 flex items-center whitespace-nowrap pointer-events-none"
           >
             {renderSlide(prevPhase)}
           </span>

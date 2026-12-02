@@ -431,26 +431,27 @@ export const CartPage: React.FC = () => {
             <img src={ICONS.chevronLeft} alt="" className="w-[28px] h-[28px] object-contain" />
           </button>
 
-          <DeliveryTickerButton
-            onClick={openFulfillmentSheet}
-            isDelivery={isDelivery}
-            iconSrc={isDelivery ? (t.isMp ? t.icons.truck : ICONS.truck) : ICONS.cncBag}
-            iconColor={t.isMpOpt1 ? '#28443C' : '#1A1A1A'}
-            modeLabel={isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
-            locationLabel={t.isTc ? '至 笑笑廣場' : navLocation}
-            earliestPrefix={t.isTc ? '最快' : 'Earliest'}
-            earliestVerb={
-              t.isTc
-                ? isDelivery
-                  ? '送貨時間'
-                  : '取貨時間'
-                : isDelivery
-                  ? 'delivery time'
-                  : 'pick-up time'
-            }
-            earliestTime={tc(mainPricing.earliestDateLabel, t.isTc)}
-            className="flex-1 justify-start"
-          />
+          <div className="flex-1 min-w-0 flex items-center justify-start">
+            <DeliveryTickerButton
+              onClick={openFulfillmentSheet}
+              isDelivery={isDelivery}
+              iconSrc={isDelivery ? (t.isMp ? t.icons.truck : ICONS.truck) : ICONS.cncBag}
+              iconColor={t.isMpOpt1 ? '#28443C' : '#1A1A1A'}
+              modeLabel={isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
+              locationLabel={t.isTc ? '至 笑笑廣場' : navLocation}
+              earliestPrefix={t.isTc ? '最快' : 'Earliest'}
+              earliestVerb={
+                t.isTc
+                  ? isDelivery
+                    ? '送貨時間'
+                    : '取貨時間'
+                  : isDelivery
+                    ? 'delivery time'
+                    : 'pick-up time'
+              }
+              earliestTime={tc(mainPricing.earliestDateLabel, t.isTc)}
+            />
+          </div>
 
           <button
             type="button"

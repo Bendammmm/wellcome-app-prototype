@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { SEARCH_ASSETS } from '../../data/catalog';
 
 interface BottomSheetDrawerProps {
   open: boolean;
@@ -49,7 +49,7 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
       >
         {!hideHeader && (
           <div
-            className={`relative flex items-center justify-center h-[52px] px-4 shrink-0 ${
+            className={`relative flex items-center h-[48px] px-[12px] gap-[8px] shrink-0 ${
               headerVariant === 'transparent'
                 ? 'bg-transparent'
                 : 'bg-white border-b border-[#F2F2F2]'
@@ -59,11 +59,18 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
               type="button"
               aria-label="Close drawer"
               onClick={onClose}
-              className="absolute left-3.5 w-8 h-8 flex items-center justify-center rounded-full text-[#1A1A1A] active:bg-[#F5F5F5]"
+              className="w-[36px] h-[36px] flex items-center justify-center rounded-full shrink-0 active:bg-black/5"
             >
-              <X className="w-5 h-5" strokeWidth={2} />
+              <img
+                src={SEARCH_ASSETS.close}
+                alt=""
+                className="w-[28px] h-[28px] object-contain"
+              />
             </button>
-            <h3 className="text-[16px] font-bold text-[#1A1A1A]">{title}</h3>
+            <h3 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate">
+              {title}
+            </h3>
+            <div className="w-[36px] h-[36px] shrink-0" aria-hidden="true" />
           </div>
         )}
 

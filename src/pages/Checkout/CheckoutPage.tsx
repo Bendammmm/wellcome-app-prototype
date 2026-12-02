@@ -168,75 +168,74 @@ export const CheckoutPage: React.FC = () => {
       {/* Main Content Stack (WE: gap 8px, px 8px; MP: full-bleed px 0, gap 12px) */}
       <div className="mp-edge-stack px-[8px] pt-[4px] flex flex-col gap-[8px]">
         {/* 1. Deliver & Recipient Card (2329:198217 / 7953:77019) */}
-        <section
-          onClick={openFulfillmentSheet}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') openFulfillmentSheet();
-          }}
-          className="bg-white rounded-[12px] p-[12px] flex flex-col gap-[12px] text-left cursor-pointer active:bg-[#FAFAFA] transition-colors"
-        >
-          {/* Fulfillment Tag Pill */}
-          <div className="bg-[#F7F7F7] rounded-[4px] px-[8px] py-[4px] inline-flex items-center gap-[4px] self-start">
-            {t.isMp ? (
-              <span
-                aria-hidden="true"
-                className="block w-[16px] h-[16px] shrink-0"
-                style={{
-                  backgroundColor: t.primary,
-                  WebkitMaskImage: `url(${isDelivery ? CHECKOUT_ASSETS.truckOutline : CHECKOUT_ASSETS.cncBagOutline})`,
-                  maskImage: `url(${isDelivery ? CHECKOUT_ASSETS.truckOutline : CHECKOUT_ASSETS.cncBagOutline})`,
-                  WebkitMaskRepeat: 'no-repeat',
-                  maskRepeat: 'no-repeat',
-                  WebkitMaskPosition: 'center',
-                  maskPosition: 'center',
-                  WebkitMaskSize: 'contain',
-                  maskSize: 'contain',
-                }}
-              />
-            ) : (
-              <img
-                src={isDelivery ? CHECKOUT_ASSETS.truckOutline : CHECKOUT_ASSETS.cncBagOutline}
-                alt=""
-                className="w-[16px] h-[16px] shrink-0"
-              />
-            )}
-            <span className="text-[12px] leading-[16px] font-normal text-[#1A1A1A]">
-              {isDelivery ? 'Home Delivery' : 'Click & collect'}
-            </span>
-          </div>
+        <section className="bg-white rounded-[12px] p-[12px] flex flex-col gap-[12px] text-left">
+          {/* Tappable Address / Store Block -> opens Delivery / Click & Collect sheet */}
+          <button
+            type="button"
+            onClick={openFulfillmentSheet}
+            className="flex flex-col gap-[12px] text-left w-full active:opacity-80 transition-opacity"
+          >
+            {/* Fulfillment Tag Pill */}
+            <div className="bg-[#F7F7F7] rounded-[4px] px-[8px] py-[4px] inline-flex items-center gap-[4px] self-start">
+              {t.isMp ? (
+                <span
+                  aria-hidden="true"
+                  className="block w-[16px] h-[16px] shrink-0"
+                  style={{
+                    backgroundColor: t.primary,
+                    WebkitMaskImage: `url(${isDelivery ? CHECKOUT_ASSETS.truckOutline : CHECKOUT_ASSETS.cncBagOutline})`,
+                    maskImage: `url(${isDelivery ? CHECKOUT_ASSETS.truckOutline : CHECKOUT_ASSETS.cncBagOutline})`,
+                    WebkitMaskRepeat: 'no-repeat',
+                    maskRepeat: 'no-repeat',
+                    WebkitMaskPosition: 'center',
+                    maskPosition: 'center',
+                    WebkitMaskSize: 'contain',
+                    maskSize: 'contain',
+                  }}
+                />
+              ) : (
+                <img
+                  src={isDelivery ? CHECKOUT_ASSETS.truckOutline : CHECKOUT_ASSETS.cncBagOutline}
+                  alt=""
+                  className="w-[16px] h-[16px] shrink-0"
+                />
+              )}
+              <span className="text-[12px] leading-[16px] font-normal text-[#1A1A1A]">
+                {isDelivery ? 'Home Delivery' : 'Click & collect'}
+              </span>
+            </div>
 
-          {/* Address or Pickup Store */}
-          {isDelivery ? (
-            <div className="flex flex-col gap-[2px]">
-              <div className="flex items-center gap-[6px] min-w-0">
-                <span className="h-[16px] px-[4px] rounded-[4px] border border-[#E40032] bg-white text-[10px] leading-[14px] text-[#E40032] inline-flex items-center justify-center shrink-0">
-                  {currentAddr.tag || 'Home'}
-                </span>
-                <p
-                  className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate"
-                  style={isMpOpt1 ? { fontFamily: t.headingFont } : undefined}
-                >
-                  {currentAddr.title}
+            {/* Address or Pickup Store */}
+            {isDelivery ? (
+              <div className="flex flex-col gap-[2px]">
+                <div className="flex items-center gap-[6px] min-w-0">
+                  <span className="h-[16px] px-[4px] rounded-[4px] border border-[#E40032] bg-white text-[10px] leading-[14px] text-[#E40032] inline-flex items-center justify-center shrink-0">
+                    {currentAddr.tag || 'Home'}
+                  </span>
+                  <p
+                    className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate"
+                    style={isMpOpt1 ? { fontFamily: t.headingFont } : undefined}
+                  >
+                    {currentAddr.title}
+                  </p>
+                </div>
+                <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
+                  {currentAddr.address}
                 </p>
               </div>
-              <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                {currentAddr.address}
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-[4px]">
-              <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] uppercase">
-                {currentStore.name}
-              </p>
-              <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                {currentStore.address}
-              </p>
-            </div>
-          )}
+            ) : (
+              <div className="flex flex-col gap-[4px]">
+                <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] uppercase">
+                  {currentStore.name}
+                </p>
+                <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
+                  {currentStore.address}
+                </p>
+              </div>
+            )}
+          </button>
 
-          {/* Recipient Details Row */}
+          {/* Recipient Details Row — separate from delivery address; editing not yet open */}
           <div className="flex items-center justify-between gap-[16px] h-[16px]">
             <div className="flex items-center gap-[16px] text-[12px] leading-[16px] text-[#666666]">
               <span>{currentAddr.recipient}</span>
@@ -245,7 +244,7 @@ export const CheckoutPage: React.FC = () => {
             <img
               src={CHECKOUT_ASSETS.chevronRightMuted}
               alt=""
-              className="w-[16px] h-[16px] shrink-0"
+              className="w-[16px] h-[16px] shrink-0 opacity-60"
             />
           </div>
         </section>
@@ -311,27 +310,25 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Item Thumbnails Preview Row (2329:198239) */}
-          <button
-            type="button"
-            onClick={() => setItemsDrawerOpen(true)}
-            className="w-full flex items-center text-left relative"
-          >
-            <div className="flex-1 flex items-center gap-[8px] overflow-hidden pr-[8px]">
+          {/* Item Thumbnails Preview Row (2329:198239) — horizontally scrollable */}
+          <div className="w-full flex items-center text-left relative">
+            <div className="flex-1 min-w-0 flex items-center gap-[8px] overflow-x-auto no-scrollbar pr-[8px]">
               {selectedItems.length > 0 ? (
-                selectedItems.slice(0, 5).map((item) => {
+                selectedItems.map((item) => {
                   const meta = getEffectiveItemMeta(item.productId, item.variantId);
                   return (
-                    <div
+                    <button
                       key={item.key}
-                      className="w-[64px] h-[64px] rounded-[4px] bg-white border border-[#F2F2F2] p-1 flex items-center justify-center shrink-0"
+                      type="button"
+                      onClick={() => setItemsDrawerOpen(true)}
+                      className="w-[64px] h-[64px] rounded-[4px] bg-white border border-[#F2F2F2] p-1 flex items-center justify-center shrink-0 active:opacity-80"
                     >
                       <img
                         src={meta.image}
                         alt={meta.title}
                         className="w-full h-full object-contain"
                       />
-                    </div>
+                    </button>
                   );
                 })
               ) : (
@@ -340,7 +337,11 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Pinned right item count badge with soft edge shadow */}
-            <div className="h-[64px] pl-[12px] pr-[2px] flex flex-col items-center justify-center bg-white relative shrink-0 shadow-[-10px_0_12px_-6px_rgba(0,0,0,0.08)]">
+            <button
+              type="button"
+              onClick={() => setItemsDrawerOpen(true)}
+              className="h-[64px] pl-[12px] pr-[2px] flex flex-col items-center justify-center bg-white relative shrink-0 shadow-[-10px_0_12px_-6px_rgba(0,0,0,0.08)]"
+            >
               <img
                 src={CHECKOUT_ASSETS.viewItemsChevron}
                 alt=""
@@ -349,8 +350,8 @@ export const CheckoutPage: React.FC = () => {
               <span className="text-[10px] leading-[14px] font-medium text-[#666666] whitespace-nowrap">
                 {pricing.totalUnits} {pricing.totalUnits === 1 ? 'item' : 'items'}
               </span>
-            </div>
-          </button>
+            </button>
+          </div>
         </section>
 
         {/* 3. Payment Method Card (2329:198315 / 7953:77120) */}
@@ -463,14 +464,17 @@ export const CheckoutPage: React.FC = () => {
                   className="w-[14px] h-[14px] shrink-0"
                 />
               </button>
-              <span
-                className={
-                  pricing.deliveryFee === 0 ? 'text-[#2C8232] font-semibold' : 'text-[#1A1A1A]'
-                }
-              >
-                {pricing.deliveryFee === 0
-                  ? 'FREE'
-                  : `$${pricing.deliveryFee.toFixed(2)}`}
+              <span className="inline-flex items-center gap-[4px] text-[#1A1A1A]">
+                {pricing.deliveryFee === 0 ? (
+                  <>
+                    {isDelivery && (
+                      <span className="text-[#858585] line-through">$50.00</span>
+                    )}
+                    <span className="text-[#1A1A1A]">$0.00</span>
+                  </>
+                ) : (
+                  `$${pricing.deliveryFee.toFixed(2)}`
+                )}
               </span>
             </div>
 

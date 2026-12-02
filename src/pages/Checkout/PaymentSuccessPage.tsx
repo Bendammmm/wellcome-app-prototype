@@ -91,7 +91,7 @@ export const PaymentSuccessPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setOrderModalOpen(true)}
+              onClick={() => navigate('order-list')}
               className="w-[192px] h-[48px] rounded-[8px] border border-[#C7C7C7] bg-white text-[#1A1A1A] text-[16px] leading-[24px] font-bold px-[20px] active:bg-[#F7F7F7] transition-colors"
             >
               View Order

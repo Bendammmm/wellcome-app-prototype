@@ -324,7 +324,7 @@ export const HomePage: React.FC = () => {
                 earliestPrefix="Earliest"
                 earliestVerb={isDelivery ? 'delivery time' : 'pick-up time'}
                 earliestTime="15 Jun 18:00"
-                className="max-w-full w-full"
+                className="max-w-full"
               />
             </div>
 

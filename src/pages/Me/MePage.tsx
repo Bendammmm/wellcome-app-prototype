@@ -1,5 +1,4 @@
 import React from 'react';
-import { MessageSquareText } from 'lucide-react';
 import { ASSETS, ICONS, PRODUCTS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { AppTabBar } from '../../components/shared/AppTabBar';
@@ -12,6 +11,7 @@ const ME_ASSETS = {
   wallet: '/assets/figma/me/wallet.svg',
   truck: '/assets/figma/me/truck.svg',
   package: '/assets/figma/me/package.svg',
+  toReview: '/assets/figma/me/to-review.svg',
   refund: '/assets/figma/me/refund.svg',
   creditCard: '/assets/figma/me/credit-card.svg',
   heart: '/assets/figma/me/heart.svg',
@@ -24,7 +24,6 @@ export const MePage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const coupons = useAppStore((s) => s.coupons);
   const wishlistIds = useAppStore((s) => s.wishlistIds);
-  const orders = useAppStore((s) => s.orders);
   const showToast = useAppStore((s) => s.showToast);
 
   const claimedCouponsCount = Math.max(2, coupons.filter((c) => c.claimed).length);
@@ -115,11 +114,6 @@ export const MePage: React.FC = () => {
           <div className="flex items-center justify-between">
             <h3 className="text-[15px] leading-[20px] font-bold text-[#1A1A1A]">
               My Orders
-              {orders.length > 0 && (
-                <span className="ml-1.5 text-[11px] font-semibold text-[#E40032]">
-                  ({orders.length} new)
-                </span>
-              )}
             </h3>
             <button
               type="button"
@@ -136,7 +130,7 @@ export const MePage: React.FC = () => {
               { label: 'To Pay', icon: ME_ASSETS.wallet, target: 'order-list' as const },
               { label: 'To Ship', icon: ME_ASSETS.truck, target: 'order-list' as const },
               { label: 'To Receive', icon: ME_ASSETS.package, target: 'order-list' as const },
-              { label: 'To Review', icon: null, target: 'feedback' as const },
+              { label: 'To Review', icon: ME_ASSETS.toReview, target: 'feedback' as const },
               { label: 'Refund', icon: ME_ASSETS.refund, target: 'refund' as const },
             ].map((item) => (
               <button
@@ -145,11 +139,7 @@ export const MePage: React.FC = () => {
                 onClick={() => navigate(item.target)}
                 className="flex flex-col items-center gap-[6px] py-[4px] active:opacity-75"
               >
-                {item.icon ? (
-                  <img src={item.icon} alt={item.label} className="w-[24px] h-[24px] object-contain" />
-                ) : (
-                  <MessageSquareText className="w-[22px] h-[22px] text-[#1A1A1A]" strokeWidth={1.8} />
-                )}
+                <img src={item.icon} alt={item.label} className="w-[24px] h-[24px] object-contain" />
                 <span className="text-[11px] leading-[14px] text-[#3D3D3D] whitespace-nowrap">
                   {item.label}
                 </span>
@@ -202,15 +192,26 @@ export const MePage: React.FC = () => {
           </div>
         </section>
 
-        {/* You May Like 2-Column Grid */}
+        {/* You May Like 2-Column Adaptive Waterfall */}
         <section className="pt-[4px]">
           <h3 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] mb-[10px]">
             You May Like
           </h3>
-          <div className="grid grid-cols-2 gap-[8px]">
-            {youMayLike.map((p) => (
-              <ProductCard key={p.id} product={p} variant="grid" />
-            ))}
+          <div className="flex gap-[8px] items-start">
+            <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+              {youMayLike
+                .filter((_, idx) => idx % 2 === 0)
+                .map((p) => (
+                  <ProductCard key={p.id} product={p} variant="waterfall" />
+                ))}
+            </div>
+            <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+              {youMayLike
+                .filter((_, idx) => idx % 2 === 1)
+                .map((p) => (
+                  <ProductCard key={p.id} product={p} variant="waterfall" />
+                ))}
+            </div>
           </div>
         </section>
       </div>
