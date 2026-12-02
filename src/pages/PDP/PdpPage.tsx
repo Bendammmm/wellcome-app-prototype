@@ -26,6 +26,7 @@ export const PdpPage: React.FC = () => {
   const activeProductId = useAppStore((s) => s.activeProductId);
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
+  const submitSearch = useAppStore((s) => s.submitSearch);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
   const addToCart = useAppStore((s) => s.addToCart);
@@ -33,8 +34,10 @@ export const PdpPage: React.FC = () => {
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
   const showToast = useAppStore((s) => s.showToast);
   const appTheme = useAppStore((s) => s.appTheme);
+  const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
   const t = getThemeTokens(appTheme);
   const isMp = t.isMp;
+  const useBlueAddBtn = t.isMpOpt1 && mpAddBtnBlue;
   const totalCartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 
   const product = getProductById(activeProductId);
@@ -65,7 +68,7 @@ export const PdpPage: React.FC = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setRecPages((prev) => Math.min(prev + 1, 20));
+          setRecPages((prev) => Math.min(prev + 1, 999));
         }
       },
       { rootMargin: '320px 0px' }
@@ -147,11 +150,17 @@ export const PdpPage: React.FC = () => {
     (p) =>
       ['belena-shiraz', 'bin-180-wine', 'nissin-bowl', 'jumbo-blueberry'].includes(p.id)
   );
-  const oftenBought = PRODUCTS.filter((p) =>
-    ['zespri-kiwi', 'us-beef-blade', 'jumbo-blueberry', 'fuji-apple', 'bin-180-wine', 'nissin-bowl'].includes(
-      p.id
-    )
-  );
+  const oftenBought = (() => {
+    const others = PRODUCTS.filter((p) => p.id !== product.id);
+    if (others.length >= 15) return others.slice(0, 15);
+    const expanded = [...others];
+    let idx = 0;
+    while (expanded.length < 15 && others.length > 0) {
+      expanded.push(others[idx % others.length]);
+      idx += 1;
+    }
+    return expanded;
+  })();
 
   return (
     <div
@@ -200,49 +209,60 @@ export const PdpPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Scrolled Sticky Anchor Bar (Figma 1656:137539) */}
+      {/* Scrolled Sticky Anchor Bar (1:1 Figma PDP NavigationBar 548:77525) */}
       <header
-        className={`app-fixed-bar top-0 z-40 bg-white shadow-xs transition-all duration-200 ${
+        className={`app-fixed-bar top-0 z-40 bg-white shadow-xs transition-all duration-200 pt-[env(safe-area-inset-top)] ${
           scrolled
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 -translate-y-full pointer-events-none'
         }`}
       >
-        <div className="px-3 pt-[max(10px,env(safe-area-inset-top))] pb-2 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={goBack}
-            className="w-8 h-8 flex items-center justify-center"
-          >
-            <img src={ICONS.chevronLeft} alt="" className="w-6 h-6 object-contain" />
-          </button>
-          <div className="flex items-center gap-2">
+        <div className="h-[48px] px-[12px] flex items-center gap-[8px]">
+          {/* Left action group: 72x36 (36x36 Back target + 36x36 symmetry spacer) */}
+          <div className="w-[72px] h-[36px] flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label="Back"
+              className="w-[36px] h-[36px] flex items-center justify-center shrink-0"
+            >
+              <img src={ICONS.chevronLeft} alt="" className="w-[28px] h-[28px] object-contain" />
+            </button>
+            <div className="w-[36px] h-[36px] shrink-0" aria-hidden="true" />
+          </div>
+
+          {/* Center thumbnail (32x32) + price (gap 4px) */}
+          <div className="flex-1 min-w-0 h-[32px] flex items-center justify-center gap-[4px]">
             <img
               src={activeVariant?.image ?? product.image}
               alt=""
-              className="w-7 h-7 object-contain rounded-[4px]"
+              className="w-[32px] h-[32px] object-contain rounded-[4px] shrink-0"
             />
-            <span className="text-[14px] font-bold text-[#1A1A1A]">
+            <span className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate">
               &#36;{activePrice.toFixed(2)}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+
+          {/* Right action group: 80x36 (two 36x36 targets with 8px gap, 28x28 icons) */}
+          <div className="w-[80px] h-[36px] flex items-center gap-[8px] shrink-0">
             <button
               type="button"
               onClick={() => showToast('Product link copied')}
-              className="w-8 h-8 flex items-center justify-center"
+              aria-label="Share"
+              className="w-[36px] h-[36px] flex items-center justify-center shrink-0"
             >
-              <img src={ICONS.share} alt="" className="w-5 h-5 object-contain" />
+              <img src={ICONS.share} alt="" className="w-[28px] h-[28px] object-contain" />
             </button>
             <button
               type="button"
               onClick={() => toggleWishlist(product.id)}
-              className="w-8 h-8 flex items-center justify-center"
+              aria-label="Favorite"
+              className="w-[36px] h-[36px] flex items-center justify-center shrink-0"
             >
               {isWishlisted ? (
-                <Heart className="w-5 h-5" style={{ fill: t.primary, color: t.primary }} />
+                <Heart className="w-[24px] h-[24px]" style={{ fill: t.primary, color: t.primary }} />
               ) : (
-                <img src={ICONS.heartOutline} alt="" className="w-5 h-5 object-contain" />
+                <img src={ICONS.heartOutline} alt="" className="w-[28px] h-[28px] object-contain" />
               )}
             </button>
           </div>
@@ -711,7 +731,8 @@ export const PdpPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddBundle}
-                  className="h-[32px] px-[12px] rounded-[4px] bg-[#E40032] text-white text-[12px] leading-[16px] font-semibold shrink-0 active:opacity-90"
+                  className={`h-[32px] px-[12px] rounded-[4px] ${useBlueAddBtn ? '' : 'bg-[#E40032]'} text-white text-[12px] leading-[16px] font-semibold shrink-0 active:opacity-90`}
+                  style={useBlueAddBtn ? { backgroundColor: '#487D9F' } : undefined}
                 >
                   {tc('Add to cart', t.isTc)}
                 </button>
@@ -862,12 +883,14 @@ export const PdpPage: React.FC = () => {
                     <p className="text-[12px] leading-[16px] text-[#666666]">Brand / Category</p>
                     <div className="flex flex-wrap gap-[8px]">
                       {(product.specs?.brandCategories ?? ['Grant Burge', 'Red wine']).map((c) => (
-                        <span
+                        <button
                           key={c}
-                          className="h-[32px] min-w-[64px] px-[13px] rounded-full border border-[#858585] text-[14px] leading-[20px] text-[#1A1A1A] inline-flex items-center justify-center"
+                          type="button"
+                          onClick={() => submitSearch(c)}
+                          className="h-[32px] min-w-[64px] px-[13px] rounded-full border border-[#858585] text-[14px] leading-[20px] text-[#1A1A1A] inline-flex items-center justify-center cursor-pointer active:bg-[#E8E8E8] transition-colors"
                         >
                           {c}
-                        </span>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -989,7 +1012,21 @@ export const PdpPage: React.FC = () => {
               }}
             />
           ) : (
-            <img src={ICONS.tabCart} alt="Cart" className="w-[28px] h-[28px] object-contain" />
+            <span
+              aria-hidden="true"
+              className="block w-[28px] h-[28px]"
+              style={{
+                backgroundColor: '#1A1A1A',
+                WebkitMaskImage: `url(${ICONS.tabCart})`,
+                maskImage: `url(${ICONS.tabCart})`,
+                WebkitMaskRepeat: 'no-repeat',
+                maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center',
+                maskPosition: 'center',
+                WebkitMaskSize: 'contain',
+                maskSize: 'contain',
+              }}
+            />
           )}
           {totalCartCount > 0 && (
             <span
@@ -1034,7 +1071,8 @@ export const PdpPage: React.FC = () => {
           <button
             type="button"
             onClick={handlePrimaryAddToCart}
-            className="h-[40px] px-[16px] rounded-[8px] bg-[#E40032] text-white text-[14px] leading-[20px] font-semibold active:opacity-90 transition-opacity whitespace-nowrap"
+            className={`h-[40px] px-[16px] rounded-[8px] ${useBlueAddBtn ? '' : 'bg-[#E40032]'} text-white text-[14px] leading-[20px] font-semibold active:opacity-90 transition-opacity whitespace-nowrap`}
+            style={useBlueAddBtn ? { backgroundColor: '#487D9F' } : undefined}
           >
             {tc('Add to Cart', t.isTc)}
           </button>
@@ -1056,7 +1094,21 @@ export const PdpPage: React.FC = () => {
               }}
               className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
             >
-              <img src={ICONS.tabCart} alt="Cart" className="w-[28px] h-[28px] object-contain" />
+              <span
+                aria-hidden="true"
+                className="block w-[28px] h-[28px]"
+                style={{
+                  backgroundColor: '#1A1A1A',
+                  WebkitMaskImage: `url(${ICONS.tabCart})`,
+                  maskImage: `url(${ICONS.tabCart})`,
+                  WebkitMaskRepeat: 'no-repeat',
+                  maskRepeat: 'no-repeat',
+                  WebkitMaskPosition: 'center',
+                  maskPosition: 'center',
+                  WebkitMaskSize: 'contain',
+                  maskSize: 'contain',
+                }}
+              />
               {totalCartCount > 0 && (
                 <span className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[3px] rounded-full bg-[#FFCF00] text-[#1A1A1A] text-[10px] leading-[12px] flex items-center justify-center border border-white">
                   {totalCartCount}
@@ -1086,7 +1138,8 @@ export const PdpPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePrimaryAddToCart}
-                className="h-[40px] px-[16px] rounded-[8px] bg-[#E40032] text-white text-[14px] leading-[20px] font-semibold whitespace-nowrap"
+                className={`h-[40px] px-[16px] rounded-[8px] ${useBlueAddBtn ? '' : 'bg-[#E40032]'} text-white text-[14px] leading-[20px] font-semibold whitespace-nowrap`}
+                style={useBlueAddBtn ? { backgroundColor: '#487D9F' } : undefined}
               >
                 Add to Cart
               </button>
@@ -1140,11 +1193,13 @@ export const PdpPage: React.FC = () => {
         </div>
       </BottomSheetDrawer>
 
-      {/* Drawer 2: Delivery Method (Figma 8510:336377 with confirmed 200/500 & 50/200 thresholds) */}
+      {/* Drawer 2: Delivery Method (Figma 8510:336377 with transparent title over grey sheet bg) */}
       <BottomSheetDrawer
         open={deliveryDrawerOpen}
         onClose={() => setDeliveryDrawerOpen(false)}
         title="Delivery method"
+        headerVariant="transparent"
+        sheetBgClass="bg-[#F7F7F7]"
         footer={
           <button
             type="button"
@@ -1158,7 +1213,7 @@ export const PdpPage: React.FC = () => {
           </button>
         }
       >
-        <div className="p-4 space-y-3 bg-[#F7F7F7]">
+        <div className="px-4 pb-4 pt-1 space-y-3 bg-[#F7F7F7]">
           <div className="bg-white rounded-[12px] p-4 border border-[#EFEFEF]">
             <p className="text-[15px] font-bold text-[#1A1A1A]">Home Delivery</p>
             <p className="text-[13px] text-[#3D3D3D] mt-1">
@@ -1208,9 +1263,9 @@ export const PdpPage: React.FC = () => {
         }
       >
         <div className="p-3 bg-[#F7F7F7] grid grid-cols-3 gap-2">
-          {oftenBought.map((p) => (
+          {oftenBought.map((p, idx) => (
             <ProductCard
-              key={p.id}
+              key={`often-${idx}-${p.id}`}
               product={p}
               variant="compact"
               onCardClick={(item) => {

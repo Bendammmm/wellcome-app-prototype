@@ -29,6 +29,7 @@ import { getThemeTokens } from '../../theme/themeConfig';
 import { tc } from '../../i18n/mpTc';
 import type { CartItem, OrderRecord } from '../../types';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
+import { DeliveryTickerButton } from '../../components/shared/DeliveryTickerButton';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductCard } from '../../components/shared/ProductCard';
@@ -55,6 +56,7 @@ export const CartPage: React.FC = () => {
   const appliedPromoCode = useAppStore((s) => s.appliedPromoCode);
   const promoCodeDiscount = useAppStore((s) => s.promoCodeDiscount);
   const applyPromoCode = useAppStore((s) => s.applyPromoCode);
+  const removePromoCode = useAppStore((s) => s.removePromoCode);
   const redeemVisible = useAppStore((s) => s.redeemVisible);
   const setRedeemVisible = useAppStore((s) => s.setRedeemVisible);
   const submitMockOrder = useAppStore((s) => s.submitMockOrder);
@@ -85,7 +87,7 @@ export const CartPage: React.FC = () => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setRecPages((prev) => Math.min(prev + 1, 20));
+          setRecPages((prev) => Math.min(prev + 1, 999));
         }
       },
       { rootMargin: '320px 0px' }
@@ -429,34 +431,26 @@ export const CartPage: React.FC = () => {
             <img src={ICONS.chevronLeft} alt="" className="w-[28px] h-[28px] object-contain" />
           </button>
 
-          <button
-            type="button"
+          <DeliveryTickerButton
             onClick={openFulfillmentSheet}
-            className="flex items-center gap-[4px] text-[14px] leading-[20px] text-[#1A1A1A] min-w-0 flex-1 justify-start"
-          >
-            <span
-              aria-hidden="true"
-              className="block w-[16px] h-[16px] shrink-0"
-              style={{
-                backgroundColor: t.isMpOpt1 ? '#28443C' : '#1A1A1A',
-                WebkitMaskImage: `url(${isDelivery ? (t.isMp ? t.icons.truck : ICONS.truck) : ICONS.cncBag})`,
-                maskImage: `url(${isDelivery ? (t.isMp ? t.icons.truck : ICONS.truck) : ICONS.cncBag})`,
-                WebkitMaskRepeat: 'no-repeat',
-                maskRepeat: 'no-repeat',
-                WebkitMaskPosition: 'center',
-                maskPosition: 'center',
-                WebkitMaskSize: 'contain',
-                maskSize: 'contain',
-              }}
-            />
-            <span className="font-semibold shrink-0">
-              {isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
-            </span>
-            <span className="truncate text-[#3D3D3D]">
-              {t.isTc ? '至 笑笑廣場' : navLocation}
-            </span>
-            <img src={ICONS.chevronDown} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
-          </button>
+            isDelivery={isDelivery}
+            iconSrc={isDelivery ? (t.isMp ? t.icons.truck : ICONS.truck) : ICONS.cncBag}
+            iconColor={t.isMpOpt1 ? '#28443C' : '#1A1A1A'}
+            modeLabel={isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
+            locationLabel={t.isTc ? '至 笑笑廣場' : navLocation}
+            earliestPrefix={t.isTc ? '最快' : 'Earliest'}
+            earliestVerb={
+              t.isTc
+                ? isDelivery
+                  ? '送貨時間'
+                  : '取貨時間'
+                : isDelivery
+                  ? 'delivery time'
+                  : 'pick-up time'
+            }
+            earliestTime={tc(mainPricing.earliestDateLabel, t.isTc)}
+            className="flex-1 justify-start"
+          />
 
           <button
             type="button"
@@ -559,8 +553,12 @@ export const CartPage: React.FC = () => {
                         <img src={ICONS.chevronRightRed} alt="" className="w-[16px] h-[16px] object-contain" />
                       )}
                     </button>
-                    <div className="inline-flex items-center gap-[2px] shrink-0">
-                      <span className="px-[4px] py-[2px] rounded-[4px] bg-white/80 text-[10px] leading-[14px] text-[#3D3D3D] font-normal">
+                    <div className="inline-flex items-center gap-[4px] shrink-0">
+                      <span
+                        className={`px-[6px] py-[2px] rounded-[4px] text-[10px] leading-[14px] text-[#3D3D3D] font-normal ${
+                          t.isMp ? 'bg-white/80' : 'bg-[#F7F7F7]'
+                        }`}
+                      >
                         {tc('Earliest', t.isTc)}
                       </span>
                       <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
@@ -688,7 +686,7 @@ export const CartPage: React.FC = () => {
               </div>
             </section>
 
-            {/* Promo code (Figma 4119:170794 & 4119:170800) — 16px module heading in serif on MP */}
+            {/* Promo code (1:1 Figma Input / Promo Code 1562:13764 — Default / Typing / Success+Remove) */}
             <section className="bg-white rounded-[12px] p-[12px]">
               <div className="flex items-center justify-between mb-[8px]">
                 <h3
@@ -698,30 +696,64 @@ export const CartPage: React.FC = () => {
                   {tc('Promo code', t.isTc)}
                 </h3>
               </div>
-              <div className="h-[40px] rounded-[8px] bg-white border border-[#E0E0E0] px-[12px] flex items-center justify-between gap-[8px] focus-within:border-[#E40032]">
-                <input
-                  type="text"
-                  value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder={tc('Enter payment promo code', t.isTc)}
-                  className="flex-1 min-w-0 text-[12px] leading-[16px] text-[#1A1A1A] placeholder:text-[#666666] bg-transparent outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (applyPromoCode(promoInput || 'WELLCOME10')) setPromoInput('');
-                  }}
-                  className={`text-[12px] leading-[16px] font-medium shrink-0 transition-colors ${
-                    promoInput.trim() ? 'text-[#E40032]' : 'text-[#C4C4C4]'
-                  }`}
-                >
-                  {tc('Apply', t.isTc)}
-                </button>
-              </div>
-              {appliedPromoCode && (
-                <p className="text-[11px] text-[#2C8232] font-semibold mt-1.5">
-                  ✓ {appliedPromoCode} {t.isTc ? '已套用' : 'applied'} (-&#36;{promoCodeDiscount.toFixed(2)})
-                </p>
+
+              {appliedPromoCode ? (
+                <div className="space-y-[8px]">
+                  <div className="h-[40px] rounded-[8px] bg-white border border-[#E0E0E0] px-[12px] flex items-center justify-between gap-[8px]">
+                    <span className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#1A1A1A] truncate">
+                      {appliedPromoCode}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removePromoCode();
+                        setPromoInput('');
+                      }}
+                      className="text-[12px] leading-[16px] font-medium text-[#E40032] shrink-0 active:opacity-75 transition-opacity"
+                    >
+                      {t.isTc ? '移除' : 'Remove'}
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-[4px]">
+                    <CheckCircle2 className="w-[16px] h-[16px] text-[#2C8232] shrink-0" strokeWidth={2.2} />
+                    <span className="text-[12px] leading-[16px] text-[#2C8232]">
+                      {t.isTc
+                        ? `已享優惠，慳 $${promoCodeDiscount.toFixed(0)}`
+                        : `You’ve enjoyed discount and saved $${promoCodeDiscount.toFixed(0)}`}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="h-[40px] rounded-[8px] bg-white border border-[#E0E0E0] px-[12px] flex items-center justify-between gap-[8px] focus-within:border-[#E40032] transition-colors">
+                  <input
+                    type="text"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value)}
+                    placeholder={tc('Enter payment promo code', t.isTc)}
+                    className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] bg-transparent outline-none"
+                  />
+                  {promoInput.length > 0 && (
+                    <button
+                      type="button"
+                      aria-label="Clear promo code"
+                      onClick={() => setPromoInput('')}
+                      className="w-[16px] h-[16px] rounded-full bg-[#858585] text-white text-[11px] leading-none flex items-center justify-center shrink-0 active:opacity-80"
+                    >
+                      ×
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (applyPromoCode(promoInput || 'WELLCOME10')) setPromoInput('');
+                    }}
+                    className={`text-[12px] leading-[16px] font-medium shrink-0 transition-colors ${
+                      promoInput.trim() ? 'text-[#E40032]' : 'text-[#A8A8A8]'
+                    }`}
+                  >
+                    {tc('Apply', t.isTc)}
+                  </button>
+                </div>
               )}
             </section>
 
@@ -750,8 +782,12 @@ export const CartPage: React.FC = () => {
                       <img src={ICONS.chevronRightRed} alt="" className="w-[16px] h-[16px] object-contain" />
                     )}
                   </span>
-                  <div className="inline-flex items-center gap-[2px] shrink-0">
-                    <span className="px-[4px] py-[2px] rounded-[4px] bg-white/80 text-[10px] leading-[14px] text-[#3D3D3D] font-normal">
+                  <div className="inline-flex items-center gap-[4px] shrink-0">
+                    <span
+                      className={`px-[6px] py-[2px] rounded-[4px] text-[10px] leading-[14px] text-[#3D3D3D] font-normal ${
+                        t.isMp ? 'bg-white/80' : 'bg-[#F7F7F7]'
+                      }`}
+                    >
                       {tc('Earliest', t.isTc)}
                     </span>
                     <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">

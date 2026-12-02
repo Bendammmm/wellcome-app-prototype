@@ -5,11 +5,11 @@ import { getThemeTokens } from '../../theme/themeConfig';
 import { tc } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 import { AppTabBar } from '../../components/shared/AppTabBar';
-import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { PromoTag } from '../../components/shared/PromoTag';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
+import { FilterDrawer, productMatchesFilterOption } from '../Search/FilterDrawer';
 
 const CAT_ASSETS = {
   fresh: '/assets/figma/categories/cat-fresh.png',
@@ -181,7 +181,12 @@ export const CategoriesPage: React.FC = () => {
   const [activeChip, setActiveChip] = useState<'Bestsellers' | 'Offers' | 'SeasonalPick'>('Bestsellers');
   const [expandOpen, setExpandOpen] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
-  const [priceFilter, setPriceFilter] = useState<'all' | 'under50' | 'offers'>('all');
+  const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
+
+  const activeDrawerFilterCount = useMemo(
+    () => Object.values(selectedFilters).reduce((sum, list) => sum + list.length, 0),
+    [selectedFilters]
+  );
 
   const activeTopCat =
     TOP_CATEGORIES.find((c) => c.id === activeTopCatId) ?? TOP_CATEGORIES[0];
@@ -212,11 +217,17 @@ export const CategoriesPage: React.FC = () => {
 
     return base.filter((item) => {
       if (activeChip === 'Offers' && !item.promoTag && !item.originalPrice) return false;
-      if (priceFilter === 'under50' && item.price >= 50) return false;
-      if (priceFilter === 'offers' && !item.promoTag && !item.originalPrice) return false;
+      const catalogProduct = PRODUCTS.find((p) => p.id === item.catalogProductId);
+      if (catalogProduct) {
+        for (const options of Object.values(selectedFilters)) {
+          if (options.length > 0 && !options.some((opt) => productMatchesFilterOption(catalogProduct, opt))) {
+            return false;
+          }
+        }
+      }
       return true;
     });
-  }, [activeTopCatId, activeChip, priceFilter]);
+  }, [activeTopCatId, activeChip, selectedFilters]);
 
   return (
     <div
@@ -480,9 +491,16 @@ export const CategoriesPage: React.FC = () => {
                 }
                 setFilterDrawerOpen(true);
               }}
-              className="inline-flex items-center gap-[4px] pl-[6px] bg-white text-[12px] leading-[16px] text-[#1A1A1A] font-medium shrink-0"
+              className={`inline-flex items-center gap-[4px] pl-[6px] bg-white text-[12px] leading-[16px] font-medium shrink-0 ${
+                activeDrawerFilterCount > 0 && !t.isMp ? 'text-[#E40032]' : 'text-[#1A1A1A]'
+              }`}
             >
               <span>{tc('Filter', t.isTc)}</span>
+              {activeDrawerFilterCount > 0 && !t.isMp && (
+                <span className="min-w-[14px] h-[14px] px-[2px] rounded-full bg-[#FFCF00] text-[8px] leading-[12px] font-semibold text-[#1A1A1A] inline-flex items-center justify-center">
+                  {activeDrawerFilterCount}
+                </span>
+              )}
               <img
                 src={CAT_ASSETS.filterHorizontal}
                 alt=""
@@ -491,14 +509,14 @@ export const CategoriesPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Product Rows */}
+          {/* Product Rows — 1:1 Figma Product list (452:18816): 80x80 image, min-h-[84px] info aligned to image bottom when short, compact 4px gap when tall, price optically centered with Add button */}
           <div className="px-[10px] divide-y divide-[#EFEFEF]">
             {rows.map((item) => (
-              <div key={item.id} className="py-[10px] flex gap-[8px]">
+              <div key={item.id} className="pt-[8px] pb-[6px] flex items-start gap-[8px]">
                 <button
                   type="button"
                   onClick={() => navigate('pdp', item.catalogProductId)}
-                  className="relative w-[84px] h-[84px] rounded-[6px] bg-white flex items-center justify-center shrink-0 overflow-hidden"
+                  className="relative w-[80px] h-[80px] rounded-[6px] bg-white flex items-center justify-center shrink-0 overflow-hidden"
                 >
                   <img
                     src={item.image}
@@ -507,8 +525,8 @@ export const CategoriesPage: React.FC = () => {
                   />
                 </button>
 
-                <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
-                  <div>
+                <div className="flex-1 min-w-0 min-h-[84px] flex flex-col justify-between gap-[4px]">
+                  <div className="flex flex-col gap-[2px] pr-[4px]">
                     <button
                       type="button"
                       onClick={() => navigate('pdp', item.catalogProductId)}
@@ -518,22 +536,24 @@ export const CategoriesPage: React.FC = () => {
                         {tc(item.name, t.isTc)}
                       </p>
                     </button>
-                    <p className="text-[11px] leading-[16px] text-[#666666] mt-[2px]">
+                    <p className="text-[11px] leading-[16px] text-[#666666]">
                       {tc(getRealisticSoldText(item.id), t.isTc)}
                     </p>
                     {item.promoTag && (
-                      <div className="mt-[4px]">
+                      <div className="mt-[2px]">
                         <PromoTag label={item.promoTag} />
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-[2px] flex items-end justify-between gap-[4px]">
-                    <PriceBlock
-                      price={item.price}
-                      originalPrice={item.originalPrice}
-                      size="sm"
-                    />
+                  <div className="min-h-[32px] flex items-center justify-between gap-[8px]">
+                    <div className="py-[4px] min-w-0">
+                      <PriceBlock
+                        price={item.price}
+                        originalPrice={item.originalPrice}
+                        size="sm"
+                      />
+                    </div>
                     <ProductAddControl productId={item.catalogProductId} size="sm" />
                   </div>
                 </div>
@@ -549,47 +569,14 @@ export const CategoriesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Drawer */}
-      <BottomSheetDrawer
+      {/* Shared Filter Bottom Sheet Drawer (same component as SearchResultsPage) */}
+      <FilterDrawer
         open={filterDrawerOpen}
+        selectedFilters={selectedFilters}
+        baseProducts={PRODUCTS}
         onClose={() => setFilterDrawerOpen(false)}
-        title="Filter Products"
-        footer={
-          <button
-            type="button"
-            onClick={() => setFilterDrawerOpen(false)}
-            className="w-full h-[42px] rounded-[8px] bg-[#E40032] text-white text-[14px] font-semibold"
-          >
-            Apply Filter
-          </button>
-        }
-      >
-        <div className="p-4 space-y-3">
-          <p className="text-[13px] font-semibold text-[#1A1A1A]">Quick Filter</p>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: 'all', label: 'All Products' },
-                { id: 'offers', label: 'Special Offers Only' },
-                { id: 'under50', label: 'Under $50' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setPriceFilter(opt.id)}
-                className={`h-[32px] px-3 rounded-full text-[12px] border ${
-                  priceFilter === opt.id
-                    ? 'border-[#E40032] text-[#E40032] bg-[#FFF6F5] font-semibold'
-                    : 'border-[#E0E0E0] text-[#3D3D3D] bg-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </BottomSheetDrawer>
+        onApply={(next) => setSelectedFilters(next)}
+      />
 
       {/* Fixed Bottom Threshold + TabBar */}
       <div className="app-fixed-bar bottom-0 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">

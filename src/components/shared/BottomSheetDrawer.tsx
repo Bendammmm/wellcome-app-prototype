@@ -6,6 +6,8 @@ interface BottomSheetDrawerProps {
   onClose: () => void;
   title?: string;
   hideHeader?: boolean;
+  headerVariant?: 'white' | 'transparent';
+  sheetBgClass?: string;
   maxHeightClass?: string;
   footer?: React.ReactNode;
   children: React.ReactNode;
@@ -16,6 +18,8 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
   onClose,
   title,
   hideHeader = false,
+  headerVariant = 'white',
+  sheetBgClass = 'bg-white',
   maxHeightClass = 'max-h-[86dvh]',
   footer,
   children,
@@ -41,10 +45,16 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
 
       {/* Mobile full-width / Desktop 393px constrained drawer */}
       <div
-        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full bg-white rounded-t-[16px] flex flex-col overflow-hidden animate-drawer-up shadow-2xl ${maxHeightClass}`}
+        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full ${sheetBgClass} rounded-t-[16px] flex flex-col overflow-hidden animate-drawer-up shadow-2xl ${maxHeightClass}`}
       >
         {!hideHeader && (
-          <div className="relative flex items-center justify-center h-[52px] px-4 shrink-0 border-b border-[#F2F2F2]">
+          <div
+            className={`relative flex items-center justify-center h-[52px] px-4 shrink-0 ${
+              headerVariant === 'transparent'
+                ? 'bg-transparent'
+                : 'bg-white border-b border-[#F2F2F2]'
+            }`}
+          >
             <button
               type="button"
               aria-label="Close drawer"

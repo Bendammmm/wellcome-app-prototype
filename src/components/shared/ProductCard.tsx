@@ -102,14 +102,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       {/* Product Info Container (Figma 486:54670) */}
       <div className="flex flex-col flex-1 w-full">
-        {/* Basic Info: content-adaptive on waterfall; strictly fixed height on standard floor cards */}
+        {/* Basic Info: content-adaptive on waterfall (Figma 486:55503); strictly fixed height on standard floor cards (Figma 486:55467) */}
         <div
-          className={`flex flex-col gap-[4px] px-[8px] pt-[4px] pb-[2px] w-full shrink-0 ${
+          className={`flex flex-col gap-[4px] px-[8px] pt-[4px] pb-[4px] w-full shrink-0 ${
             isWaterfall
               ? ''
               : isCompact
                 ? 'h-[80px] overflow-hidden'
-                : 'h-[88px] overflow-hidden'
+                : 'h-[86px] overflow-hidden'
           }`}
         >
           <div className="flex flex-col gap-[2px] w-full">
@@ -159,15 +159,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         ) : (
           <div
-            className={`relative flex items-end pt-[8px] pb-[6px] pl-[8px] pr-[4px] w-full shrink-0 ${
+            className={`relative flex items-end pb-[4px] pl-[8px] pr-[4px] w-full shrink-0 ${
               isWaterfall
-                ? 'min-h-[42px]'
+                ? 'min-h-[36px]'
                 : isCompact
-                  ? 'mt-auto h-[50px]'
-                  : 'mt-auto h-[48px]'
+                  ? 'mt-auto h-[46px]'
+                  : 'mt-auto h-[46px]'
             }`}
           >
-            <div className="flex flex-col items-start justify-end pr-[36px] min-w-0">
+            <div className="flex flex-col items-start justify-end py-[4px] pr-[36px] min-w-0">
               <PriceBlock
                 price={product.price}
                 originalPrice={product.originalPrice}

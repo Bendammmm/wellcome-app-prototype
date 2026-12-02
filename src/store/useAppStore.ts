@@ -131,6 +131,7 @@ interface AppState {
   // Promos & Wishlist
   claimCoupon: (couponId: string) => void;
   applyPromoCode: (code: string) => boolean;
+  removePromoCode: () => void;
   toggleWishlist: (productId: string) => void;
   setRedeemVisible: (visible: boolean) => void;
 
@@ -542,10 +543,15 @@ export const useAppStore = create<AppState>()(
       applyPromoCode: (code) => {
         const cleaned = code.trim().toUpperCase();
         if (!cleaned) return false;
-        const discount = cleaned === 'WELLCOME30' ? 30 : 10;
+        const discount = cleaned === 'WELLCOME30' ? 30 : 24;
         set({ appliedPromoCode: cleaned, promoCodeDiscount: discount });
         get().showToast(`Promo code ${cleaned} applied (-$${discount}.00)`);
         return true;
+      },
+
+      removePromoCode: () => {
+        set({ appliedPromoCode: null, promoCodeDiscount: 0 });
+        get().showToast('Promo code removed');
       },
 
       toggleWishlist: (productId) => {

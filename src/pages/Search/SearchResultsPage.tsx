@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PRODUCTS, SEARCH_ASSETS } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
@@ -106,13 +106,20 @@ export const SearchResultsPage: React.FC = () => {
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [resultPages, setResultPages] = useState(2);
+  const resultsSentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setInputValue(searchQuery);
     setActiveQuickFilter(null);
     setSelectedFilters({});
     setSortMode('relevance');
+    setResultPages(2);
   }, [searchQuery]);
+
+  useEffect(() => {
+    setResultPages(2);
+  }, [activeQuickFilter, selectedFilters, sortMode]);
 
   // Sticky note 8506:261761: show bottom divider on Filter bar when scrolled
   useEffect(() => {
@@ -185,16 +192,52 @@ export const SearchResultsPage: React.FC = () => {
     submitSearch(trimmed);
   };
 
+  useEffect(() => {
+    const sentinel = resultsSentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setResultPages((prev) => Math.min(prev + 1, 999));
+        }
+      },
+      { rootMargin: '360px 0px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [filteredAndSortedProducts.length]);
+
   const showFilterBar = baseMatchedProducts.length > 0;
   const isMilkContext = searchQuery.toLowerCase().includes('milk');
 
-  // Split products into left/right waterfall columns matching Figma 5923:73494
-  const leftCol: Product[] = [];
-  const rightCol: Product[] = [];
-  filteredAndSortedProducts.forEach((p, idx) => {
-    if (idx % 2 === 0) leftCol.push(p);
-    else rightCol.push(p);
+  // Split products into left/right waterfall columns matching Figma 5923:73494 (infinite scroll)
+  const expandedResults = useMemo(() => {
+    if (filteredAndSortedProducts.length === 0) return [];
+    return Array.from({ length: resultPages }, (_, pageIdx) =>
+      filteredAndSortedProducts.map((product, idx) => ({
+        product,
+        renderKey: `sr-p${pageIdx}-i${idx}-${product.id}`,
+      }))
+    ).flat();
+  }, [filteredAndSortedProducts, resultPages]);
+
+  const leftCol: { product: Product; renderKey: string }[] = [];
+  const rightCol: { product: Product; renderKey: string }[] = [];
+  expandedResults.forEach((entry, idx) => {
+    if (idx % 2 === 0) leftCol.push(entry);
+    else rightCol.push(entry);
   });
+
+  const expandedYouMayLike = useMemo(
+    () =>
+      Array.from({ length: resultPages }, (_, pageIdx) =>
+        youMayLikeProducts.map((product, idx) => ({
+          product,
+          renderKey: `sr-yml-p${pageIdx}-i${idx}-${product.id}`,
+        }))
+      ).flat(),
+    [youMayLikeProducts, resultPages]
+  );
 
   const priceSortIcon =
     sortMode === 'price_asc'
@@ -455,73 +498,78 @@ export const SearchResultsPage: React.FC = () => {
 
         {/* Results Waterfall Grid OR Empty State */}
         {filteredAndSortedProducts.length > 0 ? (
-          <div className="p-[8px] flex gap-[8px] items-start">
-            {/* Left Column */}
-            <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-              {leftCol.map((product) => (
-                <ProductCard key={product.id} product={product} variant="grid" />
-              ))}
-            </div>
+          <>
+            <div className="p-[8px] flex gap-[8px] items-start">
+              {/* Left Column */}
+              <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+                {leftCol.map(({ product, renderKey }) => (
+                  <ProductCard key={renderKey} product={product} variant="waterfall" />
+                ))}
+              </div>
 
-            {/* Right Column (with inline "Do you mean..." card after 2nd card matching Figma 5923:73494) */}
-            <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-              {rightCol.slice(0, 2).map((product) => (
-                <ProductCard key={product.id} product={product} variant="grid" />
-              ))}
+              {/* Right Column (with inline "Do you mean..." card after 2nd card matching Figma 5923:73494) */}
+              <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+                {rightCol.slice(0, 2).map(({ product, renderKey }) => (
+                  <ProductCard key={renderKey} product={product} variant="waterfall" />
+                ))}
 
-              {/* Inline "Do you mean..." Card (Figma 5923:73226) */}
-              {isMilkContext && (
-                <div
-                  className={`bg-white p-[8px] flex flex-col gap-[8px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] ${
-                    t.isMp ? 'rounded-none' : 'rounded-[8px]'
-                  }`}
-                >
-                  <div className="py-[4px]">
-                    <h3
-                      className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
-                      style={mpHeadingStyle}
-                    >
-                      {tc('Do you mean...', t.isTc)}
-                    </h3>
-                  </div>
-                  <div className="flex flex-col items-start gap-[8px]">
-                    {RELATED_SEARCHES_MILK.map((item) => (
-                      <button
-                        key={item.term}
-                        type="button"
-                        onClick={() => submitSearch(item.term)}
-                        className={`h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] text-[#1A1A1A] flex items-center justify-center active:bg-[#EAEAEA] transition-colors ${
-                          t.isMp ? 'bg-[#F7F5F0]' : 'bg-[#F7F7F7]'
-                        }`}
+                {/* Inline "Do you mean..." Card (Figma 5923:73226) */}
+                {isMilkContext && (
+                  <div
+                    className={`bg-white p-[8px] flex flex-col gap-[8px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] ${
+                      t.isMp ? 'rounded-none' : 'rounded-[8px]'
+                    }`}
+                  >
+                    <div className="py-[4px]">
+                      <h3
+                        className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                        style={mpHeadingStyle}
                       >
-                        {t.isTc ? (
-                          <span>{tc(item.term, true)}</span>
-                        ) : item.boldPart ? (
-                          item.boldFirst ? (
-                            <span>
-                              <strong className="font-bold">{item.boldPart}</strong>
-                              {item.rest}
-                            </span>
+                        {tc('Do you mean...', t.isTc)}
+                      </h3>
+                    </div>
+                    <div className="flex flex-col items-start gap-[8px]">
+                      {RELATED_SEARCHES_MILK.map((item) => (
+                        <button
+                          key={item.term}
+                          type="button"
+                          onClick={() => submitSearch(item.term)}
+                          className={`h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] text-[#1A1A1A] flex items-center justify-center active:bg-[#EAEAEA] transition-colors ${
+                            t.isMp ? 'bg-[#F7F5F0]' : 'bg-[#F7F7F7]'
+                          }`}
+                        >
+                          {t.isTc ? (
+                            <span>{tc(item.term, true)}</span>
+                          ) : item.boldPart ? (
+                            item.boldFirst ? (
+                              <span>
+                                <strong className="font-bold">{item.boldPart}</strong>
+                                {item.rest}
+                              </span>
+                            ) : (
+                              <span>
+                                {item.rest}
+                                <strong className="font-bold">{item.boldPart}</strong>
+                              </span>
+                            )
                           ) : (
-                            <span>
-                              {item.rest}
-                              <strong className="font-bold">{item.boldPart}</strong>
-                            </span>
-                          )
-                        ) : (
-                          <span>{item.rest}</span>
-                        )}
-                      </button>
-                    ))}
+                            <span>{item.rest}</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {rightCol.slice(2).map((product) => (
-                <ProductCard key={product.id} product={product} variant="grid" />
-              ))}
+                {rightCol.slice(2).map(({ product, renderKey }) => (
+                  <ProductCard key={renderKey} product={product} variant="waterfall" />
+                ))}
+              </div>
             </div>
-          </div>
+            <div ref={resultsSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
+              Loading more products…
+            </div>
+          </>
         ) : (
           /* Empty State + You May Like (Figma 5923:77223) */
           <div className="flex flex-col items-center">
@@ -582,7 +630,7 @@ export const SearchResultsPage: React.FC = () => {
               </div>
             </section>
 
-            {/* You May Like 2-Column Feed (Figma 5923:79481) */}
+            {/* You May Like 2-Column Adaptive Infinite Waterfall (Figma 5923:79481) */}
             <section className="w-full px-[8px] flex flex-col gap-[8px]">
               <div className="px-[8px] py-[12px]">
                 <h2
@@ -592,30 +640,25 @@ export const SearchResultsPage: React.FC = () => {
                   {tc('You May Like', t.isTc)}
                 </h2>
               </div>
-              {t.isMp ? (
-                <div className="flex gap-[8px] items-start">
-                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                    {youMayLikeProducts
-                      .filter((_, i) => i % 2 === 0)
-                      .map((product) => (
-                        <ProductCard key={product.id} product={product} variant="grid" />
-                      ))}
-                  </div>
-                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                    {youMayLikeProducts
-                      .filter((_, i) => i % 2 === 1)
-                      .map((product) => (
-                        <ProductCard key={product.id} product={product} variant="grid" />
-                      ))}
-                  </div>
+              <div className="flex gap-[8px] items-start">
+                <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+                  {expandedYouMayLike
+                    .filter((_, i) => i % 2 === 0)
+                    .map(({ product, renderKey }) => (
+                      <ProductCard key={renderKey} product={product} variant="waterfall" />
+                    ))}
                 </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-[8px]">
-                  {youMayLikeProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} variant="grid" />
-                  ))}
+                <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+                  {expandedYouMayLike
+                    .filter((_, i) => i % 2 === 1)
+                    .map(({ product, renderKey }) => (
+                      <ProductCard key={renderKey} product={product} variant="waterfall" />
+                    ))}
                 </div>
-              )}
+              </div>
+              <div ref={resultsSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
+                Loading more picks…
+              </div>
             </section>
           </div>
         )}

@@ -12,6 +12,7 @@ import {
 import { useAppStore } from '../../store/useAppStore';
 import { AppTabBar } from '../../components/shared/AppTabBar';
 import { CountdownTimer } from '../../components/shared/CountdownTimer';
+import { DeliveryTickerButton } from '../../components/shared/DeliveryTickerButton';
 import { FlashDealsMarquee } from '../../components/shared/FlashDealsMarquee';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductCard } from '../../components/shared/ProductCard';
@@ -76,10 +77,31 @@ export const HomePage: React.FC = () => {
   const [topSalesCat, setTopSalesCat] =
     useState<(typeof TOP_SALES_CATS)[number]>('All');
   const [feedTab, setFeedTab] = useState<'recommend' | 'coke' | 'cny'>('recommend');
+  const [feedPages, setFeedPages] = useState(2);
   const [bentoSlide, setBentoSlide] = useState(0);
   const [tick3s, setTick3s] = useState(0);
 
   const bentoTrackRef = useRef<HTMLDivElement>(null);
+  const feedSentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setFeedPages(2);
+  }, [feedTab]);
+
+  useEffect(() => {
+    const sentinel = feedSentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setFeedPages((prev) => Math.min(prev + 1, 999));
+        }
+      },
+      { rootMargin: '360px 0px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 150);
@@ -292,36 +314,18 @@ export const HomePage: React.FC = () => {
                 <span>= &#36;112,123</span>
               </div>
 
-              <button
-                type="button"
+              <DeliveryTickerButton
                 onClick={openFulfillmentSheet}
-                className="flex items-center gap-1 text-[14px] leading-[20px] text-[#1A1A1A] max-w-full"
-              >
-                <span
-                  aria-hidden="true"
-                  className="block w-[16px] h-[16px] shrink-0"
-                  style={{
-                    backgroundColor: '#1A1A1A',
-                    WebkitMaskImage: `url(${isDelivery ? ICONS.truck : ICONS.cncBag})`,
-                    maskImage: `url(${isDelivery ? ICONS.truck : ICONS.cncBag})`,
-                    WebkitMaskRepeat: 'no-repeat',
-                    maskRepeat: 'no-repeat',
-                    WebkitMaskPosition: 'center',
-                    maskPosition: 'center',
-                    WebkitMaskSize: 'contain',
-                    maskSize: 'contain',
-                  }}
-                />
-                <span className="font-semibold shrink-0">
-                  {isDelivery ? 'Delivery' : 'Click & Collect'}
-                </span>
-                <span className="truncate font-normal">{navLocation}</span>
-                <img
-                  src={ICONS.chevronDown}
-                  alt=""
-                  className="w-[16px] h-[16px] object-contain shrink-0"
-                />
-              </button>
+                isDelivery={isDelivery}
+                iconSrc={isDelivery ? ICONS.truck : ICONS.cncBag}
+                iconColor="#1A1A1A"
+                modeLabel={isDelivery ? 'Delivery' : 'Click & Collect'}
+                locationLabel={navLocation}
+                earliestPrefix="Earliest"
+                earliestVerb={isDelivery ? 'delivery time' : 'pick-up time'}
+                earliestTime="15 Jun 18:00"
+                className="max-w-full w-full"
+              />
             </div>
 
             <div className="flex items-center gap-3 shrink-0 pt-0.5">
@@ -1000,82 +1004,100 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
 
-          {/* True 2-column Masonry Waterfall: each card height adapts to its content */}
-          <div className="flex gap-2 items-start">
-            {/* Left Column */}
-            <div className="flex-1 min-w-0 flex flex-col gap-2">
-              {feedProducts
-                .filter((_, idx) => idx % 2 === 0)
-                .map((p) => (
-                  <ProductCard key={p.id} product={p} variant="waterfall" />
-                ))}
-            </div>
+          {/* True 2-column Infinite Masonry Waterfall: each card height adapts to its content */}
+          {(() => {
+            const expandedFeed = Array.from({ length: feedPages }, (_, pageIdx) =>
+              feedProducts.map((p, idx) => ({
+                product: p,
+                renderKey: `home-feed-p${pageIdx}-i${idx}-${p.id}`,
+              }))
+            ).flat();
+            const leftEntries = expandedFeed.filter((_, idx) => idx % 2 === 0);
+            const rightEntries = expandedFeed.filter((_, idx) => idx % 2 === 1);
 
-            {/* Right Column */}
-            <div className="flex-1 min-w-0 flex flex-col gap-2">
-              {feedProducts
-                .filter((_, idx) => idx % 2 === 1)
-                .map((p, idx) => (
-                  <ProductCard
-                    key={p.id}
-                    product={p}
-                    variant="waterfall"
-                    showNewBadge={idx === 0}
-                  />
-                ))}
+            return (
+              <>
+                <div className="flex gap-2 items-start">
+                  {/* Left Column */}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    {leftEntries.map(({ product: p, renderKey }) => (
+                      <ProductCard key={renderKey} product={p} variant="waterfall" />
+                    ))}
+                  </div>
 
-              {/* Top Fruits Ranked Card (Figma 2329:171344) */}
-              <div
-                className="rounded-[8px] p-[10px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-[10px]"
-                style={{
-                  background: 'linear-gradient(180deg, #FFFCEB 0%, #FFFFFF 38%)',
-                }}
-              >
-                <div className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">Top Fruits</div>
-                <div className="space-y-[12px]">
-                  {topFruits.map(({ rank, product, displayPrice }) => (
+                  {/* Right Column */}
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                    {rightEntries.slice(0, 3).map(({ product: p, renderKey }, idx) => (
+                      <ProductCard
+                        key={renderKey}
+                        product={p}
+                        variant="waterfall"
+                        showNewBadge={idx === 0}
+                      />
+                    ))}
+
+                    {/* Top Fruits Ranked Card (Figma 2329:171344) */}
                     <div
-                      key={product.id}
-                      onClick={() => navigate('pdp', product.id)}
-                      className="flex items-center gap-[8px] cursor-pointer"
+                      className="rounded-[8px] p-[10px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-[10px]"
+                      style={{
+                        background: 'linear-gradient(180deg, #FFFCEB 0%, #FFFFFF 38%)',
+                      }}
                     >
-                      <div className="relative w-[44px] h-[44px] shrink-0 flex items-center justify-center">
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="w-full h-full object-contain"
-                        />
-                        <span
-                          className={`absolute -top-1 -left-1 w-[16px] h-[16px] rounded-[4px] text-[#1A1A1A] text-[10px] font-bold flex items-center justify-center ${
-                            rank === 1
-                              ? 'bg-[#FFCF00]'
-                              : rank === 2
-                                ? 'bg-[#D6E4F0]'
-                                : 'bg-[#F4D08A]'
-                          }`}
-                        >
-                          {rank}
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[12px] leading-[16px] text-[#1A1A1A] line-clamp-2 font-normal">
-                          {product.name}
-                        </p>
-                        <div className="flex items-end justify-between mt-[4px]">
-                          <span className="inline-flex items-baseline font-bold text-[#E40032]">
-                            <span className="text-[10px]">&#36;</span>
-                            <span className="text-[14px] leading-[18px]">{displayPrice}</span>
-                            <span className="text-[10px]">.00</span>
-                          </span>
-                          <ProductAddControl productId={product.id} size="sm" />
-                        </div>
+                      <div className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">Top Fruits</div>
+                      <div className="space-y-[12px]">
+                        {topFruits.map(({ rank, product, displayPrice }) => (
+                          <div
+                            key={product.id}
+                            onClick={() => navigate('pdp', product.id)}
+                            className="flex items-center gap-[8px] cursor-pointer"
+                          >
+                            <div className="relative w-[44px] h-[44px] shrink-0 flex items-center justify-center">
+                              <img
+                                src={product.image}
+                                alt={product.name}
+                                className="w-full h-full object-contain"
+                              />
+                              <span
+                                className={`absolute -top-1 -left-1 w-[16px] h-[16px] rounded-[4px] text-[#1A1A1A] text-[10px] font-bold flex items-center justify-center ${
+                                  rank === 1
+                                    ? 'bg-[#FFCF00]'
+                                    : rank === 2
+                                      ? 'bg-[#D6E4F0]'
+                                      : 'bg-[#F4D08A]'
+                                }`}
+                              >
+                                {rank}
+                              </span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[12px] leading-[16px] text-[#1A1A1A] line-clamp-2 font-normal">
+                                {product.name}
+                              </p>
+                              <div className="flex items-center justify-between mt-[4px]">
+                                <span className="inline-flex items-baseline font-bold text-[#E40032]">
+                                  <span className="text-[10px]">&#36;</span>
+                                  <span className="text-[14px] leading-[18px]">{displayPrice}</span>
+                                  <span className="text-[10px]">.00</span>
+                                </span>
+                                <ProductAddControl productId={product.id} size="sm" />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
+
+                    {rightEntries.slice(3).map(({ product: p, renderKey }) => (
+                      <ProductCard key={renderKey} product={p} variant="waterfall" />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
+                <div ref={feedSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
+                  Loading more products…
+                </div>
+              </>
+            );
+          })()}
         </section>
       </div>
 
