@@ -21,8 +21,16 @@
       "destination": "/mp.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/wellcome-hk",
       "destination": "/index.html"
+    },
+    {
+      "source": "/wellcome-hk/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/mp.html"
     }
   ]
 }

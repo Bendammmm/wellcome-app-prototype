@@ -75,6 +75,8 @@ interface AppState {
   // Brand & Theme ('we' | 'mp-before' | 'mp-opt1')
   appTheme: AppTheme;
   setAppTheme: (theme: AppTheme) => void;
+  mpAddBtnBlue: boolean;
+  setMpAddBtnBlue: (enabled: boolean) => void;
 
   // Routing
   activePage: RoutePage;
@@ -275,14 +277,27 @@ const MP_ALLOWED_PAGES = new Set<RoutePage>([
   'search-results',
 ]);
 
+const LOCKED_BRAND = (
+  import.meta as unknown as { env?: Record<string, string | undefined> }
+).env?.VITE_BRAND_ONLY?.toLowerCase();
+
 function getInitialThemeFromUrl(): AppTheme {
-  if (typeof window === 'undefined') return 'we';
+  if (LOCKED_BRAND === 'we') return 'we';
+  if (typeof window === 'undefined') return LOCKED_BRAND === 'mp' ? 'mp-opt1' : 'we';
   const pathname = window.location.pathname.toLowerCase();
+  if (LOCKED_BRAND === 'mp') {
+    if (pathname.startsWith('/mp-before-tc')) return 'mp-before-tc';
+    if (pathname.startsWith('/mp-before')) return 'mp-before';
+    if (pathname.startsWith('/mp-tc')) return 'mp-opt1-tc';
+    return 'mp-opt1';
+  }
+  if (pathname.startsWith('/wellcome-hk')) return 'we';
   if (pathname.startsWith('/mp-before-tc')) return 'mp-before-tc';
   if (pathname.startsWith('/mp-before')) return 'mp-before';
   if (pathname.startsWith('/mp-tc')) return 'mp-opt1-tc';
   if (pathname.startsWith('/mp')) return 'mp-opt1';
-  return 'we';
+  // Default root `/` stays on MP so stripping `/mp` never leaks into WE
+  return 'mp-opt1';
 }
 
 function syncBrowserThemeMeta(theme: AppTheme) {
@@ -290,15 +305,17 @@ function syncBrowserThemeMeta(theme: AppTheme) {
   document.title =
     theme === 'we' ? 'Wellcome App Prototype' : 'Market Place App Prototype';
   const targetPath =
-    theme === 'mp-opt1-tc'
-      ? '/mp-tc'
-      : theme === 'mp-opt1'
-        ? '/mp'
-        : theme === 'mp-before-tc'
-          ? '/mp-before-tc'
-          : theme === 'mp-before'
-            ? '/mp-before'
-            : '/';
+    theme === 'we'
+      ? LOCKED_BRAND === 'we'
+        ? '/'
+        : '/wellcome-hk'
+      : theme === 'mp-opt1-tc'
+        ? '/mp-tc'
+        : theme === 'mp-opt1'
+          ? '/mp'
+          : theme === 'mp-before-tc'
+            ? '/mp-before-tc'
+            : '/mp-before';
   const url = new URL(window.location.href);
   url.pathname = targetPath;
   url.searchParams.delete('theme');
@@ -323,9 +340,12 @@ export const useAppStore = create<AppState>()(
         // Strict WE vs MP isolation: disallow cross-brand switching
         if (current === 'we' && theme !== 'we') return;
         if (current !== 'we' && theme === 'we') return;
-        set({ appTheme: theme });
+        const isNextOpt1 = theme === 'mp-opt1' || theme === 'mp-opt1-tc';
+        set((s) => ({ appTheme: theme, mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false }));
         syncBrowserThemeMeta(theme);
       },
+      mpAddBtnBlue: false,
+      setMpAddBtnBlue: (enabled) => set({ mpAddBtnBlue: enabled }),
 
       activePage: 'home',
       activeProductId: 'belena-shiraz',
@@ -657,6 +677,7 @@ export const useAppStore = create<AppState>()(
         orders: state.orders,
         searchHistory: state.searchHistory,
         authUser: state.authUser,
+        mpAddBtnBlue: state.mpAddBtnBlue,
       }),
     }
   )
