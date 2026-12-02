@@ -68,6 +68,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             price={product.price}
             originalPrice={product.originalPrice}
             size="sm"
+            alignColumns
           />
           <ProductAddControl productId={product.id} disabled={product.isOutOfStock} />
         </div>

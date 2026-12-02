@@ -529,9 +529,15 @@ export const HomePage: React.FC = () => {
 
         {/* 4. Pre-Order / New / Signature — Apple-Grade Dual-Layer Spring Cross-Dissolve + Stagger */}
         <section className="flex gap-[4px] items-stretch">
-          {/* Pre-Order (2x width) */}
+          {/* Pre-Order (2x width) — entire card navigates to Pre-Order page (Figma 7784:87830) */}
           <div
-            className="flex-[2] min-w-0 rounded-[12px] flex flex-col overflow-hidden"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('pre-order')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') navigate('pre-order');
+            }}
+            className="flex-[2] min-w-0 rounded-[12px] flex flex-col overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
             style={{
               background: 'linear-gradient(180deg, #B5C92A 0%, #E7EEB0 55%, #FFFFFF 100%)',
             }}
@@ -540,11 +546,7 @@ export const HomePage: React.FC = () => {
               <span className="text-[14px] font-bold text-black">Pre-Order</span>
             </div>
             <div className="grid grid-cols-2 gap-[4px] px-[4px] pb-[4px] flex-1">
-              <button
-                type="button"
-                onClick={() => navigate('pdp', pre1.id)}
-                className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden"
-              >
+              <div className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden">
                 <div className="relative w-full aspect-square p-1 overflow-hidden">
                   {tick3s > 0 && (
                     <div
@@ -568,13 +570,9 @@ export const HomePage: React.FC = () => {
                   <span className="text-[14px]">&#36;{pre1.price}</span>
                   <span className="text-[10px]">.00</span>
                 </div>
-              </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => navigate('pdp', pre2.id)}
-                className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden"
-              >
+              <div className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden">
                 <div className="relative w-full aspect-square p-1 overflow-hidden">
                   {tick3s > 0 && (
                     <div
@@ -601,7 +599,7 @@ export const HomePage: React.FC = () => {
                   <span className="text-[14px]">&#36;{pre2.price}</span>
                   <span className="text-[10px]">.00</span>
                 </div>
-              </button>
+              </div>
             </div>
           </div>
 

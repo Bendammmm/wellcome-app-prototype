@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ASSETS, ICONS, PRODUCTS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { ProductCard } from '../../components/shared/ProductCard';
+import { CurvedFolderTabs } from '../../components/shared/CurvedFolderTabs';
 
 interface DemoOrder {
   id: string;
@@ -93,6 +94,7 @@ const STATUS_TABS = ['All', 'To Pay', 'To Ship', 'To Receive', 'To Review'] as c
 export const OrderListPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
+  const setActiveOrderContext = useAppStore((s) => s.setActiveOrderContext);
   const addToCart = useAppStore((s) => s.addToCart);
   const showToast = useAppStore((s) => s.showToast);
   const userOrders = useAppStore((s) => s.orders);
@@ -184,31 +186,15 @@ export const OrderListPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Channel Switch: Online Order / In-store */}
-        <div className="grid grid-cols-2 text-[14px] leading-[20px]">
-          <button
-            type="button"
-            onClick={() => setChannel('online')}
-            className={`py-[10px] font-semibold transition-colors ${
-              channel === 'online'
-                ? 'bg-gradient-to-b from-[#FFF2F4] to-white text-[#E40032]'
-                : 'bg-[#F7F7F7] text-[#3D3D3D] font-normal'
-            }`}
-          >
-            Online Order
-          </button>
-          <button
-            type="button"
-            onClick={() => setChannel('instore')}
-            className={`py-[10px] font-semibold transition-colors ${
-              channel === 'instore'
-                ? 'bg-gradient-to-b from-[#FFF2F4] to-white text-[#E40032]'
-                : 'bg-[#F7F7F7] text-[#3D3D3D] font-normal'
-            }`}
-          >
-            In-store
-          </button>
-        </div>
+        {/* Channel Switch: Online Order / In-store (1:1 Figma curved folder tab 424:17266) */}
+        <CurvedFolderTabs
+          tabs={[
+            { id: 'online', label: 'Online Order' },
+            { id: 'instore', label: 'In-store' },
+          ]}
+          activeId={channel}
+          onChange={(id) => setChannel(id as 'online' | 'instore')}
+        />
 
         {/* Status Tabs */}
         {channel === 'online' && (
@@ -239,7 +225,17 @@ export const OrderListPage: React.FC = () => {
         {filteredOrders.map((order) => (
           <article
             key={order.id}
-            onClick={() => navigate('order-detail')}
+            onClick={() => {
+              setActiveOrderContext({
+                id: order.id,
+                title: order.title,
+                fulfillment: order.fulfillment,
+                status: order.status,
+                total: order.total,
+                itemCount: order.itemCount,
+              });
+              navigate('order-detail');
+            }}
             className="bg-white rounded-[12px] p-[12px] space-y-[10px] cursor-pointer active:bg-[#FCFCFC]"
           >
             <div className="flex items-center justify-between">

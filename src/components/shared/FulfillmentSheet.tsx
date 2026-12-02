@@ -14,6 +14,7 @@ import { ASSETS, DELIVERY_ADDRESSES, PICKUP_STORES } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import type { FulfillmentMode } from '../../types';
 import { BottomSheetDrawer } from './BottomSheetDrawer';
+import { CurvedFolderTabs } from './CurvedFolderTabs';
 
 export const FulfillmentSheet: React.FC = () => {
   const open = useAppStore((s) => s.fulfillmentSheetOpen);
@@ -67,33 +68,23 @@ export const FulfillmentSheet: React.FC = () => {
         </button>
       }
     >
-      {/* Dual mode segmented tabs matching 5832:128131 & 5832:128512 */}
-      <div className="grid grid-cols-2 bg-[#F5F5F5]">
-        <button
-          type="button"
-          onClick={() => setTab('delivery')}
-          className={`h-[48px] flex items-center justify-center gap-1.5 text-[14px] font-semibold transition-all ${
-            tab === 'delivery'
-              ? 'bg-gradient-to-b from-[#FFE8EC] to-white text-[#E40032] rounded-tr-[14px]'
-              : 'text-[#3D3D3D]'
-          }`}
-        >
-          <Truck className="w-4 h-4" strokeWidth={2} />
-          Home Delivery
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('click_and_collect')}
-          className={`h-[48px] flex items-center justify-center gap-1.5 text-[14px] font-semibold transition-all ${
-            tab === 'click_and_collect'
-              ? 'bg-gradient-to-b from-[#FFE8EC] to-white text-[#E40032] rounded-tl-[14px]'
-              : 'text-[#3D3D3D]'
-          }`}
-        >
-          <ShoppingBag className="w-4 h-4" strokeWidth={2} />
-          Click &amp; Collect
-        </button>
-      </div>
+      {/* Dual mode slanted curved folder tabs (1:1 Figma Fulfillment tab 424:17266) */}
+      <CurvedFolderTabs
+        tabs={[
+          {
+            id: 'delivery',
+            label: 'Home Delivery',
+            icon: <Truck className="w-[18px] h-[18px]" strokeWidth={2} />,
+          },
+          {
+            id: 'click_and_collect',
+            label: 'Click & Collect',
+            icon: <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={2} />,
+          },
+        ]}
+        activeId={tab}
+        onChange={(id) => setTab(id as FulfillmentMode)}
+      />
 
       {tab === 'delivery' ? (
         <div className="p-4 space-y-3 min-h-[380px]">

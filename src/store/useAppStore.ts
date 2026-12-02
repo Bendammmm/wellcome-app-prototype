@@ -71,6 +71,15 @@ export interface ToastMessage {
   onUndo?: () => void;
 }
 
+export interface ActiveOrderContext {
+  id: string;
+  title: string;
+  fulfillment: 'delivery' | 'click_and_collect' | 'instore';
+  status: string;
+  total: number;
+  itemCount: number;
+}
+
 interface AppState {
   // Brand & Theme ('we' | 'mp-before' | 'mp-opt1')
   appTheme: AppTheme;
@@ -81,6 +90,8 @@ interface AppState {
   // Routing
   activePage: RoutePage;
   activeProductId: string;
+  activeOrderContext: ActiveOrderContext | null;
+  setActiveOrderContext: (ctx: ActiveOrderContext | null) => void;
   history: { page: RoutePage; productId?: string }[];
 
   // Fulfillment
@@ -350,6 +361,8 @@ export const useAppStore = create<AppState>()(
 
       activePage: 'home',
       activeProductId: 'belena-shiraz',
+      activeOrderContext: null,
+      setActiveOrderContext: (ctx) => set({ activeOrderContext: ctx }),
       history: [],
 
       fulfillmentMode: 'delivery',

@@ -18,6 +18,7 @@ import { ShoppingListPage } from './pages/InStore/ShoppingListPage';
 import { RefundRequestPage } from './pages/Refund/RefundRequestPage';
 import { RefundSuccessPage } from './pages/Refund/RefundSuccessPage';
 import { FeedbackPage } from './pages/Feedback/FeedbackPage';
+import { PreOrderPage } from './pages/PreOrder/PreOrderPage';
 import { SplashPage } from './pages/Auth/SplashPage';
 import { LoginPage } from './pages/Auth/LoginPage';
 import { FulfillmentSheet } from './components/shared/FulfillmentSheet';
@@ -142,6 +143,7 @@ export const App: React.FC = () => {
         {activePage === 'refund' && <RefundRequestPage />}
         {activePage === 'refund-success' && <RefundSuccessPage />}
         {activePage === 'feedback' && <FeedbackPage />}
+        {activePage === 'pre-order' && <PreOrderPage />}
 
         <ThemeSwitcherPill />
         <FulfillmentSheet />

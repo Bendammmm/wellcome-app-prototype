@@ -20,7 +20,8 @@ export type RoutePage =
   | 'shopping-list'
   | 'refund'
   | 'refund-success'
-  | 'feedback';
+  | 'feedback'
+  | 'pre-order';
 
 export interface AuthUser {
   method: 'phone' | 'google' | 'apple';

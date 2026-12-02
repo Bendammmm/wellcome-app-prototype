@@ -10,6 +10,7 @@ interface PriceBlockProps {
   savedText?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'hero';
   inverse?: boolean;
+  alignColumns?: boolean;
   className?: string;
 }
 
@@ -20,6 +21,7 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
   savedText,
   size = 'md',
   inverse = false,
+  alignColumns = false,
   className = '',
 }) => {
   const appTheme = useAppStore((s) => s.appTheme);
@@ -41,9 +43,15 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
   const origColor = inverse ? 'text-white/75' : 'text-[#858585]';
 
   return (
-    <div className={`inline-flex flex-wrap items-end gap-1 ${className}`}>
+    <div
+      className={`inline-flex ${
+        alignColumns ? 'flex-nowrap items-end gap-[4px]' : 'flex-wrap items-end gap-1'
+      } ${className}`}
+    >
       <span
-        className="inline-flex items-start font-bold tracking-tight"
+        className={`inline-flex items-start font-bold tracking-tight tabular-nums ${
+          alignColumns ? 'w-[58px] justify-end shrink-0' : ''
+        }`}
         style={{
           color: mainColor,
           fontFamily: t.isMp ? t.heroFont : undefined,
@@ -57,9 +65,15 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
       {unitPriceText ? (
         <span className={`${sizeMap.sub} font-normal ${unitColor}`}>{tc(unitPriceText, t.isTc)}</span>
       ) : originalPrice && originalPrice > price ? (
-        <span className={`${sizeMap.sub} font-normal line-through pb-[1px] ${origColor}`}>
+        <span
+          className={`${sizeMap.sub} font-normal line-through pb-[1px] tabular-nums ${origColor} ${
+            alignColumns ? 'w-[46px] text-left shrink-0' : ''
+          }`}
+        >
           &#36;{originalPrice.toFixed(2)}
         </span>
+      ) : alignColumns ? (
+        <span className="w-[46px] shrink-0" aria-hidden="true" />
       ) : null}
 
       {savedText && (
