@@ -188,16 +188,31 @@ export const HomePage: React.FC = () => {
     { rank: 3, product: PRODUCTS.find((p) => p.id === 'zespri-kiwi')!, displayPrice: 60 },
   ];
 
+  const prevTick = tick3s > 0 ? tick3s - 1 : 0;
   const pre1 = PREORDER_SLOT_1[tick3s % PREORDER_SLOT_1.length];
+  const pre1Prev = PREORDER_SLOT_1[prevTick % PREORDER_SLOT_1.length];
   const pre2 = PREORDER_SLOT_2[tick3s % PREORDER_SLOT_2.length];
+  const pre2Prev = PREORDER_SLOT_2[prevTick % PREORDER_SLOT_2.length];
   const newItem = NEW_SLOT[tick3s % NEW_SLOT.length];
+  const newItemPrev = NEW_SLOT[prevTick % NEW_SLOT.length];
   const sigItem = SIGNATURE_SLOT[tick3s % SIGNATURE_SLOT.length];
+  const sigItemPrev = SIGNATURE_SLOT[prevTick % SIGNATURE_SLOT.length];
+
+  const bogoPrev = BOGO_ROTATION[prevTick % BOGO_ROTATION.length];
   const bogoItem = BOGO_ROTATION[tick3s % BOGO_ROTATION.length];
   const bogoNext1 = BOGO_ROTATION[(tick3s + 1) % BOGO_ROTATION.length];
   const bogoNext2 = BOGO_ROTATION[(tick3s + 2) % BOGO_ROTATION.length];
+
+  const giftPrev = FREE_GIFT_ROTATION[prevTick % FREE_GIFT_ROTATION.length];
   const giftItem = FREE_GIFT_ROTATION[tick3s % FREE_GIFT_ROTATION.length];
   const giftNext1 = FREE_GIFT_ROTATION[(tick3s + 1) % FREE_GIFT_ROTATION.length];
   const giftNext2 = FREE_GIFT_ROTATION[(tick3s + 2) % FREE_GIFT_ROTATION.length];
+
+  // Merge all default HOME_COUPONS (7 items) with persisted claimed state so horizontal scroll always shines
+  const displayCoupons = HOME_COUPONS.map((def) => {
+    const saved = coupons.find((c) => c.id === def.id);
+    return saved ? { ...def, claimed: saved.claimed } : def;
+  });
 
   return (
     <div className="min-h-dvh bg-[#F7F7F7] pb-[136px]">
@@ -508,7 +523,7 @@ export const HomePage: React.FC = () => {
           <FlashDealsMarquee products={flashProducts} />
         </section>
 
-        {/* 4. Pre-Order / New / Signature — Coded + 3s Animated Product Swap */}
+        {/* 4. Pre-Order / New / Signature — Apple-Grade Dual-Layer Spring Cross-Dissolve + Stagger */}
         <section className="flex gap-[4px] items-stretch">
           {/* Pre-Order (2x width) */}
           <div
@@ -526,16 +541,26 @@ export const HomePage: React.FC = () => {
                 onClick={() => navigate('pdp', pre1.id)}
                 className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden"
               >
-                <div
-                  key={`pre1-${tick3s}`}
-                  className="animate-card-swap relative w-full aspect-square p-1 flex items-center justify-center"
-                >
-                  <img src={pre1.img} alt="" className="w-[86%] h-[86%] object-contain" />
-                  <span className="absolute bottom-[2px] left-1/2 -translate-x-1/2 h-[16px] px-[4px] rounded-[2px] bg-[#FFEC99] text-[#444444] text-[11px] leading-[16px] whitespace-nowrap">
+                <div className="relative w-full aspect-square p-1 overflow-hidden">
+                  {tick3s > 0 && (
+                    <div
+                      key={`pre1-out-${tick3s}`}
+                      className="apple-swap-out absolute inset-0 p-1 flex items-center justify-center pointer-events-none"
+                    >
+                      <img src={pre1Prev.img} alt="" className="w-[86%] h-[86%] object-contain" />
+                    </div>
+                  )}
+                  <div
+                    key={`pre1-in-${tick3s}`}
+                    className={`${tick3s > 0 ? 'apple-swap-in' : ''} absolute inset-0 p-1 flex items-center justify-center`}
+                  >
+                    <img src={pre1.img} alt="" className="w-[86%] h-[86%] object-contain" />
+                  </div>
+                  <span className="absolute bottom-[2px] left-1/2 -translate-x-1/2 z-10 h-[16px] px-[4px] rounded-[2px] bg-[#FFEC99] text-[#444444] text-[11px] leading-[16px] whitespace-nowrap">
                     {pre1.badge}
                   </span>
                 </div>
-                <div className="text-[#E40032] font-bold leading-[20px] flex items-baseline">
+                <div key={`pre1-p-${tick3s}`} className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}>
                   <span className="text-[14px]">&#36;{pre1.price}</span>
                   <span className="text-[10px]">.00</span>
                 </div>
@@ -546,13 +571,29 @@ export const HomePage: React.FC = () => {
                 onClick={() => navigate('pdp', pre2.id)}
                 className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden"
               >
-                <div
-                  key={`pre2-${tick3s}`}
-                  className="animate-card-swap w-full aspect-square p-1 flex items-center justify-center"
-                >
-                  <img src={pre2.img} alt="" className="w-[86%] h-[86%] object-contain" />
+                <div className="relative w-full aspect-square p-1 overflow-hidden">
+                  {tick3s > 0 && (
+                    <div
+                      key={`pre2-out-${tick3s}`}
+                      style={{ animationDelay: '90ms' }}
+                      className="apple-swap-out absolute inset-0 p-1 flex items-center justify-center pointer-events-none"
+                    >
+                      <img src={pre2Prev.img} alt="" className="w-[86%] h-[86%] object-contain" />
+                    </div>
+                  )}
+                  <div
+                    key={`pre2-in-${tick3s}`}
+                    style={{ animationDelay: '90ms' }}
+                    className={`${tick3s > 0 ? 'apple-swap-in' : ''} absolute inset-0 p-1 flex items-center justify-center`}
+                  >
+                    <img src={pre2.img} alt="" className="w-[86%] h-[86%] object-contain" />
+                  </div>
                 </div>
-                <div className="text-[#E40032] font-bold leading-[20px] flex items-baseline">
+                <div
+                  key={`pre2-p-${tick3s}`}
+                  style={{ animationDelay: '90ms' }}
+                  className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}
+                >
                   <span className="text-[14px]">&#36;{pre2.price}</span>
                   <span className="text-[10px]">.00</span>
                 </div>
@@ -576,13 +617,29 @@ export const HomePage: React.FC = () => {
                 onClick={() => navigate('pdp', newItem.id)}
                 className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center w-full overflow-hidden"
               >
-                <div
-                  key={`new-${tick3s}`}
-                  className="animate-card-swap w-full aspect-square p-1 flex items-center justify-center"
-                >
-                  <img src={newItem.img} alt="" className="w-[84%] h-[84%] object-contain" />
+                <div className="relative w-full aspect-square p-1 overflow-hidden">
+                  {tick3s > 0 && (
+                    <div
+                      key={`new-out-${tick3s}`}
+                      style={{ animationDelay: '180ms' }}
+                      className="apple-swap-out absolute inset-0 p-1 flex items-center justify-center pointer-events-none"
+                    >
+                      <img src={newItemPrev.img} alt="" className="w-[84%] h-[84%] object-contain" />
+                    </div>
+                  )}
+                  <div
+                    key={`new-in-${tick3s}`}
+                    style={{ animationDelay: '180ms' }}
+                    className={`${tick3s > 0 ? 'apple-swap-in' : ''} absolute inset-0 p-1 flex items-center justify-center`}
+                  >
+                    <img src={newItem.img} alt="" className="w-[84%] h-[84%] object-contain" />
+                  </div>
                 </div>
-                <div className="text-[#E40032] font-bold leading-[20px] flex items-baseline">
+                <div
+                  key={`new-p-${tick3s}`}
+                  style={{ animationDelay: '180ms' }}
+                  className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}
+                >
                   <span className="text-[14px]">&#36;{newItem.price}</span>
                   <span className="text-[10px]">.00</span>
                 </div>
@@ -606,13 +663,29 @@ export const HomePage: React.FC = () => {
                 onClick={() => navigate('pdp', sigItem.id)}
                 className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center w-full overflow-hidden"
               >
-                <div
-                  key={`sig-${tick3s}`}
-                  className="animate-card-swap w-full aspect-square p-1 flex items-center justify-center"
-                >
-                  <img src={sigItem.img} alt="" className="w-[84%] h-[84%] object-contain" />
+                <div className="relative w-full aspect-square p-1 overflow-hidden">
+                  {tick3s > 0 && (
+                    <div
+                      key={`sig-out-${tick3s}`}
+                      style={{ animationDelay: '270ms' }}
+                      className="apple-swap-out absolute inset-0 p-1 flex items-center justify-center pointer-events-none"
+                    >
+                      <img src={sigItemPrev.img} alt="" className="w-[84%] h-[84%] object-contain" />
+                    </div>
+                  )}
+                  <div
+                    key={`sig-in-${tick3s}`}
+                    style={{ animationDelay: '270ms' }}
+                    className={`${tick3s > 0 ? 'apple-swap-in' : ''} absolute inset-0 p-1 flex items-center justify-center`}
+                  >
+                    <img src={sigItem.img} alt="" className="w-[84%] h-[84%] object-contain" />
+                  </div>
                 </div>
-                <div className="text-[#E40032] font-bold leading-[20px] flex items-baseline">
+                <div
+                  key={`sig-p-${tick3s}`}
+                  style={{ animationDelay: '270ms' }}
+                  className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}
+                >
                   <span className="text-[14px]">&#36;{sigItem.price}</span>
                   <span className="text-[10px]">.00</span>
                 </div>
@@ -687,66 +760,79 @@ export const HomePage: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex gap-[8px] overflow-x-auto no-scrollbar px-3 py-1">
-            {coupons.map((cp) => (
+          <div className="flex gap-[10px] overflow-x-auto no-scrollbar px-3 py-2">
+            {displayCoupons.map((cp) => (
               <div
                 key={cp.id}
-                className="relative w-[106px] h-[182px] shrink-0 rounded-[12px] overflow-hidden bg-white shadow-[0_2px_10px_rgba(0,0,0,0.08)] border border-[#F2F2F2] pt-[8px] px-[8px] pb-[10px] flex flex-col items-center text-center"
+                className="w-[106px] h-[182px] shrink-0"
+                style={{
+                  filter:
+                    'drop-shadow(0 2px 7px rgba(0, 0, 0, 0.08)) drop-shadow(0 0 0.75px rgba(0, 0, 0, 0.09))',
+                }}
               >
-                {/* Ticket side notches cleanly clipped inside card */}
-                <span className="absolute -left-[6px] top-[122px] w-[12px] h-[12px] rounded-full bg-[#F7F7F7] border border-[#EBEBEB]" />
-                <span className="absolute -right-[6px] top-[122px] w-[12px] h-[12px] rounded-full bg-[#F7F7F7] border border-[#EBEBEB]" />
+                {/* True transparent semicircular ticket cutouts via CSS mask-image so drop-shadow wraps naturally */}
+                <div
+                  className="relative w-full h-full rounded-[12px] bg-white pt-[8px] px-[8px] pb-[10px] flex flex-col items-center text-center"
+                  style={{
+                    WebkitMaskImage:
+                      'radial-gradient(circle 6px at 0px 128px, transparent 5.6px, #000 6px), radial-gradient(circle 6px at 100% 128px, transparent 5.6px, #000 6px)',
+                    WebkitMaskComposite: 'source-in',
+                    maskImage:
+                      'radial-gradient(circle 6px at 0px 128px, transparent 5.6px, #000 6px), radial-gradient(circle 6px at 100% 128px, transparent 5.6px, #000 6px)',
+                    maskComposite: 'intersect',
+                  }}
+                >
+                  {/* 36px-tall Top Icon / Brand Box */}
+                  {(() => {
+                    const resolvedIcon =
+                      cp.brandIcon ?? HOME_COUPONS.find((h) => h.id === cp.id)?.brandIcon;
+                    return (
+                      <div className="h-[36px] min-w-[36px] max-w-full rounded-[8px] overflow-hidden flex items-center justify-center shrink-0">
+                        {resolvedIcon ? (
+                          <img src={resolvedIcon} alt={cp.brandLabel} className="w-[36px] h-[36px] object-contain" />
+                        ) : cp.brandLabel === 'Wellcome' ? (
+                          <div className="w-[36px] h-[36px] bg-[#FFE2E0] flex items-center justify-center text-[#E40032]">
+                            <Ticket className="w-[22px] h-[22px]" strokeWidth={2} />
+                          </div>
+                        ) : (
+                          <div className="h-[32px] px-2 rounded-[6px] bg-[#F7F7F7] flex items-center justify-center text-[10px] font-extrabold text-[#1A1A1A] tracking-tight whitespace-nowrap">
+                            {cp.brandLabel}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
-                {/* 36px-tall Top Icon / Brand Box */}
-                {(() => {
-                  const resolvedIcon =
-                    cp.brandIcon ?? HOME_COUPONS.find((h) => h.id === cp.id)?.brandIcon;
-                  return (
-                    <div className="h-[36px] min-w-[36px] max-w-full rounded-[8px] overflow-hidden flex items-center justify-center shrink-0">
-                      {resolvedIcon ? (
-                        <img src={resolvedIcon} alt={cp.brandLabel} className="w-[36px] h-[36px] object-contain" />
-                      ) : cp.brandLabel === 'Wellcome' ? (
-                        <div className="w-[36px] h-[36px] bg-[#FFE2E0] flex items-center justify-center text-[#E40032]">
-                          <Ticket className="w-[22px] h-[22px]" strokeWidth={2} />
-                        </div>
-                      ) : (
-                        <div className="h-[32px] px-2 rounded-[6px] bg-[#F7F7F7] flex items-center justify-center text-[10px] font-extrabold text-[#1A1A1A] tracking-tight whitespace-nowrap">
-                          {cp.brandLabel}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
+                  {/* Amount + Condition (exact Figma 16px/14px/12px) */}
+                  <div className="mt-1 flex-1 flex flex-col items-center">
+                    <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+                      &#36;{cp.amount}
+                    </p>
+                    <p className="text-[14px] leading-[20px] font-normal text-[#3D3D3D] whitespace-nowrap">
+                      off on &#36;{cp.minSpend}
+                    </p>
+                    <p className="text-[12px] leading-[16px] font-normal text-[#666666] mt-0.5 line-clamp-2">
+                      {cp.condition}
+                    </p>
+                  </div>
 
-                {/* Amount + Condition (exact Figma 16px/14px/12px) */}
-                <div className="mt-1 flex-1 flex flex-col items-center">
-                  <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-                    &#36;{cp.amount}
-                  </p>
-                  <p className="text-[14px] leading-[20px] font-normal text-[#3D3D3D] whitespace-nowrap">
-                    off on &#36;{cp.minSpend}
-                  </p>
-                  <p className="text-[12px] leading-[16px] font-normal text-[#666666] mt-0.5 line-clamp-2">
-                    {cp.condition}
-                  </p>
-                </div>
-
-                {/* Dashed divider + 32px CTA */}
-                <div className="w-full border-t border-dashed border-[#E5E5E5] pt-2 mt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (cp.claimed) navigate('cart');
-                      else claimCoupon(cp.id);
-                    }}
-                    className={`w-full h-[32px] rounded-[4px] text-[12px] leading-[16px] font-semibold transition-colors ${
-                      cp.claimed
-                        ? 'border border-[#C7C7C7] bg-white text-[#1A1A1A]'
-                        : 'border border-[#E40032] bg-[#FFF6F5] text-[#E40032]'
-                    }`}
-                  >
-                    {cp.claimed ? 'Use' : 'Get'}
-                  </button>
+                  {/* Dashed divider + 32px CTA */}
+                  <div className="w-full border-t border-dashed border-[#E5E5E5] pt-2 mt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (cp.claimed) navigate('cart');
+                        else claimCoupon(cp.id);
+                      }}
+                      className={`w-full h-[32px] rounded-[4px] text-[12px] leading-[16px] font-semibold transition-colors ${
+                        cp.claimed
+                          ? 'border border-[#C7C7C7] bg-white text-[#1A1A1A]'
+                          : 'border border-[#E40032] bg-[#FFF6F5] text-[#E40032]'
+                      }`}
+                    >
+                      {cp.claimed ? 'Use' : 'Get'}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -780,24 +866,40 @@ export const HomePage: React.FC = () => {
                   className="w-[80px] h-[80px] object-contain"
                 />
               </div>
-              <div className="w-[110px] h-[96px] relative shrink-0">
+              <div className="w-[110px] h-[96px] relative shrink-0 overflow-hidden">
                 {/* Back layer (3rd): 64×64 @ left-38 top-16 with rgba(0,0,0,0.2) */}
-                <div className="absolute left-[38px] top-[16px] w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden">
+                <div
+                  key={`bogo-back-${tick3s}`}
+                  className={`${tick3s > 0 ? 'apple-deck-enter-back' : ''} absolute left-[38px] top-[16px] w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden`}
+                >
                   <img src={bogoNext2.img} alt="" className="w-full h-full object-contain p-1" />
                   <div className="absolute inset-0 bg-black/20 rounded-[8px]" />
                 </div>
-                {/* Mid layer (2nd): 72×72 @ left-24 top-12 with rgba(0,0,0,0.1) */}
-                <div className="absolute left-[24px] top-[12px] w-[72px] h-[72px] rounded-[8px] bg-white overflow-hidden">
+                {/* Mid layer (2nd): 72×72 @ left-24 top-12 promotes from back */}
+                <div
+                  key={`bogo-mid-${tick3s}`}
+                  className={`${tick3s > 0 ? 'apple-deck-to-mid' : ''} absolute left-[24px] top-[12px] w-[72px] h-[72px] rounded-[8px] bg-white overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.08)]`}
+                >
                   <img src={bogoNext1.img} alt="" className="w-full h-full object-contain p-1" />
                   <div className="absolute inset-0 bg-black/10 rounded-[8px]" />
                 </div>
-                {/* Front layer (1st): 80×80 @ left-8 top-8 */}
+                {/* Front layer (1st): 80×80 @ left-8 top-8 promotes from mid */}
                 <div
-                  key={`bogo-${tick3s}`}
-                  className="animate-card-swap absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center"
+                  key={`bogo-front-${tick3s}`}
+                  className={`${tick3s > 0 ? 'apple-deck-to-front' : ''} absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)]`}
                 >
                   <img src={bogoItem.img} alt="" className="w-full h-full object-contain" />
+                  {tick3s > 0 && <div className="apple-shade-clear absolute inset-0 bg-black/10 rounded-[8px] pointer-events-none" />}
                 </div>
+                {/* Exiting previous front card peels gracefully left-up */}
+                {tick3s > 0 && (
+                  <div
+                    key={`bogo-exit-${tick3s}`}
+                    className="apple-deck-exit absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)] pointer-events-none"
+                  >
+                    <img src={bogoPrev.img} alt="" className="w-full h-full object-contain" />
+                  </div>
+                )}
               </div>
             </button>
 
@@ -814,21 +916,45 @@ export const HomePage: React.FC = () => {
                   className="w-[80px] h-[80px] object-contain"
                 />
               </div>
-              <div className="w-[110px] h-[96px] relative shrink-0">
-                <div className="absolute left-[38px] top-[16px] w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden">
+              <div className="w-[110px] h-[96px] relative shrink-0 overflow-hidden">
+                <div
+                  key={`gift-back-${tick3s}`}
+                  style={{ animationDelay: '160ms' }}
+                  className={`${tick3s > 0 ? 'apple-deck-enter-back' : ''} absolute left-[38px] top-[16px] w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden`}
+                >
                   <img src={giftNext2.img} alt="" className="w-full h-full object-contain p-1" />
                   <div className="absolute inset-0 bg-black/20 rounded-[8px]" />
                 </div>
-                <div className="absolute left-[24px] top-[12px] w-[72px] h-[72px] rounded-[8px] bg-white overflow-hidden">
+                <div
+                  key={`gift-mid-${tick3s}`}
+                  style={{ animationDelay: '160ms' }}
+                  className={`${tick3s > 0 ? 'apple-deck-to-mid' : ''} absolute left-[24px] top-[12px] w-[72px] h-[72px] rounded-[8px] bg-white overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.08)]`}
+                >
                   <img src={giftNext1.img} alt="" className="w-full h-full object-contain p-1" />
                   <div className="absolute inset-0 bg-black/10 rounded-[8px]" />
                 </div>
                 <div
-                  key={`gift-${tick3s}`}
-                  className="animate-card-swap absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center"
+                  key={`gift-front-${tick3s}`}
+                  style={{ animationDelay: '160ms' }}
+                  className={`${tick3s > 0 ? 'apple-deck-to-front' : ''} absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)]`}
                 >
                   <img src={giftItem.img} alt="" className="w-full h-full object-contain" />
+                  {tick3s > 0 && (
+                    <div
+                      style={{ animationDelay: '160ms' }}
+                      className="apple-shade-clear absolute inset-0 bg-black/10 rounded-[8px] pointer-events-none"
+                    />
+                  )}
                 </div>
+                {tick3s > 0 && (
+                  <div
+                    key={`gift-exit-${tick3s}`}
+                    style={{ animationDelay: '160ms' }}
+                    className="apple-deck-exit absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)] pointer-events-none"
+                  >
+                    <img src={giftPrev.img} alt="" className="w-full h-full object-contain" />
+                  </div>
+                )}
               </div>
             </button>
           </div>
@@ -889,8 +1015,13 @@ export const HomePage: React.FC = () => {
             <div className="flex-1 min-w-0 flex flex-col gap-2">
               {feedProducts
                 .filter((_, idx) => idx % 2 === 1)
-                .map((p) => (
-                  <ProductCard key={p.id} product={p} variant="waterfall" />
+                .map((p, idx) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    variant="waterfall"
+                    showNewBadge={idx === 0}
+                  />
                 ))}
 
               {/* Top Fruits Ranked Card (Figma 2329:171344) */}

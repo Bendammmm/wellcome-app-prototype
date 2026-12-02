@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ICONS, PRODUCTS } from '../../data/catalog';
+import { ICONS, PRODUCTS, getRealisticSoldText } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
 import { tc } from '../../i18n/mpTc';
@@ -505,11 +505,6 @@ export const CategoriesPage: React.FC = () => {
                     alt={item.name}
                     className="w-full h-full object-contain"
                   />
-                  {item.badge && (
-                    <div className="absolute top-0 right-0">
-                      <PromoTag label={item.badge} variant="new" />
-                    </div>
-                  )}
                 </button>
 
                 <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
@@ -524,7 +519,7 @@ export const CategoriesPage: React.FC = () => {
                       </p>
                     </button>
                     <p className="text-[11px] leading-[16px] text-[#666666] mt-[2px]">
-                      {tc(item.soldText, t.isTc)}
+                      {tc(getRealisticSoldText(item.id), t.isTc)}
                     </p>
                     {item.promoTag && (
                       <div className="mt-[4px]">

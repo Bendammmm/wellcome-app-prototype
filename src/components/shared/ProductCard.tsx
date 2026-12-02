@@ -5,11 +5,13 @@ import { getThemeTokens } from '../../theme/themeConfig';
 import { PriceBlock } from './PriceBlock';
 import { PromoTag } from './PromoTag';
 import { ProductAddControl } from './ProductAddControl';
+import { getRealisticSoldText } from '../../data/catalog';
 import { tc } from '../../i18n/mpTc';
 
 interface ProductCardProps {
   product: Product;
   variant?: 'grid' | 'compact' | 'waterfall' | 'row';
+  showNewBadge?: boolean;
   className?: string;
   onCardClick?: (product: Product) => void;
 }
@@ -26,6 +28,7 @@ interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   variant = 'grid',
+  showNewBadge = false,
   className = '',
   onCardClick,
 }) => {
@@ -90,7 +93,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="w-full h-full object-contain"
           loading="lazy"
         />
-        {product.badge === 'New' && (
+        {showNewBadge && (
           <div className="absolute top-[4px] right-[4px] z-10">
             <PromoTag label="New" variant="new" />
           </div>
@@ -121,14 +124,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </p>
             {product.soldText && (
               <span className="text-[12px] leading-[16px] text-[#666666] whitespace-nowrap">
-                {tc(product.soldText, t.isTc)}
+                {tc(getRealisticSoldText(product.id), t.isTc)}
               </span>
             )}
           </div>
 
           {product.promoTags && product.promoTags.length > 0 && (
             <div className="flex flex-wrap gap-1">
-              {product.promoTags.slice(0, isCompact ? 1 : 2).map((tag) => (
+              {product.promoTags.slice(0, 1).map((tag) => (
                 <PromoTag key={tag} label={tag} />
               ))}
             </div>

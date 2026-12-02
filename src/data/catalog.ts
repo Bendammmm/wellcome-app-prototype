@@ -706,12 +706,65 @@ export const HOME_COUPONS: Coupon[] = [
     id: 'cp-4',
     amount: 50,
     minSpend: 300,
-    condition: 'Brand-exclusive coupon',
+    condition: 'Wine & Spirits only',
     brandLabel: 'Grant Burge',
     brandIcon: ASSETS.wineBottleClean,
     claimed: false,
   },
+  {
+    id: 'cp-5',
+    amount: 20,
+    minSpend: 150,
+    condition: 'Fresh fruit only',
+    brandLabel: 'Fuji',
+    brandIcon: ASSETS.fujiApple,
+    claimed: false,
+  },
+  {
+    id: 'cp-6',
+    amount: 40,
+    minSpend: 350,
+    condition: 'Noodles & Pantry',
+    brandLabel: 'Nissin',
+    brandIcon: ASSETS.nissinBowl,
+    claimed: false,
+  },
+  {
+    id: 'cp-7',
+    amount: 80,
+    minSpend: 800,
+    condition: 'Weekend mega deal',
+    brandLabel: 'Wellcome',
+    claimed: false,
+  },
 ];
+
+const REALISTIC_SOLD_POOL = [
+  '128 sold',
+  '246 sold',
+  '380 sold',
+  '510 sold',
+  '740 sold',
+  '920 sold',
+  '1.2k sold',
+  '1.6k sold',
+  '2.3k sold',
+  '3.1k sold',
+  '4.6k sold',
+  '5.8k sold',
+  '7.4k sold',
+  '10k+ sold',
+];
+
+/** Deterministic-random realistic sold label so cards never repeat identical "2k sold" */
+export function getRealisticSoldText(seed: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return REALISTIC_SOLD_POOL[Math.abs(hash) % REALISTIC_SOLD_POOL.length];
+}
 
 // Initial pre-loaded cart matching Figma Cart screen (~$315 subtotal -> triggers "Delivery available. Add $185 for free delivery")
 export const INITIAL_CART_ITEMS: CartItem[] = [
