@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Product } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { PriceBlock } from './PriceBlock';
 import { PromoTag } from './PromoTag';
 import { ProductAddControl } from './ProductAddControl';
@@ -29,8 +30,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onCardClick,
 }) => {
   const navigate = useAppStore((s) => s.navigate);
-  const brand = useAppStore((s) => s.brand);
-  const lang = useAppStore((s) => s.lang);
+  const { brand, lang } = useEffectiveViewport();
   const isMp = brand === 'mp';
   const isTc = lang === 'tc';
 

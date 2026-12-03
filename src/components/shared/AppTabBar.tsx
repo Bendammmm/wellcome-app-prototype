@@ -1,5 +1,6 @@
 import React from 'react';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { tc } from '../../i18n/mpTc';
 import { BrandIcon, type BrandIconName } from './BrandIcon';
 
@@ -8,8 +9,7 @@ export const AppTabBar: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const showToast = useAppStore((s) => s.showToast);
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
-  const brand = useAppStore((s) => s.brand);
-  const lang = useAppStore((s) => s.lang);
+  const { brand, lang } = useEffectiveViewport();
 
   const isMp = brand === 'mp';
   const isTc = lang === 'tc';

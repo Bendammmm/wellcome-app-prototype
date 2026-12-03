@@ -1,5 +1,6 @@
 import React from 'react';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { BrandIcon } from './BrandIcon';
 
 interface ThresholdProgressBarProps {
@@ -20,8 +21,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   const cartItems = useAppStore((s) => s.cartItems);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const promoCodeDiscount = useAppStore((s) => s.promoCodeDiscount);
-  const brand = useAppStore((s) => s.brand);
-  const lang = useAppStore((s) => s.lang);
+  const { brand, lang } = useEffectiveViewport();
 
   const isMp = brand === 'mp';
   const isTc = lang === 'tc';

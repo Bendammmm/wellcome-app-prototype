@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import type { BrandId, DesignVariant } from '../../types';
 
 export type BrandIconName =
@@ -114,11 +114,10 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
   preserveOriginalColors = false,
   label,
 }) => {
-  const storeBrand = useAppStore((s) => s.brand);
-  const storeVariant = useAppStore((s) => s.variant);
+  const { brand: effectiveBrand, variant: effectiveVariant } = useEffectiveViewport();
 
-  const resolvedBrand = brandProp ?? storeBrand;
-  const resolvedVariant = variantProp ?? storeVariant;
+  const resolvedBrand = brandProp ?? effectiveBrand;
+  const resolvedVariant = variantProp ?? effectiveVariant;
 
   // Multi-color exemption per we-mp-icon-spec.md §5.2: bell body tints via currentColor, alert dot keeps semantic color
   if (name === 'bell-notice' && !preserveOriginalColors) {

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { getCartQtyForProduct, useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { getProductById } from '../../data/catalog';
 import { tc } from '../../i18n/mpTc';
 import { BrandIcon } from './BrandIcon';
@@ -30,10 +31,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   const cartItems = useAppStore((s) => s.cartItems);
   const addToCart = useAppStore((s) => s.addToCart);
   const setCartItemQty = useAppStore((s) => s.setCartItemQty);
-  const brand = useAppStore((s) => s.brand);
-  const variant = useAppStore((s) => s.variant);
-  const lang = useAppStore((s) => s.lang);
-  const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
+  const { brand, variant, lang, mpAddBtnBlue } = useEffectiveViewport();
 
   const isMp = brand === 'mp';
   const isMpBefore = isMp && variant === 'baseline';

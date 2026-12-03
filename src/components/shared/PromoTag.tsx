@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { tc } from '../../i18n/mpTc';
 import { BrandIcon } from './BrandIcon';
 
@@ -16,8 +16,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
   variant = 'yellow',
   className = '',
 }) => {
-  const brand = useAppStore((s) => s.brand);
-  const lang = useAppStore((s) => s.lang);
+  const { brand, lang } = useEffectiveViewport();
   const isMp = brand === 'mp';
   const isTc = lang === 'tc';
   const displayLabel = tc(label, isTc);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { BrandIcon } from './BrandIcon';
 
 interface QuantityStepperProps {
@@ -21,9 +21,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
   size = 'sm',
   showTrashOnOne = false,
 }) => {
-  const brand = useAppStore((s) => s.brand);
-  const variant = useAppStore((s) => s.variant);
-  const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
+  const { brand, variant, mpAddBtnBlue } = useEffectiveViewport();
 
   const isMpOpt1 = brand === 'mp' && variant === 'proposal';
   const btnSizeCls = size === 'md' ? 'w-[36px] h-[36px]' : 'w-[24px] h-[24px]';
