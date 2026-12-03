@@ -57,6 +57,53 @@
   max-width: 393px;
 }
 
+/* Framed Independent Viewport Shell (Split Compare Stage containing-block isolation)
+   transform: translateZ(0) promotes this shell to the CSS Containing Block for all
+   descendant `position: fixed` bars, drawers, and toasts so dual 393px phones never overlap. */
+.app-viewport-shell--framed {
+  width: 393px;
+  max-width: 393px;
+  min-height: 0;
+  height: min(852px, calc(100dvh - 104px));
+  position: relative;
+  transform: translateZ(0);
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow:
+    0 20px 50px rgba(15, 23, 42, 0.16),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.app-viewport-scroller {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: clip;
+  position: relative;
+  overscroll-behavior-y: contain;
+}
+
+.app-viewport-shell--framed .app-fixed-bar {
+  left: 0;
+  right: 0;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+}
+
+.app-viewport-shell--framed .ios-nav-stage,
+.app-viewport-shell--framed .ios-nav-layer {
+  height: 100%;
+}
+
+.app-viewport-shell--framed .min-h-dvh {
+  min-height: 100%;
+}
+
+.split-compare-stage {
+  background: radial-gradient(circle at 50% 0%, #f1f3f6 0%, #e5e7eb 65%, #dfe2e8 100%);
+}
+
 @media (max-width: 480px) {
   .app-viewport-outer {
     background: var(--color-surface-canvas);

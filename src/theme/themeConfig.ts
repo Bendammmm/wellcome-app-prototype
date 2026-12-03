@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import type { AppLang, AppTheme, BrandId, DesignVariant } from '../types';
+import { useEffectiveViewport } from '../components/director/ViewportContext';
 
 export interface BrandThemeTokens {
   theme: AppTheme;
@@ -299,4 +301,16 @@ export function getThemeTokens(
       edit: '/assets/figma/icons/edit.svg',
     },
   };
+}
+
+/**
+ * React hook returning `BrandThemeTokens` scoped to the nearest `ViewportContext`
+ * (e.g. SplitCompareStage left/right phone), falling back to global `useAppStore`.
+ */
+export function useEffectiveTheme(): BrandThemeTokens {
+  const { brand, variant, lang } = useEffectiveViewport();
+  return useMemo(
+    () => getThemeTokens(brand, variant, lang),
+    [brand, variant, lang]
+  );
 }
