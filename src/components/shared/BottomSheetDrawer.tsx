@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SEARCH_ASSETS } from '../../data/catalog';
 
 interface BottomSheetDrawerProps {
@@ -6,6 +6,7 @@ interface BottomSheetDrawerProps {
   onClose: () => void;
   title?: string;
   hideHeader?: boolean;
+  hideHeaderBorder?: boolean;
   headerVariant?: 'white' | 'transparent';
   sheetBgClass?: string;
   maxHeightClass?: string;
@@ -13,46 +14,116 @@ interface BottomSheetDrawerProps {
   children: React.ReactNode;
 }
 
+const SHEET_EXIT_MS = 300;
+
 export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
   open,
   onClose,
   title,
   hideHeader = false,
+  hideHeaderBorder = false,
   headerVariant = 'white',
   sheetBgClass = 'bg-white',
   maxHeightClass = 'max-h-[86dvh]',
   footer,
   children,
 }) => {
+  const [mounted, setMounted] = useState(open);
+  const [closing, setClosing] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const touchStartY = useRef<number | null>(null);
+  const touchStartTime = useRef<number>(0);
+
   useEffect(() => {
-    if (!open) return;
+    if (open) {
+      setMounted(true);
+      setClosing(false);
+      setDragY(0);
+      setIsDragging(false);
+      return;
+    }
+    if (!mounted) return;
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+      setDragY(0);
+    }, SHEET_EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [mounted]);
 
-  if (!open) return null;
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+    touchStartTime.current = Date.now();
+    setIsDragging(true);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStartY.current === null) return;
+    const delta = e.touches[0].clientY - touchStartY.current;
+    // Allow downward drag 1:1; slight iOS rubber-band resistance upward
+    setDragY(delta > 0 ? delta : delta * 0.15);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartY.current === null) return;
+    const elapsed = Math.max(1, Date.now() - touchStartTime.current);
+    const velocity = dragY / elapsed; // px/ms
+    touchStartY.current = null;
+    setIsDragging(false);
+    if (dragY > 72 || velocity > 0.45) {
+      onClose();
+    } else {
+      setDragY(0);
+    }
+  };
+
+  if (!mounted) return null;
+
+  const dragStyle: React.CSSProperties | undefined =
+    isDragging || dragY !== 0
+      ? {
+          transform: `translate3d(0, ${Math.max(0, dragY)}px, 0)`,
+          transition: isDragging ? 'none' : 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)',
+        }
+      : undefined;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-center items-end">
       {/* Scrim */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/45 animate-fade-in"
+        className={`fixed inset-0 bg-black/45 ${closing ? 'animate-scrim-out' : 'animate-scrim-in'}`}
       />
 
-      {/* Mobile full-width / Desktop 393px constrained drawer */}
+      {/* Mobile full-width / Desktop 393px constrained iOS sheet */}
       <div
-        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full ${sheetBgClass} rounded-t-[16px] flex flex-col overflow-hidden animate-drawer-up shadow-2xl ${maxHeightClass}`}
+        style={dragStyle}
+        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full ${sheetBgClass} rounded-t-[16px] flex flex-col overflow-hidden shadow-2xl ${maxHeightClass} ${
+          closing ? 'animate-drawer-down' : !isDragging && dragY === 0 ? 'animate-drawer-up' : ''
+        }`}
       >
         {!hideHeader && (
           <div
-            className={`relative flex items-center h-[48px] px-[12px] gap-[8px] shrink-0 ${
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className={`relative flex items-center h-[48px] px-[12px] gap-[8px] shrink-0 touch-none ${
               headerVariant === 'transparent'
                 ? 'bg-transparent'
-                : 'bg-white border-b border-[#F2F2F2]'
+                : hideHeaderBorder
+                  ? 'bg-white'
+                  : 'bg-white border-b border-[#F2F2F2]'
             }`}
           >
             <button

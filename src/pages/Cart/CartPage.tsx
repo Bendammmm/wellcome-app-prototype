@@ -64,7 +64,6 @@ export const CartPage: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [promoInput, setPromoInput] = useState('');
   const [recTab, setRecTab] = useState<'like' | 'usuals'>('like');
-  const [recPages, setRecPages] = useState(2);
 
   const [leadTimeDrawerOpen, setLeadTimeDrawerOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
@@ -75,26 +74,6 @@ export const CartPage: React.FC = () => {
 
   const mainBasketRef = useRef<HTMLElement | null>(null);
   const preorderBasketRef = useRef<HTMLElement | null>(null);
-  const recSentinelRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setRecPages(2);
-  }, [recTab]);
-
-  useEffect(() => {
-    const sentinel = recSentinelRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setRecPages((prev) => Math.min(prev + 1, 999));
-        }
-      },
-      { rootMargin: '320px 0px' }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
 
   const mainItems = cartItems.filter((i) => i.section === 'main');
   const preorderItems = cartItems.filter((i) => i.section === 'preorder');
@@ -173,10 +152,28 @@ export const CartPage: React.FC = () => {
   const recProducts =
     recTab === 'like'
       ? PRODUCTS.filter((p) =>
-          ['belena-shiraz', 'bin-180-wine', 'nissin-bowl', 'jumbo-blueberry'].includes(p.id)
+          [
+            'belena-shiraz',
+            'bin-180-wine',
+            'nissin-bowl',
+            'jumbo-blueberry',
+            'zespri-kiwi',
+            'us-beef-blade',
+            'fuji-apple',
+            'emina-cheese',
+          ].includes(p.id)
         )
       : PRODUCTS.filter((p) =>
-          ['fuji-apple', 'zespri-kiwi', 'us-beef-blade', 'emina-cheese'].includes(p.id)
+          [
+            'fuji-apple',
+            'zespri-kiwi',
+            'us-beef-blade',
+            'emina-cheese',
+            'ferrarini-ham',
+            'nissin-bowl',
+            'belena-shiraz',
+            'jumbo-blueberry',
+          ].includes(p.id)
         );
 
   const showToast = useAppStore((s) => s.showToast);
@@ -383,31 +380,23 @@ export const CartPage: React.FC = () => {
       }
     }
 
-    if (t.isMp) {
-      return (
-        <div className="space-y-[8px]">
-          {groups.map((grp) => (
-            <div key={grp.key} className="bg-white px-[12px] py-[10px]">
-              {renderPromoHeader(grp.promoId, grp.items)}
-              <div className="divide-y divide-[#F0EFEA]">
-                {grp.items.map((it) => (
-                  <div key={it.key} className="py-[2px] first:pt-0 last:pb-0">
-                    {renderCartRowInner(it)}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      );
-    }
-
     return (
-      <div>
+      <div className="space-y-[8px]">
         {groups.map((grp) => (
-          <div key={grp.key} className="py-[8px] border-b border-[#E0E0E0] last:border-b-0">
+          <div
+            key={grp.key}
+            className={`bg-white px-[12px] py-[10px] ${
+              t.isMp ? '' : 'rounded-[12px]'
+            }`}
+          >
             {renderPromoHeader(grp.promoId, grp.items)}
-            {grp.items.map(renderCartRowInner)}
+            <div className={t.isMp ? 'divide-y divide-[#F0EFEA]' : 'divide-y divide-[#F2F2F2]'}>
+              {grp.items.map((it) => (
+                <div key={it.key} className="py-[2px] first:pt-0 last:pb-0">
+                  {renderCartRowInner(it)}
+                </div>
+              ))}
+            </div>
           </div>
         ))}
       </div>
@@ -526,21 +515,14 @@ export const CartPage: React.FC = () => {
           </section>
         ) : (
           <>
-            {/* Main Fulfillment Cart Section — transparent header + independent/promo-grouped white cards on MP */}
+            {/* Main Fulfillment Cart Section — synced card-per-group layout across WE & MP */}
             {mainItems.length > 0 && (
-              <section
-                ref={mainBasketRef}
-                className={t.isMp ? '' : 'bg-white rounded-[12px] px-[12px] pb-[12px]'}
-              >
+              <section ref={mainBasketRef}>
                 <div
-                  className={
-                    t.isMp
-                      ? 'sticky top-[48px] z-20 px-[12px] pt-[12px] pb-[8px] space-y-[8px]'
-                      : 'sticky top-[48px] z-20 bg-white pt-[12px] pb-[12px] border-b border-[#E0E0E0] space-y-[12px] rounded-t-[12px]'
-                  }
-                  style={t.isMp ? { backgroundColor: t.canvasBg } : undefined}
+                  className="sticky top-[48px] z-20 px-[4px] pt-[8px] pb-[8px] space-y-[8px]"
+                  style={{ backgroundColor: t.isMp ? t.canvasBg : '#F7F7F7' }}
                 >
-                  <div className="flex items-center justify-between gap-[4px]">
+                  <div className="flex items-center justify-between gap-[4px] px-[4px]">
                     <button
                       type="button"
                       onClick={openFulfillmentSheet}
@@ -555,11 +537,7 @@ export const CartPage: React.FC = () => {
                       )}
                     </button>
                     <div className="inline-flex items-center gap-[4px] shrink-0">
-                      <span
-                        className={`px-[6px] py-[2px] rounded-[4px] text-[10px] leading-[14px] text-[#3D3D3D] font-normal ${
-                          t.isMp ? 'bg-white/80' : 'bg-[#F7F7F7]'
-                        }`}
-                      >
+                      <span className="px-[6px] py-[2px] rounded-[4px] bg-white text-[10px] leading-[14px] text-[#3D3D3D] font-normal">
                         {tc('Earliest', t.isTc)}
                       </span>
                       <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
@@ -758,19 +736,12 @@ export const CartPage: React.FC = () => {
               )}
             </section>
 
-            {/* Pre-order section — transparent header + independent/promo-grouped white cards on MP */}
+            {/* Pre-order section — synced card-per-group layout across WE & MP */}
             {preorderItems.length > 0 && (
-              <section
-                ref={preorderBasketRef}
-                className={t.isMp ? '' : 'bg-white rounded-[12px] px-[12px] pb-[12px]'}
-              >
+              <section ref={preorderBasketRef}>
                 <div
-                  className={
-                    t.isMp
-                      ? 'sticky top-[48px] z-20 px-[12px] pt-[12px] pb-[8px] flex items-center justify-between'
-                      : 'sticky top-[48px] z-20 bg-white pt-[12px] pb-[12px] flex items-center justify-between border-b border-[#E0E0E0] rounded-t-[12px]'
-                  }
-                  style={t.isMp ? { backgroundColor: t.canvasBg } : undefined}
+                  className="sticky top-[48px] z-20 px-[8px] pt-[8px] pb-[8px] flex items-center justify-between"
+                  style={{ backgroundColor: t.isMp ? t.canvasBg : '#F7F7F7' }}
                 >
                   <span
                     className="inline-flex items-center gap-[2px] text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
@@ -784,11 +755,7 @@ export const CartPage: React.FC = () => {
                     )}
                   </span>
                   <div className="inline-flex items-center gap-[4px] shrink-0">
-                    <span
-                      className={`px-[6px] py-[2px] rounded-[4px] text-[10px] leading-[14px] text-[#3D3D3D] font-normal ${
-                        t.isMp ? 'bg-white/80' : 'bg-[#F7F7F7]'
-                      }`}
-                    >
+                    <span className="px-[6px] py-[2px] rounded-[4px] bg-white text-[10px] leading-[14px] text-[#3D3D3D] font-normal">
                       {tc('Earliest', t.isTc)}
                     </span>
                     <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
@@ -802,13 +769,13 @@ export const CartPage: React.FC = () => {
           </>
         )}
 
-        {/* You May Like / Your Usuals Waterfall — serif tab headings on MP */}
-        <section className="pt-1">
-          <div className="grid grid-cols-2 border-b border-[#EAEAEA] mb-2.5">
+        {/* You May Like / Your Usuals — Horizontal Scroll Floor (fixed-height floor cards) */}
+        <section className={`bg-white py-[12px] overflow-hidden ${t.isMp ? '' : 'rounded-[12px]'}`}>
+          <div className="grid grid-cols-2 border-b border-[#EFEFEF] mb-[12px] px-[12px]">
             <button
               type="button"
               onClick={() => setRecTab('like')}
-              className={`py-2 text-[14px] border-b-2 transition-colors ${
+              className={`py-[8px] text-[14px] leading-[20px] border-b-2 transition-colors ${
                 recTab === 'like'
                   ? 'border-[#E40032] text-[#E40032] font-bold'
                   : 'border-transparent text-[#666666] font-medium'
@@ -827,7 +794,7 @@ export const CartPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setRecTab('usuals')}
-              className={`py-2 text-[14px] border-b-2 transition-colors ${
+              className={`py-[8px] text-[14px] leading-[20px] border-b-2 transition-colors ${
                 recTab === 'usuals'
                   ? 'border-[#E40032] text-[#E40032] font-bold'
                   : 'border-transparent text-[#666666] font-medium'
@@ -845,35 +812,16 @@ export const CartPage: React.FC = () => {
             </button>
           </div>
 
-          {(() => {
-            const expanded = Array.from({ length: recPages }, (_, pageIdx) =>
-              recProducts.map((p, idx) => ({
-                product: p,
-                renderKey: `cart-rec-${recTab}-p${pageIdx}-i${idx}-${p.id}`,
-              }))
-            ).flat();
-            const left = expanded.filter((_, idx) => idx % 2 === 0);
-            const right = expanded.filter((_, idx) => idx % 2 === 1);
-            return (
-              <>
-                <div className={t.isMp ? 'flex gap-2 items-start px-[8px]' : 'flex gap-2 items-start'}>
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    {left.map(({ product: item, renderKey }) => (
-                      <ProductCard key={renderKey} product={item} variant="waterfall" />
-                    ))}
-                  </div>
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    {right.map(({ product: item, renderKey }) => (
-                      <ProductCard key={renderKey} product={item} variant="waterfall" />
-                    ))}
-                  </div>
-                </div>
-                <div ref={recSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
-                  {recPages < 20 ? tc('Loading more picks…', t.isTc) : tc('You have reached the end', t.isTc)}
-                </div>
-              </>
-            );
-          })()}
+          <div className="flex gap-[8px] overflow-x-auto no-scrollbar px-[12px]">
+            {recProducts.map((item) => (
+              <ProductCard
+                key={`cart-rec-${recTab}-${item.id}`}
+                product={item}
+                variant="compact"
+                className={`w-[136px] shrink-0 ${t.isMp ? 'border border-[#EFECE6]' : 'border border-[#F2F2F2]'}`}
+              />
+            ))}
+          </div>
         </section>
       </div>
 
@@ -965,17 +913,34 @@ export const CartPage: React.FC = () => {
                   />
                   <img src={ICONS.chevronDown} alt="" className="w-[16px] h-[16px] object-contain" />
                 </div>
-                {pricing.subtotalAfterPromo > 0 && (
-                  <p className="text-[11px] text-[#666666]">
-                    {t.isTc
-                      ? pricing.hasFreeDelivery
-                        ? `免運費已慳 $${pricing.freeDeliverySaved}`
-                        : `含運費 $${pricing.deliveryFee}`
-                      : pricing.hasFreeDelivery
-                        ? `Free ${isDelivery ? 'Delivery' : 'Pick-up'} saved $${pricing.freeDeliverySaved}`
-                        : `Includes ${isDelivery ? 'delivery' : 'pick-up'} fee $${pricing.deliveryFee}`}
-                  </p>
-                )}
+                {pricing.subtotalAfterPromo > 0 && (() => {
+                  const toMin = Math.max(0, Math.ceil(pricing.config.minOrder - pricing.subtotalAfterPromo));
+                  const toFree = Math.max(0, Math.ceil(pricing.config.freeFeeAt - pricing.subtotalAfterPromo));
+                  const toMax = Math.max(0, Math.ceil(pricing.config.bonusRewardAt - pricing.subtotalAfterPromo));
+                  let feeNote = '';
+                  if (t.isTc) {
+                    if (!pricing.meetsMinimum) {
+                      feeNote = `滿 $${pricing.config.minOrder} ${isDelivery ? '起送' : '起取'}，差 $${toMin}`;
+                    } else if (!pricing.hasFreeDelivery) {
+                      feeNote = `含${isDelivery ? '運費' : '自取費'} $${pricing.deliveryFee}，再買 $${toFree} 免運費`;
+                    } else if (!pricing.hasMaxReward) {
+                      feeNote = `已享免運費，再買 $${toMax} 享 88 折`;
+                    } else {
+                      feeNote = '已享免運費及額外 88 折優惠';
+                    }
+                  } else {
+                    if (!pricing.meetsMinimum) {
+                      feeNote = `Min. order $${pricing.config.minOrder} · Add $${toMin} more`;
+                    } else if (!pricing.hasFreeDelivery) {
+                      feeNote = `Includes ${isDelivery ? 'delivery' : 'pick-up'} fee $${pricing.deliveryFee} · Add $${toFree} for free`;
+                    } else if (!pricing.hasMaxReward) {
+                      feeNote = `Free ${isDelivery ? 'delivery' : 'pick-up'} unlocked · Add $${toMax} for 12% off`;
+                    } else {
+                      feeNote = `Free ${isDelivery ? 'delivery' : 'pick-up'} & 12% savings unlocked`;
+                    }
+                  }
+                  return <p className="text-[11px] text-[#666666]">{feeNote}</p>;
+                })()}
               </button>
             </div>
 

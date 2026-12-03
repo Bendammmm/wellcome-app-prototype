@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -59,23 +59,6 @@ export const PdpPage: React.FC = () => {
   const [optionDrawerOpen, setOptionDrawerOpen] = useState(false);
   const [deliveryDrawerOpen, setDeliveryDrawerOpen] = useState(false);
   const [afterAddedOpen, setAfterAddedOpen] = useState(false);
-  const [recPages, setRecPages] = useState(2);
-  const recSentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const sentinel = recSentinelRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setRecPages((prev) => Math.min(prev + 1, 999));
-        }
-      },
-      { rootMargin: '320px 0px' }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
 
   const mpHeadingStyle: React.CSSProperties | undefined = isMp
     ? { fontFamily: t.headingFont, color: t.headingColor }
@@ -146,9 +129,17 @@ export const PdpPage: React.FC = () => {
       p.id !== product.id &&
       ['zespri-kiwi', 'us-beef-blade', 'jumbo-blueberry', 'fuji-apple'].includes(p.id)
   );
-  const youMayLike = PRODUCTS.filter(
-    (p) =>
-      ['belena-shiraz', 'bin-180-wine', 'nissin-bowl', 'jumbo-blueberry'].includes(p.id)
+  const youMayLike = PRODUCTS.filter((p) =>
+    [
+      'belena-shiraz',
+      'bin-180-wine',
+      'nissin-bowl',
+      'jumbo-blueberry',
+      'zespri-kiwi',
+      'us-beef-blade',
+      'fuji-apple',
+      'emina-cheese',
+    ].includes(p.id)
   );
   const oftenBought = (() => {
     const others = PRODUCTS.filter((p) => p.id !== product.id);
@@ -839,8 +830,11 @@ export const PdpPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 8. Product Details (Figma 1630:129647 / 1630:129650) */}
-        <section id="pdp-details" className="bg-white rounded-[12px] overflow-hidden">
+        {/* 8. Product Details — Full-bleed viewport width (Figma 1630:129647 / 1630:129650) */}
+        <section
+          id="pdp-details"
+          className={`bg-white overflow-hidden ${isMp ? '' : '-mx-[8px]'}`}
+        >
           <button
             type="button"
             onClick={() => setDetailsOpen((o) => !o)}
@@ -945,45 +939,27 @@ export const PdpPage: React.FC = () => {
           )}
         </section>
 
-        {/* 9. You May Like — Content-Adaptive Infinite Masonry Waterfall (Title px-16, Cards px-8) */}
-        <section id="pdp-recommend" className="pt-1">
+        {/* 9. You May Like — Horizontal Scroll Floor (fixed-height floor cards) */}
+        <section
+          id="pdp-recommend"
+          className={`bg-white py-[12px] overflow-hidden ${isMp ? '' : 'rounded-[12px]'}`}
+        >
           <h2
-            className={`text-[16px] leading-[24px] font-bold text-[#1A1A1A] mb-[8px] ${
-              isMp ? 'px-[16px]' : 'px-[4px]'
-            }`}
+            className={`${padX} text-[16px] leading-[24px] font-bold text-[#1A1A1A] mb-[8px]`}
             style={mpHeadingStyle}
           >
             {tc('You May Like', t.isTc)}
           </h2>
-          {(() => {
-            const expanded = Array.from({ length: recPages }, (_, pageIdx) =>
-              youMayLike.map((p, idx) => ({
-                product: p,
-                renderKey: `pdp-rec-p${pageIdx}-i${idx}-${p.id}`,
-              }))
-            ).flat();
-            const left = expanded.filter((_, idx) => idx % 2 === 0);
-            const right = expanded.filter((_, idx) => idx % 2 === 1);
-            return (
-              <>
-                <div className={isMp ? 'flex gap-[8px] items-start px-[8px]' : 'flex gap-[8px] items-start'}>
-                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                    {left.map(({ product: item, renderKey }) => (
-                      <ProductCard key={renderKey} product={item} variant="waterfall" />
-                    ))}
-                  </div>
-                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                    {right.map(({ product: item, renderKey }) => (
-                      <ProductCard key={renderKey} product={item} variant="waterfall" />
-                    ))}
-                  </div>
-                </div>
-                <div ref={recSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
-                  {recPages < 20 ? 'Loading more picks…' : 'You have reached the end'}
-                </div>
-              </>
-            );
-          })()}
+          <div className={`flex gap-[8px] overflow-x-auto no-scrollbar ${padX}`}>
+            {youMayLike.map((item) => (
+              <ProductCard
+                key={`pdp-rec-${item.id}`}
+                product={item}
+                variant="compact"
+                className={`w-[136px] shrink-0 ${isMp ? 'border border-[#EFECE6]' : 'border border-[#F2F2F2]'}`}
+              />
+            ))}
+          </div>
         </section>
       </div>
 

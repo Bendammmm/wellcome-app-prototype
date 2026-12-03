@@ -110,7 +110,7 @@ const CATEGORY_FEATURED_ROWS: CategoryRowItem[] = [
   {
     id: 'cat-ribeye-200',
     catalogProductId: 'us-beef-blade',
-    name: 'Australian original-cut ribeye steak 200g...',
+    name: 'Australian original-cut ribeye steak 200g (Chilled)',
     image: CAT_ASSETS.ribeye200,
     price: 35,
     originalPrice: 45,
@@ -123,7 +123,7 @@ const CATEGORY_FEATURED_ROWS: CategoryRowItem[] = [
   {
     id: 'cat-burgers',
     catalogProductId: 'us-beef-blade',
-    name: 'Peppercorn 6 Pack Extra Lean Beef Burgers 500g...',
+    name: 'Peppercorn 6 Pack Extra Lean Beef Burgers 500g Pack',
     image: CAT_ASSETS.burgers,
     price: 35,
     originalPrice: 45,
@@ -134,7 +134,7 @@ const CATEGORY_FEATURED_ROWS: CategoryRowItem[] = [
   {
     id: 'cat-ribeye-800',
     catalogProductId: 'us-beef-blade',
-    name: 'Imported original-cut ribeye steak 800g (4-5 slic...',
+    name: 'Imported original-cut ribeye steak 800g (4-5 slices)',
     image: CAT_ASSETS.ribeye800,
     price: 35,
     originalPrice: 45,

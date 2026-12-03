@@ -481,7 +481,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'hokkaido-36-milk',
-    name: 'Hokkaido Specially Select 3.6 Milk 200ML (Random...',
+    name: 'Hokkaido Specially Select 3.6 Milk 200ML (Random Pack)',
     shortSpec: '200ML',
     description: 'Authentic 3.6% milkfat UHT milk sourced directly from Hokkaido dairy farms in Japan.',
     image: SEARCH_ASSETS.milkHokkaido,
@@ -555,7 +555,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'shiny-meadow-fresh-milk',
-    name: 'Shiny Meadow 3.6 Protein 100% Fresh Milk 250ML...',
+    name: 'Shiny Meadow 3.6 Protein 100% Fresh Milk 250ML Bottle',
     shortSpec: '250ML',
     description: 'High-protein 3.6g fresh pasteurized milk with clean, naturally sweet finish.',
     image: SEARCH_ASSETS.qfFresh,
@@ -636,7 +636,7 @@ export const DELIVERY_ADDRESSES: DeliveryAddress[] = [
     address: 'Hung Hom Kowloon',
     recipient: 'Miss Cheung',
     phone: '+852 98717362',
-    shortNavLabel: 'Kimley Commercial B...',
+    shortNavLabel: 'Kimley Commercial Building',
   },
   {
     id: 'addr-2',

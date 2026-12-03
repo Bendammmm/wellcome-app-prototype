@@ -495,7 +495,7 @@ export const MpHomePage: React.FC = () => {
                     {isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
                   </span>
                   <span className="truncate font-normal text-white/90">
-                    {t.isTc ? '至 金利商業大廈...' : navLocation}
+                    {t.isTc ? '至 金利商業大廈' : navLocation}
                   </span>
                   <img
                     src={ICONS.chevronDown}

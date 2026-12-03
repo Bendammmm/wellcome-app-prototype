@@ -1,16 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ChevronDown,
-  ChevronRight,
-  Crosshair,
-  PencilLine,
-  Plus,
-  ScanLine,
-  Search,
-  ShoppingBag,
-  Truck,
-} from 'lucide-react';
-import { ASSETS, DELIVERY_ADDRESSES, PICKUP_STORES } from '../../data/catalog';
+import { ASSETS, DELIVERY_ADDRESSES, ICONS, PICKUP_STORES } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import type { FulfillmentMode } from '../../types';
 import { BottomSheetDrawer } from './BottomSheetDrawer';
@@ -30,12 +19,14 @@ export const FulfillmentSheet: React.FC = () => {
   const [draftStoreId, setDraftStoreId] = useState(selectedStoreId);
   const [storeQuery, setStoreQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<'All' | 'New territories'>('New territories');
+  const [mapExpanded, setMapExpanded] = useState(false);
 
   useEffect(() => {
     if (open) {
       setTab(fulfillmentMode);
       setDraftAddressId(selectedAddressId);
       setDraftStoreId(selectedStoreId);
+      setMapExpanded(false);
     }
   }, [open, fulfillmentMode, selectedAddressId, selectedStoreId]);
 
@@ -57,6 +48,7 @@ export const FulfillmentSheet: React.FC = () => {
       open={open}
       onClose={close}
       title="Delivery or pickup?"
+      hideHeaderBorder
       maxHeightClass="max-h-[90dvh]"
       footer={
         <button
@@ -68,18 +60,18 @@ export const FulfillmentSheet: React.FC = () => {
         </button>
       }
     >
-      {/* Dual mode slanted curved folder tabs (1:1 Figma Fulfillment tab 424:17266) */}
+      {/* Dual mode slanted curved folder tabs (1:1 Figma Fulfillment tab 424:17266 with real Figma icons) */}
       <CurvedFolderTabs
         tabs={[
           {
             id: 'delivery',
             label: 'Home Delivery',
-            icon: <Truck className="w-[18px] h-[18px]" strokeWidth={2} />,
+            iconSrc: ICONS.truck,
           },
           {
             id: 'click_and_collect',
             label: 'Click & Collect',
-            icon: <ShoppingBag className="w-[18px] h-[18px]" strokeWidth={2} />,
+            iconSrc: ICONS.cncBag,
           },
         ]}
         activeId={tab}
@@ -89,15 +81,29 @@ export const FulfillmentSheet: React.FC = () => {
       {tab === 'delivery' ? (
         <div className="p-4 space-y-3 min-h-[380px]">
           <div className="flex items-center justify-between">
-            <span className="text-[14px] font-medium text-[#1A1A1A]">
+            <span className="text-[13px] font-medium text-[#3D3D3D]">
               Select delivery address
             </span>
             <button
               type="button"
               onClick={() => showToast('Add new address is mocked in this demo')}
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-[#666666]"
+              className="inline-flex items-center gap-[4px] text-[13px] font-medium text-[#666666] active:opacity-75"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <span
+                aria-hidden="true"
+                className="block w-[14px] h-[14px]"
+                style={{
+                  backgroundColor: '#666666',
+                  WebkitMaskImage: `url(${ICONS.plusDark})`,
+                  maskImage: `url(${ICONS.plusDark})`,
+                  WebkitMaskRepeat: 'no-repeat',
+                  maskRepeat: 'no-repeat',
+                  WebkitMaskPosition: 'center',
+                  maskPosition: 'center',
+                  WebkitMaskSize: 'contain',
+                  maskSize: 'contain',
+                }}
+              />
               Add
             </button>
           </div>
@@ -109,23 +115,19 @@ export const FulfillmentSheet: React.FC = () => {
                 key={addr.id}
                 onClick={() => setDraftAddressId(addr.id)}
                 className={`rounded-[12px] p-3.5 border transition-colors cursor-pointer flex items-center gap-3 ${
-                  active
-                    ? 'border-[#E40032] bg-white'
-                    : 'border-[#E5E5E5] bg-white'
+                  active ? 'border-[#E40032] bg-white' : 'border-[#E5E5E5] bg-white'
                 }`}
               >
-                <span
-                  className={`w-[20px] h-[20px] rounded-full flex items-center justify-center shrink-0 border-2 ${
-                    active ? 'border-[#E40032] bg-[#E40032]' : 'border-[#858585]'
-                  }`}
-                >
-                  {active && <span className="w-[7px] h-[7px] rounded-full bg-white" />}
-                </span>
+                <img
+                  src={active ? ICONS.radioChecked : ICONS.radioBlank}
+                  alt=""
+                  className="w-[22px] h-[22px] object-contain shrink-0"
+                />
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
                     {addr.tag && (
-                      <span className="text-[10px] font-semibold text-[#E40032] border border-[#E40032] rounded-[4px] px-1.5 py-[0.5px] leading-[14px]">
+                      <span className="text-[10px] font-semibold text-[#E40032] border border-[#E40032] rounded-[4px] px-1.5 py-[0.5px] leading-[14px] shrink-0">
                         {addr.tag}
                       </span>
                     )}
@@ -141,15 +143,44 @@ export const FulfillmentSheet: React.FC = () => {
                   </p>
                 </div>
 
-                <PencilLine className="w-4 h-4 text-[#858585] shrink-0" />
+                {/* Official Figma Edit icon (ICONS.edit) */}
+                <button
+                  type="button"
+                  aria-label="Edit address"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    showToast('Address editing is mocked in this demo');
+                  }}
+                  className="w-[28px] h-[28px] flex items-center justify-center shrink-0 active:opacity-70"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="block w-[20px] h-[20px]"
+                    style={{
+                      backgroundColor: '#666666',
+                      WebkitMaskImage: `url(${ICONS.edit})`,
+                      maskImage: `url(${ICONS.edit})`,
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskPosition: 'center',
+                      maskPosition: 'center',
+                      WebkitMaskSize: 'contain',
+                      maskSize: 'contain',
+                    }}
+                  />
+                </button>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="p-4 space-y-3">
-          {/* Interactive Map Preview */}
-          <div className="relative w-full h-[185px] rounded-[12px] overflow-hidden border border-[#EAEAEA]">
+        <div className="p-4 pt-3 space-y-2.5">
+          {/* Interactive Expandable Map Preview (Figma 5832:128512) */}
+          <div
+            className={`relative w-full rounded-[12px] overflow-hidden border border-[#EAEAEA] transition-[height] duration-300 ease-out ${
+              mapExpanded ? 'h-[310px]' : 'h-[168px]'
+            }`}
+          >
             <img
               src={ASSETS.mapImage}
               alt="Store locations map"
@@ -167,10 +198,26 @@ export const FulfillmentSheet: React.FC = () => {
             </div>
           </div>
 
-          {/* Search input */}
+          {/* Expand / Collapse Map Chevron Handle above Search Bar (Figma 5832:128512) */}
+          <button
+            type="button"
+            onClick={() => setMapExpanded((v) => !v)}
+            aria-label={mapExpanded ? 'Collapse map' : 'Expand map'}
+            className="w-full h-[24px] -my-[2px] flex items-center justify-center rounded-[6px] active:bg-[#F5F5F5] transition-colors"
+          >
+            <img
+              src={ICONS.chevronDown}
+              alt=""
+              className={`w-[20px] h-[20px] object-contain opacity-70 transition-transform duration-300 ${
+                mapExpanded ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {/* Search input with Figma icons */}
           <div className="flex items-center gap-2">
             <div className="flex-1 h-[38px] rounded-[8px] border border-[#E0E0E0] px-2.5 flex items-center gap-2 bg-white">
-              <Search className="w-4 h-4 text-[#666666] shrink-0" />
+              <img src={ICONS.search} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
               <input
                 type="text"
                 value={storeQuery}
@@ -178,19 +225,20 @@ export const FulfillmentSheet: React.FC = () => {
                 placeholder="Enter address/ building"
                 className="flex-1 text-[13px] text-[#1A1A1A] placeholder:text-[#858585] outline-none bg-transparent"
               />
-              <ScanLine className="w-4 h-4 text-[#3D3D3D] shrink-0" />
+              <img src={ICONS.qrScan} alt="" className="w-[20px] h-[20px] object-contain shrink-0" />
             </div>
             <button
               type="button"
               onClick={() => showToast('Located nearest Wellcome store')}
-              className="w-[38px] h-[38px] rounded-[8px] border border-[#E0E0E0] flex items-center justify-center text-[#1A1A1A] bg-white"
+              aria-label="Locate nearest store"
+              className="w-[38px] h-[38px] rounded-[8px] border border-[#E0E0E0] flex items-center justify-center bg-white active:bg-[#F5F5F5]"
             >
-              <Crosshair className="w-4 h-4" />
+              <img src={ICONS.crosshair} alt="" className="w-[20px] h-[20px] object-contain" />
             </button>
           </div>
 
           {/* Region filter chips */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pt-0.5">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -206,11 +254,11 @@ export const FulfillmentSheet: React.FC = () => {
                 }`}
               >
                 {regionFilter === 'New territories' ? 'New territories' : 'All regions'}
-                <ChevronDown className="w-3.5 h-3.5" />
+                <img src={ICONS.chevronDown} alt="" className="w-[14px] h-[14px] object-contain" />
               </button>
               <span className="h-[30px] px-3 rounded-full text-[12px] text-[#3D3D3D] bg-[#F5F5F5] inline-flex items-center gap-1">
                 District
-                <ChevronDown className="w-3.5 h-3.5" />
+                <img src={ICONS.chevronDown} alt="" className="w-[14px] h-[14px] object-contain" />
               </span>
             </div>
             <button
@@ -237,13 +285,11 @@ export const FulfillmentSheet: React.FC = () => {
                     active ? 'border-[#E40032] bg-white' : 'border-[#E5E5E5] bg-white'
                   }`}
                 >
-                  <span
-                    className={`w-[20px] h-[20px] rounded-full flex items-center justify-center shrink-0 border-2 ${
-                      active ? 'border-[#E40032] bg-[#E40032]' : 'border-[#858585]'
-                    }`}
-                  >
-                    {active && <span className="w-[7px] h-[7px] rounded-full bg-white" />}
-                  </span>
+                  <img
+                    src={active ? ICONS.radioChecked : ICONS.radioBlank}
+                    alt=""
+                    className="w-[22px] h-[22px] object-contain shrink-0"
+                  />
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
@@ -255,7 +301,11 @@ export const FulfillmentSheet: React.FC = () => {
                     </p>
                   </div>
 
-                  <ChevronRight className="w-4 h-4 text-[#858585] shrink-0" />
+                  <img
+                    src={ICONS.chevronRight}
+                    alt=""
+                    className="w-[16px] h-[16px] object-contain shrink-0 opacity-60"
+                  />
                 </div>
               );
             })}
