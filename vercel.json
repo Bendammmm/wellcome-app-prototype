@@ -21,6 +21,32 @@
       "destination": "/mp.html"
     },
     {
+      "source": "/flow/:path*",
+      "has": [
+        {
+          "type": "query",
+          "key": "brand",
+          "value": "mp"
+        }
+      ],
+      "destination": "/mp.html"
+    },
+    {
+      "source": "/flow/mp-(.*)",
+      "missing": [
+        {
+          "type": "query",
+          "key": "brand",
+          "value": "we"
+        }
+      ],
+      "destination": "/mp.html"
+    },
+    {
+      "source": "/flow/:path*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/wellcome-hk",
       "destination": "/index.html"
     },
@@ -29,8 +55,19 @@
       "destination": "/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "brand",
+          "value": "mp"
+        }
+      ],
       "destination": "/mp.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
