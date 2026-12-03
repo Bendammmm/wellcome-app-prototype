@@ -1,10 +1,11 @@
 import React from 'react';
 import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 
 export const ToastBanner: React.FC = () => {
   const toast = useAppStore((s) => s.toast);
   const dismissToast = useAppStore((s) => s.dismissToast);
-  const brand = useAppStore((s) => s.brand);
+  const { brand } = useEffectiveViewport();
 
   if (!toast) return null;
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ASSETS, PICKUP_STORES } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { BrandIcon } from './BrandIcon';
 
 interface StorePickerContentProps {
@@ -20,7 +21,7 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
   onSelectStore,
 }) => {
   const showToast = useAppStore((s) => s.showToast);
-  const brand = useAppStore((s) => s.brand);
+  const { brand } = useEffectiveViewport();
   const isMp = brand === 'mp';
 
   const [storeQuery, setStoreQuery] = useState('');

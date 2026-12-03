@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { BrandIcon, type BrandIconName } from './BrandIcon';
 
 export interface CurvedFolderTabOption {
@@ -27,7 +27,7 @@ export const CurvedFolderTabs: React.FC<CurvedFolderTabsProps> = ({
   onChange,
   className = '',
 }) => {
-  const brand = useAppStore((s) => s.brand);
+  const { brand } = useEffectiveViewport();
   const isMp = brand === 'mp';
   const isLeftActive = activeId === tabs[0].id;
   const gradId = React.useId().replace(/:/g, '');
