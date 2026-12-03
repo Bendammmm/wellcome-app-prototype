@@ -88,20 +88,35 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
 }) => {
   const [activeGroupId, setActiveGroupId] = useState<string>(FILTER_GROUPS[0].id);
   const [draft, setDraft] = useState<Record<string, string[]>>(selectedFilters);
+  const [mounted, setMounted] = useState(open);
+  const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     if (open) {
       setDraft(selectedFilters);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+      setMounted(true);
+      setClosing(false);
+      return;
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [open, selectedFilters]);
+    if (!mounted) return;
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [open, mounted, selectedFilters]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!mounted) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mounted]);
+
+  if (!mounted) return null;
 
   const activeGroup =
     FILTER_GROUPS.find((g) => g.id === activeGroupId) ?? FILTER_GROUPS[0];
@@ -134,7 +149,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       {/* Blanket scrim (Figma 7556:211243) */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-black/40 animate-fade-in"
+        className={`absolute inset-0 bg-black/40 ${closing ? 'animate-scrim-out' : 'animate-scrim-in'}`}
       />
 
       {/* Drawer sheet (Figma 7578:45007 / 7583:80592) */}
@@ -142,7 +157,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Filter"
-        className="relative z-10 w-full max-w-[393px] max-[480px]:max-w-full h-[88dvh] max-h-[793px] bg-[#F7F7F7] rounded-t-[12px] flex flex-col overflow-hidden animate-drawer-up shadow-2xl"
+        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full h-[88dvh] max-h-[793px] bg-[#F7F7F7] rounded-t-[12px] flex flex-col overflow-hidden shadow-2xl ${
+          closing ? 'animate-drawer-down' : 'animate-drawer-up'
+        }`}
       >
         {/* Top NavigationBar (h-[48px]) */}
         <div className="bg-white h-[48px] px-[12px] flex items-center gap-[8px] shrink-0 border-b border-[#F0F0F0]">

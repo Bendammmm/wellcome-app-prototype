@@ -80,6 +80,14 @@ export interface ActiveOrderContext {
   itemCount: number;
 }
 
+export type NavTransitionType = 'none' | 'push' | 'pop' | 'tab' | 'modal' | 'modal-dismiss';
+
+export interface RouteSnapshot {
+  page: RoutePage;
+  productId?: string;
+  scrollY: number;
+}
+
 interface AppState {
   // Brand & Theme ('we' | 'mp-before' | 'mp-opt1')
   appTheme: AppTheme;
@@ -87,12 +95,17 @@ interface AppState {
   mpAddBtnBlue: boolean;
   setMpAddBtnBlue: (enabled: boolean) => void;
 
-  // Routing
+  // Routing & iOS Native Transition State
   activePage: RoutePage;
   activeProductId: string;
   activeOrderContext: ActiveOrderContext | null;
   setActiveOrderContext: (ctx: ActiveOrderContext | null) => void;
-  history: { page: RoutePage; productId?: string }[];
+  history: { page: RoutePage; productId?: string; scrollY?: number }[];
+  navTransition: NavTransitionType;
+  navTransitionKey: number;
+  prevRouteSnapshot: RouteSnapshot | null;
+  restoreScrollY: number;
+  clearNavTransition: () => void;
 
   // Fulfillment
   fulfillmentMode: FulfillmentMode;
@@ -289,6 +302,14 @@ const MP_ALLOWED_PAGES = new Set<RoutePage>([
   'search-results',
 ]);
 
+const ROOT_TAB_PAGES = new Set<RoutePage>([
+  'home',
+  'categories',
+  'yuu-id',
+  'cart',
+  'me',
+]);
+
 const LOCKED_BRAND = (
   import.meta as unknown as { env?: Record<string, string | undefined> }
 ).env?.VITE_BRAND_ONLY?.toLowerCase();
@@ -364,6 +385,11 @@ export const useAppStore = create<AppState>()(
       activeOrderContext: null,
       setActiveOrderContext: (ctx) => set({ activeOrderContext: ctx }),
       history: [],
+      navTransition: 'none',
+      navTransitionKey: 0,
+      prevRouteSnapshot: null,
+      restoreScrollY: 0,
+      clearNavTransition: () => set({ navTransition: 'none', prevRouteSnapshot: null }),
 
       fulfillmentMode: 'delivery',
       selectedAddressId: DELIVERY_ADDRESSES[0].id,
@@ -388,31 +414,78 @@ export const useAppStore = create<AppState>()(
           state.showToast('该功能暂未实现');
           return;
         }
+        const targetProductId = productId ?? state.activeProductId;
+        if (page === state.activePage && targetProductId === state.activeProductId) {
+          return;
+        }
+        const currentScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+        const transition: NavTransitionType =
+          ROOT_TAB_PAGES.has(state.activePage) && ROOT_TAB_PAGES.has(page)
+            ? 'tab'
+            : page === 'login'
+              ? 'modal'
+              : page === 'splash'
+                ? 'tab'
+                : 'push';
         const nextHistory = [
           ...state.history.slice(-15),
-          { page: state.activePage, productId: state.activeProductId },
+          { page: state.activePage, productId: state.activeProductId, scrollY: currentScrollY },
         ];
         set({
           activePage: page,
-          activeProductId: productId ?? state.activeProductId,
+          activeProductId: targetProductId,
           history: nextHistory,
+          navTransition: transition,
+          navTransitionKey: state.navTransitionKey + 1,
+          prevRouteSnapshot:
+            transition === 'tab'
+              ? null
+              : {
+                  page: state.activePage,
+                  productId: state.activeProductId,
+                  scrollY: currentScrollY,
+                },
+          restoreScrollY: 0,
         });
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        if (transition === 'tab' && typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }
       },
 
       goBack: () => {
         const state = get();
+        const currentScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+        const transition: NavTransitionType =
+          state.activePage === 'login' ? 'modal-dismiss' : 'pop';
         if (state.history.length > 0) {
           const prev = state.history[state.history.length - 1];
           set({
             activePage: prev.page,
             activeProductId: prev.productId ?? state.activeProductId,
             history: state.history.slice(0, -1),
+            navTransition: transition,
+            navTransitionKey: state.navTransitionKey + 1,
+            prevRouteSnapshot: {
+              page: state.activePage,
+              productId: state.activeProductId,
+              scrollY: currentScrollY,
+            },
+            restoreScrollY: prev.scrollY ?? 0,
           });
         } else {
-          set({ activePage: 'home' });
+          if (state.activePage === 'home') return;
+          set({
+            activePage: 'home',
+            navTransition: transition,
+            navTransitionKey: state.navTransitionKey + 1,
+            prevRouteSnapshot: {
+              page: state.activePage,
+              productId: state.activeProductId,
+              scrollY: currentScrollY,
+            },
+            restoreScrollY: 0,
+          });
         }
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       },
 
       openFulfillmentSheet: () => {

@@ -244,12 +244,32 @@
   font-family: 'Noto Serif HK', Georgia, serif;
 }
 
+/* ==========================================================================
+   iOS Native Motion System (UIKit UINavigationController & UISheetPresentation)
+   Curve: cubic-bezier(0.32, 0.72, 0, 1) — Apple critically-damped spring curve
+   ========================================================================== */
+:root {
+  --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-nav-duration: 380ms;
+  --ios-sheet-enter: 380ms;
+  --ios-sheet-exit: 300ms;
+}
+
 @keyframes slideUpDrawer {
   from {
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
   }
   to {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slideDownDrawer {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
   }
 }
 
@@ -262,8 +282,232 @@
   }
 }
 
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .animate-drawer-up {
-  animation: slideUpDrawer 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: slideUpDrawer var(--ios-sheet-enter) var(--ios-ease) both;
+  will-change: transform;
+}
+
+.animate-drawer-down {
+  animation: slideDownDrawer var(--ios-sheet-exit) var(--ios-ease) forwards;
+  will-change: transform;
+}
+
+.animate-scrim-in {
+  animation: fadeIn 300ms ease-out both;
+  will-change: opacity;
+}
+
+.animate-scrim-out {
+  animation: fadeOut 260ms ease-out forwards;
+  will-change: opacity;
+}
+
+/* iOS UINavigationController Push (right -> left + 30% parallax & dim) */
+@keyframes iosPushIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes iosPushOut {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-30%, 0, 0);
+  }
+}
+
+/* iOS UINavigationController Pop (left -> right + -30% -> 0 parallax return) */
+@keyframes iosPopOut {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes iosPopIn {
+  from {
+    transform: translate3d(-30%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* iOS Parallax Dim Scrim */
+@keyframes iosNavScrimIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.18;
+  }
+}
+
+@keyframes iosNavScrimOut {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* iOS Modal Fullscreen Present / Dismiss (e.g. Login) */
+@keyframes iosModalBgIn {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.96);
+    opacity: 0.88;
+  }
+}
+
+@keyframes iosModalBgOut {
+  from {
+    transform: scale(0.96);
+    opacity: 0.88;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* iOS TabBar micro-fade */
+@keyframes iosTabFade {
+  from {
+    opacity: 0.88;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* iOS Banner Toast spring drop-in */
+@keyframes iosToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ios-nav-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.ios-nav-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ios-nav-edge-shadow {
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.16);
+}
+
+.ios-push-in {
+  animation: iosPushIn var(--ios-nav-duration) var(--ios-ease) both;
+  will-change: transform;
+}
+
+.ios-push-out {
+  animation: iosPushOut var(--ios-nav-duration) var(--ios-ease) both;
+  will-change: transform;
+}
+
+.ios-pop-out {
+  animation: iosPopOut var(--ios-nav-duration) var(--ios-ease) both;
+  will-change: transform;
+}
+
+.ios-pop-in {
+  animation: iosPopIn var(--ios-nav-duration) var(--ios-ease) both;
+  will-change: transform;
+}
+
+.ios-nav-scrim-in {
+  animation: iosNavScrimIn var(--ios-nav-duration) var(--ios-ease) both;
+}
+
+.ios-nav-scrim-out {
+  animation: iosNavScrimOut var(--ios-nav-duration) var(--ios-ease) both;
+}
+
+.ios-modal-in {
+  animation: slideUpDrawer var(--ios-nav-duration) var(--ios-ease) both;
+  will-change: transform;
+}
+
+.ios-modal-out {
+  animation: slideDownDrawer 340ms var(--ios-ease) both;
+  will-change: transform;
+}
+
+.ios-modal-bg-in {
+  animation: iosModalBgIn var(--ios-nav-duration) var(--ios-ease) both;
+  will-change: transform, opacity;
+}
+
+.ios-modal-bg-out {
+  animation: iosModalBgOut 340ms var(--ios-ease) both;
+  will-change: transform, opacity;
+}
+
+.ios-tab-fade {
+  animation: iosTabFade 160ms ease-out both;
+}
+
+.ios-toast-in {
+  animation: iosToastIn 340ms var(--ios-ease) both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-push-in,
+  .ios-push-out,
+  .ios-pop-in,
+  .ios-pop-out,
+  .ios-modal-in,
+  .ios-modal-out,
+  .ios-modal-bg-in,
+  .ios-modal-bg-out,
+  .ios-tab-fade,
+  .animate-drawer-up,
+  .animate-drawer-down,
+  .animate-scrim-in,
+  .animate-scrim-out,
+  .ios-toast-in {
+    animation-duration: 1ms !important;
+  }
 }
 
 /* Apple-grade spring cross-dissolve + micro-depth swap for Pre-Order / New / Signature */

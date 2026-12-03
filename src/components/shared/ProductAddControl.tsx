@@ -31,7 +31,9 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   const addToCart = useAppStore((s) => s.addToCart);
   const setCartItemQty = useAppStore((s) => s.setCartItemQty);
   const appTheme = useAppStore((s) => s.appTheme);
+  const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
   const t = getThemeTokens(appTheme);
+  const mpOpt1AddColor = mpAddBtnBlue ? '#487D9F' : t.accentBlue;
 
   const product = getProductById(productId);
   const resolvedVariantId = variantId ?? product.variants?.[0]?.id;
@@ -81,8 +83,8 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           }}
           className={`w-full h-[28px] rounded-[2px] border bg-white text-[12px] font-medium inline-flex items-center justify-center gap-1 active:opacity-80 transition-colors ${className}`}
           style={{
-            borderColor: t.isMpOpt1 ? t.accentBlue : t.primary,
-            color: t.isMpOpt1 ? t.accentBlue : t.primary,
+            borderColor: t.isMpOpt1 ? mpOpt1AddColor : t.primary,
+            color: t.isMpOpt1 ? mpOpt1AddColor : t.primary,
           }}
         >
           <Plus className="w-[13px] h-[13px]" strokeWidth={2} />
@@ -95,20 +97,20 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
       <div
         onClick={(e) => e.stopPropagation()}
         className={`w-full h-[28px] rounded-[2px] border bg-white inline-flex items-center justify-between px-1 ${className}`}
-        style={{ borderColor: t.isMpOpt1 ? t.accentBlue : t.primary }}
+        style={{ borderColor: t.isMpOpt1 ? mpOpt1AddColor : t.primary }}
       >
         <button
           type="button"
           aria-label="Decrease quantity"
           onClick={() => setCartItemQty(itemKey, qty - 1)}
           className="w-[24px] h-[22px] inline-flex items-center justify-center active:opacity-70"
-          style={{ color: t.isMpOpt1 ? t.accentBlue : t.primary }}
+          style={{ color: t.isMpOpt1 ? mpOpt1AddColor : t.primary }}
         >
           <Minus className="w-[13px] h-[13px]" strokeWidth={2.2} />
         </button>
         <span
           className="text-[12px] font-semibold tabular-nums"
-          style={{ color: t.isMpOpt1 ? t.accentBlue : '#1A1A1A' }}
+          style={{ color: t.isMpOpt1 ? mpOpt1AddColor : '#1A1A1A' }}
         >
           {qty}
         </span>
@@ -117,7 +119,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           aria-label="Increase quantity"
           onClick={() => setCartItemQty(itemKey, qty + 1)}
           className="w-[24px] h-[22px] inline-flex items-center justify-center active:opacity-70"
-          style={{ color: t.isMpOpt1 ? t.accentBlue : t.primary }}
+          style={{ color: t.isMpOpt1 ? mpOpt1AddColor : t.primary }}
         >
           <Plus className="w-[13px] h-[13px]" strokeWidth={2.2} />
         </button>
@@ -158,7 +160,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           className="w-[24px] h-[24px] rounded-[4px] inline-flex items-center justify-center"
           style={
             t.isMpOpt1
-              ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.accentBlue}`, color: t.accentBlue, borderRadius: '2px' }
+              ? { backgroundColor: '#FFFFFF', border: `1px solid ${mpOpt1AddColor}`, color: mpOpt1AddColor, borderRadius: '2px' }
               : t.isMpBefore
                 ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
                 : { backgroundColor: '#E40032', color: '#FFFFFF' }
@@ -194,8 +196,8 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
                 }
               : t.isMpOpt1
                 ? {
-                    backgroundColor: t.accentBlue,
-                    color: t.gold,
+                    backgroundColor: mpOpt1AddColor,
+                    color: mpAddBtnBlue ? '#FFFFFF' : t.gold,
                     borderRadius: '2px',
                   }
                 : {
@@ -228,7 +230,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         className="w-[24px] h-[24px] inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
         style={
           t.isMpOpt1
-            ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.accentBlue}`, color: t.accentBlue, borderRadius: '2px' }
+            ? { backgroundColor: '#FFFFFF', border: `1px solid ${mpOpt1AddColor}`, color: mpOpt1AddColor, borderRadius: '2px' }
             : t.isMpBefore
               ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
               : { backgroundColor: t.primary, color: '#FFFFFF', borderRadius: '4px' }
@@ -249,7 +251,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         className="w-[24px] h-[24px] inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
         style={
           t.isMpOpt1
-            ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.accentBlue}`, color: t.accentBlue, borderRadius: '2px' }
+            ? { backgroundColor: '#FFFFFF', border: `1px solid ${mpOpt1AddColor}`, color: mpOpt1AddColor, borderRadius: '2px' }
             : t.isMpBefore
               ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
               : { backgroundColor: t.primary, color: '#FFFFFF', borderRadius: '4px' }

@@ -24,6 +24,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
   showTrashOnOne = false,
 }) => {
   const appTheme = useAppStore((s) => s.appTheme);
+  const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
   const t = getThemeTokens(appTheme);
 
   const btnCls =
@@ -39,7 +40,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
       ? 'w-[36px] h-[36px] text-[16px] leading-[36px]'
       : 'w-[32px] h-[24px] text-[16px] leading-[24px]';
   const iconCls = size === 'md' ? 'w-[18px] h-[18px]' : 'w-[16px] h-[16px]';
-  const textColor = t.isMpOpt1 ? t.accentBlue : '#1A1A1A';
+  const textColor = t.isMpOpt1 ? (mpAddBtnBlue ? '#487D9F' : t.accentBlue) : '#1A1A1A';
 
   const canDecrease = value > min;
 
