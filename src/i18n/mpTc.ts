@@ -3,10 +3,10 @@
  * serving both Wellcome (惠康) and Market Place (Market Place).
  *
  * - Keeps `tc(text, isTc)` 100% backward-compatible for shared components & existing callers.
- * - Exports `useI18n()` hook reading `lang` & `brand` from `useAppStore`.
+ * - Exports `useI18n()` hook reading `lang` & `brand` from `useEffectiveViewport()` (SplitCompareStage-safe).
  * - Ad banner decorative English artwork headlines remain untranslated by design.
  */
-import { useAppStore } from '../store/useAppStore';
+import { useEffectiveViewport } from '../components/director/ViewportContext';
 import { COMMON_TC } from './dictionaries/common';
 import { CATALOG_TC } from './dictionaries/catalog';
 import { FLOWS_TC } from './dictionaries/flows';
@@ -93,11 +93,12 @@ export function tc(text: string | undefined, isTc: boolean): string {
 
 /**
  * Convenience React Hook for all pages:
- * Reads `lang` and `brand` from `useAppStore` and provides `t(enText, tcOverride?)`.
+ * Reads `lang` and `brand` from `useEffectiveViewport()` (scoped to the enclosing
+ * SplitCompareStage pane when comparing, falling back to `useAppStore`) and provides
+ * `t(enText, tcOverride?)`.
  */
 export function useI18n() {
-  const lang = useAppStore((s) => s.lang);
-  const brand = useAppStore((s) => s.brand);
+  const { lang, brand } = useEffectiveViewport();
   const isTc = lang === 'tc';
   const isMp = brand === 'mp';
   const brandName = isMp ? 'Market Place' : isTc ? '惠康' : 'Wellcome';

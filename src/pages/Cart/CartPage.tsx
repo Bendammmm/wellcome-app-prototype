@@ -15,7 +15,7 @@ import {
   getEffectiveItemMeta,
 } from '../../data/catalog';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 import type { CartItem, OrderRecord } from '../../types';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
@@ -31,8 +31,7 @@ import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressB
 export const CartPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const t = useEffectiveTheme();
   const { isTc, t: i18n } = useI18n();
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const selectedAddressId = useAppStore((s) => s.selectedAddressId);

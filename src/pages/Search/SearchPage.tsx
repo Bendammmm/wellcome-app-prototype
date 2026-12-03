@@ -5,7 +5,7 @@ import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 
 const MP_TRENDING_RECIPES = [
@@ -92,8 +92,7 @@ export const SearchPage: React.FC = () => {
   const submitSearch = useAppStore((s) => s.submitSearch);
   const clearSearchHistory = useAppStore((s) => s.clearSearchHistory);
   const showToast = useAppStore((s) => s.showToast);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const t = useEffectiveTheme();
   const { isTc } = useI18n();
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 

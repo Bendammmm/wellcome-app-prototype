@@ -3,6 +3,7 @@ import { Copy } from 'lucide-react';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { ASSETS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../../components/director/ViewportContext';
 import { useI18n } from '../../i18n/mpTc';
 
 export const YuuIdPage: React.FC = () => {
@@ -11,7 +12,7 @@ export const YuuIdPage: React.FC = () => {
   const coupons = useAppStore((s) => s.coupons);
   const authUser = useAppStore((s) => s.authUser);
   const userProfile = useAppStore((s) => s.userProfile);
-  const variant = useAppStore((s) => s.variant);
+  const { variant } = useEffectiveViewport();
   const showToast = useAppStore((s) => s.showToast);
   const { isMp, isTc, t } = useI18n();
 

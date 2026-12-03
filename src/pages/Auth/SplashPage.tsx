@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../../components/director/ViewportContext';
 import { useI18n } from '../../i18n/mpTc';
 import { AUTH_ASSETS } from './authAssets';
 
@@ -12,7 +13,7 @@ export const SplashPage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const authUser = useAppStore((s) => s.authUser);
   const showToast = useAppStore((s) => s.showToast);
-  const variant = useAppStore((s) => s.variant);
+  const { variant } = useEffectiveViewport();
   const { isMp, isTc, brandName, t } = useI18n();
 
   const [exiting, setExiting] = useState(false);

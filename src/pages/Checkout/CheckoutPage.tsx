@@ -6,7 +6,7 @@ import {
   getEffectiveItemMeta,
 } from '../../data/catalog';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { useEffectiveTheme } from '../../theme/themeConfig';
 import { useI18n } from '../../i18n/mpTc';
 import {
   CHECKOUT_ASSETS,
@@ -40,8 +40,7 @@ export const CheckoutPage: React.FC = () => {
   const applyPromoCode = useAppStore((s) => s.applyPromoCode);
   const submitMockOrder = useAppStore((s) => s.submitMockOrder);
   const showToast = useAppStore((s) => s.showToast);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const t = useEffectiveTheme();
   const { isMp, isTc, t: i18n } = useI18n();
   const isMpOpt1 = t.isMpOpt1;
 

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { PRODUCTS, getRealisticSoldText } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 import { AppTabBar } from '../../components/shared/AppTabBar';
@@ -166,8 +166,7 @@ function catalogToRow(p: Product, topCat: string): CategoryRowItem {
 
 export const CategoriesPage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const t = useEffectiveTheme();
   const { isTc } = useI18n();
 
   const mpCatImages: Record<string, string> = {

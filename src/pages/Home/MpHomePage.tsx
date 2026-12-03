@@ -7,7 +7,7 @@ import {
   PRODUCTS,
 } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { useEffectiveTheme } from '../../theme/themeConfig';
 import { AppTabBar } from '../../components/shared/AppTabBar';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
@@ -77,8 +77,7 @@ export const MpHomePage: React.FC = () => {
   const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
   const showToast = useAppStore((s) => s.showToast);
   const userProfile = useAppStore((s) => s.userProfile);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const t = useEffectiveTheme();
   const { isTc, t: i18n } = useI18n();
 
   const [scrolled, setScrolled] = useState(false);

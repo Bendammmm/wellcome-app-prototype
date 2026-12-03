@@ -1,6 +1,6 @@
 import React from 'react';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
-import { useEffectiveViewport } from '../director/ViewportContext';
+import { useI18n } from '../../i18n/mpTc';
 import { BrandIcon } from './BrandIcon';
 
 interface ThresholdProgressBarProps {
@@ -21,10 +21,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   const cartItems = useAppStore((s) => s.cartItems);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const promoCodeDiscount = useAppStore((s) => s.promoCodeDiscount);
-  const { brand, lang } = useEffectiveViewport();
-
-  const isMp = brand === 'mp';
-  const isTc = lang === 'tc';
+  const { isMp, isTc, t } = useI18n();
 
   const pricing = computePricingSummary(cartItems, fulfillmentMode, promoCodeDiscount);
   const { config, subtotalAfterPromo, meetsMinimum, hasFreeDelivery, hasMaxReward, progressPercent } = pricing;
@@ -160,7 +157,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
             }`}
             style={meetsMinimum ? { color: accentTextColor } : undefined}
           >
-            {startLabel}
+            {t(startLabel)}
           </span>
           <span
             className={`w-1/3 text-center ${
@@ -168,7 +165,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
             }`}
             style={hasFreeDelivery ? { color: accentTextColor } : undefined}
           >
-            {freeLabel}
+            {t(freeLabel)}
           </span>
           <span
             className={`w-1/3 text-right ${
@@ -176,7 +173,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
             }`}
             style={hasMaxReward ? { color: accentTextColor } : undefined}
           >
-            12% off
+            {t('12% off')}
           </span>
         </div>
       </div>

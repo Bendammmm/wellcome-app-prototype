@@ -5,7 +5,7 @@ import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { FilterDrawer, productMatchesFilterOption } from './FilterDrawer';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 
@@ -92,8 +92,7 @@ export const SearchResultsPage: React.FC = () => {
   const searchQuery = useAppStore((s) => s.searchQuery);
   const submitSearch = useAppStore((s) => s.submitSearch);
   const showToast = useAppStore((s) => s.showToast);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const t = useEffectiveTheme();
   const { isTc } = useI18n();
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 

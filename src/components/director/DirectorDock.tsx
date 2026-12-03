@@ -25,7 +25,9 @@ import {
   getFlowById,
 } from '../../flows/flowRegistry';
 import { buildShareUrl } from '../../router/useUrlSync';
+import { APP_ENV_CONFIG, getQaInspectorAccess, type EnvBadgeTone } from '../../config/env';
 import type { CompareAxis } from './ViewportContext';
+import { UatQaInspector } from './UatQaInspector';
 
 export interface DirectorDockProps {
   dockOpen: boolean;
@@ -109,6 +111,25 @@ const SEED_ORDER: readonly SeedPresetId[] = [
 const LOCKED_BRAND = (
   import.meta as unknown as { env?: Record<string, string | undefined> }
 ).env?.VITE_BRAND_ONLY?.toLowerCase();
+
+const ENV_BADGE_STYLES: Record<EnvBadgeTone, { pill: string; dot: string }> = {
+  cyan: {
+    pill: 'bg-cyan-400/15 text-cyan-200 border border-cyan-400/35',
+    dot: 'bg-cyan-400',
+  },
+  amber: {
+    pill: 'bg-amber-400/15 text-amber-200 border border-amber-400/35',
+    dot: 'bg-amber-400',
+  },
+  violet: {
+    pill: 'bg-violet-500/25 text-violet-200 border border-violet-400/45',
+    dot: 'bg-violet-400',
+  },
+  slate: {
+    pill: 'bg-white/[0.06] text-white/55 border border-white/10',
+    dot: 'bg-emerald-400/80',
+  },
+};
 
 function findGroupIdForPage(page: RoutePage): string {
   for (const group of QUICK_JUMP_GROUPS) {
@@ -200,6 +221,8 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   );
 
   const isBrandLocked = LOCKED_BRAND === 'we' || LOCKED_BRAND === 'mp';
+  const qaAccess = useMemo(() => getQaInspectorAccess(), []);
+  const envBadgeStyle = ENV_BADGE_STYLES[APP_ENV_CONFIG.badge.tone];
 
   const brandAccentDot =
     brand === 'we'
@@ -282,43 +305,64 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
       className="hidden lg:flex fixed left-4 top-4 bottom-4 z-40 w-[268px] flex-col rounded-[18px] bg-[#12141A]/94 backdrop-blur-xl text-white border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.28)] overflow-hidden select-none"
     >
       {/* Top Bar */}
-      <div className="shrink-0 px-3.5 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"
-            style={{
-              backgroundColor: brandAccentDot,
-              boxShadow:
-                brand === 'mp' && variant === 'proposal'
-                  ? '0 0 0 2px #DDB97D'
-                  : '0 0 0 2px rgba(255,255,255,0.18)',
-            }}
-          />
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h2 className="text-[13px] font-semibold tracking-tight text-white truncate">
-                演示导演台
-              </h2>
-              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-white/75 shrink-0">
-                {compareMode ? '2×393' : '393px'}
-              </span>
+      <div className="shrink-0 px-3.5 py-3 border-b border-white/10 space-y-2 bg-white/[0.02]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"
+              style={{
+                backgroundColor: brandAccentDot,
+                boxShadow:
+                  brand === 'mp' && variant === 'proposal'
+                    ? '0 0 0 2px #DDB97D'
+                    : '0 0 0 2px rgba(255,255,255,0.18)',
+              }}
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-[13px] font-semibold tracking-tight text-white truncate">
+                  演示导演台
+                </h2>
+                <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-white/75 shrink-0">
+                  {compareMode ? '2×393' : '393px'}
+                </span>
+              </div>
+              <p className="text-[10px] text-white/45 truncate">
+                Director Dock · {brand === 'we' ? 'Wellcome' : 'Market Place'}
+              </p>
             </div>
-            <p className="text-[10px] text-white/45 truncate">
-              Director Dock · {brand === 'we' ? 'Wellcome' : 'Market Place'}
-            </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => onSetDockOpen(false)}
+            title="收起导演台 (快捷键 H)"
+            aria-label="收起导演台"
+            className="h-7 px-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-white/70 hover:text-white transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer"
+          >
+            <kbd className="text-[10px] font-mono text-white/60 leading-none">H</kbd>
+            <PanelLeftClose className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSetDockOpen(false)}
-          title="收起导演台 (快捷键 H)"
-          aria-label="收起导演台"
-          className="h-7 px-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-white/70 hover:text-white transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer"
-        >
-          <kbd className="text-[10px] font-mono text-white/60 leading-none">H</kbd>
-          <PanelLeftClose className="w-3.5 h-3.5" />
-        </button>
+        {/* Environment Lifecycle Badge */}
+        <div className="flex items-center justify-between gap-2">
+          <span
+            data-app-env={APP_ENV_CONFIG.env}
+            title={APP_ENV_CONFIG.badge.description}
+            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide ${envBadgeStyle.pill}`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${envBadgeStyle.dot}`} />
+            {APP_ENV_CONFIG.isProd
+              ? `v${APP_ENV_CONFIG.appVersion}`
+              : APP_ENV_CONFIG.badge.label}
+          </span>
+          {APP_ENV_CONFIG.gitBranch && !APP_ENV_CONFIG.isProd && (
+            <span className="text-[9.5px] font-mono text-white/40 truncate max-w-[96px]">
+              {APP_ENV_CONFIG.gitBranch}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Scrollable Modules */}
@@ -821,6 +865,15 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
             </button>
           </div>
         </section>
+
+        {/* Module E: UAT / Non-Prod (or ?qa=1) Figma Visual QA Inspector */}
+        {qaAccess.visible && (
+          <UatQaInspector
+            defaultExpanded={qaAccess.defaultExpanded}
+            compareMode={compareMode}
+            unlockedByQuery={qaAccess.unlockedByQuery}
+          />
+        )}
       </div>
     </aside>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
 import { tc } from '../../i18n/mpTc';
 
 interface PriceBlockProps {
@@ -23,7 +23,7 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
   alignColumns = false,
   className = '',
 }) => {
-  const lang = useAppStore((s) => s.lang);
+  const { lang } = useEffectiveViewport();
   const isTc = lang === 'tc';
 
   const fixed = price.toFixed(2);
