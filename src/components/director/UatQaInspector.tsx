@@ -144,10 +144,10 @@ function runDomComplianceAudit(
       .replace(/\s+/g, ' ')
       .slice(0, 28);
 
-    // 1. Broken images (naturalWidth === 0)
+    // 1. Broken images (complete && naturalWidth === 0; skips below-fold lazy images not yet loaded)
     if (tag === 'img') {
       const img = el as HTMLImageElement;
-      if (img.naturalWidth === 0) {
+      if (img.complete && img.naturalWidth === 0) {
         brokenImages.push({
           tag: 'img',
           detail: img.getAttribute('src') || '(empty src)',
@@ -156,7 +156,7 @@ function runDomComplianceAudit(
       }
     }
 
-    // 2. Horizontal overflow nodes
+    // 2. Horizontal overflow nodes (true visual bounds outside phone shell without clipping ancestor)
     const isIntentionalScroller =
       cs.overflowX === 'auto' ||
       cs.overflowX === 'scroll' ||
@@ -166,13 +166,13 @@ function runDomComplianceAudit(
     if (
       !isIntentionalScroller &&
       !hasClippingOverflowAncestor(el, auditRoot) &&
-      (el.scrollWidth > el.clientWidth + 2 || rect.right > shellRect.right + 2)
+      (rect.right > shellRect.right + 1.5 || rect.left < shellRect.left - 1.5)
     ) {
       const overPx = Math.max(
-        Math.round(el.scrollWidth - el.clientWidth),
-        Math.round(rect.right - shellRect.right)
+        Math.round(rect.right - shellRect.right),
+        Math.round(shellRect.left - rect.left)
       );
-      if (overPx > 2 && overflowNodes.length < 12) {
+      if (overPx > 1 && overflowNodes.length < 12) {
         overflowNodes.push({
           tag,
           detail: `+${overPx}px`,
