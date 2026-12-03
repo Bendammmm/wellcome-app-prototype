@@ -89,8 +89,11 @@ export const App: React.FC = () => {
   const clearNavTransition = useAppStore((s) => s.clearNavTransition);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
-  const resetDemoCart = useAppStore((s) => s.resetDemoCart);
+  const resetToActiveSeed = useAppStore((s) => s.resetToActiveSeed);
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
+  const brand = useAppStore((s) => s.brand);
+  const variant = useAppStore((s) => s.variant);
+  const lang = useAppStore((s) => s.lang);
   const appTheme = useAppStore((s) => s.appTheme);
   const t = getThemeTokens(appTheme);
 
@@ -211,10 +214,10 @@ export const App: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={resetDemoCart}
+            onClick={resetToActiveSeed}
             className="w-full px-3 py-1.5 rounded-[8px] text-[11px] font-medium text-[#666666] hover:bg-[#F5F5F5]"
           >
-            Reset Demo Cart
+            Reset Demo Scenario
           </button>
         </div>
       </aside>
@@ -222,6 +225,9 @@ export const App: React.FC = () => {
 
       {/* Main 393px Mobile App Shell */}
       <main
+        data-brand={brand}
+        data-variant={variant}
+        data-lang={lang}
         data-theme={appTheme}
         className="app-viewport-shell"
         style={{ backgroundColor: t.canvasBg }}

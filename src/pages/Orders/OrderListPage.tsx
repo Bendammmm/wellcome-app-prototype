@@ -1,147 +1,64 @@
 import React, { useMemo, useState } from 'react';
-import { ASSETS, ICONS, PRODUCTS } from '../../data/catalog';
+import { ICONS, PRODUCTS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
+import type { OrderRecord } from '../../types';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { CurvedFolderTabs } from '../../components/shared/CurvedFolderTabs';
-
-interface DemoOrder {
-  id: string;
-  channel: 'online' | 'instore';
-  title: string;
-  fulfillment: 'delivery' | 'click_and_collect' | 'instore';
-  status: 'Ready to pick up' | 'To Ship' | 'To Pay' | 'Completed';
-  statusTab: 'To Pay' | 'To Ship' | 'To Receive' | 'To Review';
-  date: string;
-  total: number;
-  itemCount: number;
-  thumbnails: string[];
-  productIds: string[];
-  showRefundReview?: boolean;
-}
-
-const DEMO_ORDERS: DemoOrder[] = [
-  {
-    id: '10008099984271',
-    channel: 'online',
-    title: 'Click & collect',
-    fulfillment: 'click_and_collect',
-    status: 'Ready to pick up',
-    statusTab: 'To Receive',
-    date: '2026-08-27 20:01',
-    total: 35,
-    itemCount: 4,
-    thumbnails: [ASSETS.kiwi, ASSETS.nissinBowl, ASSETS.beef, ASSETS.fujiApple],
-    productIds: ['zespri-kiwi', 'nissin-bowl'],
-  },
-  {
-    id: '10008099984272',
-    channel: 'online',
-    title: 'Fresh Pre-Order',
-    fulfillment: 'click_and_collect',
-    status: 'Completed',
-    statusTab: 'To Review',
-    date: '2026-08-27 20:01',
-    total: 35,
-    itemCount: 4,
-    thumbnails: [ASSETS.kiwi, ASSETS.nissinBowl, ASSETS.beef, ASSETS.eminaCheese],
-    productIds: ['zespri-kiwi', 'emina-cheese'],
-    showRefundReview: true,
-  },
-  {
-    id: '10008099984273',
-    channel: 'online',
-    title: 'Home delivery',
-    fulfillment: 'delivery',
-    status: 'To Ship',
-    statusTab: 'To Ship',
-    date: '2026-08-27 20:01',
-    total: 35,
-    itemCount: 4,
-    thumbnails: [ASSETS.kiwi, ASSETS.nissinBowl, ASSETS.beef, ASSETS.ferrariniHam],
-    productIds: ['us-beef-blade', 'ferrarini-ham'],
-  },
-  {
-    id: '10008099984274',
-    channel: 'online',
-    title: 'Pre-Order',
-    fulfillment: 'delivery',
-    status: 'Completed',
-    statusTab: 'To Review',
-    date: '2026-08-27 20:01',
-    total: 35,
-    itemCount: 4,
-    thumbnails: [ASSETS.kiwi, ASSETS.nissinBowl, ASSETS.beef, ASSETS.wineBottleClean],
-    productIds: ['belena-shiraz', 'zespri-kiwi'],
-    showRefundReview: true,
-  },
-  {
-    id: 'IN-20260825-0091',
-    channel: 'instore',
-    title: 'Wellcome Superstore · Causeway Bay',
-    fulfillment: 'instore',
-    status: 'Completed',
-    statusTab: 'To Review',
-    date: '2026-08-25 18:42',
-    total: 128.5,
-    itemCount: 5,
-    thumbnails: [ASSETS.fujiApple, ASSETS.blueberry, ASSETS.nissinPack],
-    productIds: ['fuji-apple', 'jumbo-blueberry'],
-  },
-];
 
 const STATUS_TABS = ['All', 'To Pay', 'To Ship', 'To Receive', 'To Review'] as const;
 
 export const OrderListPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
-  const setActiveOrderContext = useAppStore((s) => s.setActiveOrderContext);
+  const openOrderDetail = useAppStore((s) => s.openOrderDetail);
+  const openRefundForOrder = useAppStore((s) => s.openRefundForOrder);
+  const openRefundDetail = useAppStore((s) => s.openRefundDetail);
+  const openFeedbackForOrder = useAppStore((s) => s.openFeedbackForOrder);
   const addToCart = useAppStore((s) => s.addToCart);
   const showToast = useAppStore((s) => s.showToast);
-  const userOrders = useAppStore((s) => s.orders);
+  const orders = useAppStore((s) => s.orders);
 
   const [channel, setChannel] = useState<'online' | 'instore'>('online');
   const [statusTab, setStatusTab] = useState<(typeof STATUS_TABS)[number]>('All');
   const [query, setQuery] = useState('');
 
-  const allOrders = useMemo<DemoOrder[]>(() => {
-    const mappedUser: DemoOrder[] = userOrders.map((o) => ({
-      id: o.id,
-      channel: 'online',
-      title: o.fulfillmentMode === 'delivery' ? 'Home delivery' : 'Click & collect',
-      fulfillment: o.fulfillmentMode,
-      status: 'To Ship',
-      statusTab: 'To Ship',
-      date: `Today ${o.createdAt}`,
-      total: o.total,
-      itemCount: o.itemCount,
-      thumbnails: [ASSETS.wineBottleClean, ASSETS.kiwi, ASSETS.fujiApple],
-      productIds: ['belena-shiraz', 'zespri-kiwi'],
-    }));
-    return [...mappedUser, ...DEMO_ORDERS];
-  }, [userOrders]);
-
   const filteredOrders = useMemo(() => {
-    return allOrders.filter((o) => {
+    return orders.filter((o) => {
       if (o.channel !== channel) return false;
-      if (statusTab !== 'All' && o.statusTab !== statusTab) return false;
+      if (channel === 'online' && statusTab !== 'All') {
+        if (statusTab === 'To Review') {
+          if (o.statusTab !== 'To Review' || o.reviewed) return false;
+        } else if (o.statusTab !== statusTab) {
+          return false;
+        }
+      }
       if (query.trim()) {
         const q = query.trim().toLowerCase();
-        if (!o.title.toLowerCase().includes(q) && !o.id.toLowerCase().includes(q)) {
+        const matchesHeader =
+          o.title.toLowerCase().includes(q) ||
+          o.id.toLowerCase().includes(q) ||
+          o.destination.toLowerCase().includes(q);
+        const matchesLine = o.lineItems.some((li) =>
+          li.name.toLowerCase().includes(q)
+        );
+        if (!matchesHeader && !matchesLine) {
           return false;
         }
       }
       return true;
     });
-  }, [allOrders, channel, statusTab, query]);
+  }, [orders, channel, statusTab, query]);
 
   const youMayLike = PRODUCTS.filter((p) =>
-    ['nissin-pack', 'bin-180-wine', 'belena-shiraz', 'jumbo-blueberry'].includes(p.id)
+    ['nissin-case', 'bin-180-wine', 'belena-shiraz', 'jumbo-blueberry'].includes(p.id)
   );
 
-  const handleBuyAgain = (e: React.MouseEvent, productIds: string[]) => {
+  const handleBuyAgain = (e: React.MouseEvent, order: OrderRecord) => {
     e.stopPropagation();
-    productIds.forEach((id) => addToCart(id, 1, undefined, true));
-    showToast('Items added back to cart');
+    order.lineItems.forEach((li) =>
+      addToCart(li.productId, li.qty, li.variantId, true)
+    );
+    showToast(`${order.itemCount} item${order.itemCount > 1 ? 's' : ''} added back to cart`);
     navigate('cart');
   };
 
@@ -165,11 +82,14 @@ export const OrderListPage: React.FC = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products"
+              placeholder="Search orders or products"
               className="flex-1 min-w-0 text-[13px] text-[#1A1A1A] placeholder:text-[#858585] bg-transparent outline-none"
             />
             <button
               type="button"
+              onClick={() => {
+                if (query.trim()) showToast(`Filtered by "${query.trim()}"`);
+              }}
               className="h-[28px] px-[10px] rounded-[4px] bg-[#FFF6F5] text-[#E40032] text-[12px] font-semibold shrink-0"
             >
               Search
@@ -222,112 +142,160 @@ export const OrderListPage: React.FC = () => {
 
       {/* Order Cards */}
       <div className="px-[8px] pt-[8px] space-y-[8px]">
-        {filteredOrders.map((order) => (
-          <article
-            key={order.id}
-            onClick={() => {
-              setActiveOrderContext({
-                id: order.id,
-                title: order.title,
-                fulfillment: order.fulfillment,
-                status: order.status,
-                total: order.total,
-                itemCount: order.itemCount,
-              });
-              navigate('order-detail');
-            }}
-            className="bg-white rounded-[12px] p-[12px] space-y-[10px] cursor-pointer active:bg-[#FCFCFC]"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-[15px] leading-[20px] font-bold text-[#1A1A1A]">{order.title}</h2>
-              <span className="text-[12px] leading-[16px] text-[#3D3D3D]">{order.status}</span>
-            </div>
+        {filteredOrders.map((order) => {
+          const hasRefundCases = Boolean(order.refundCaseIds && order.refundCaseIds.length > 0);
+          const hasRefundableItems =
+            order.channel === 'online' &&
+            order.lineItems.some((li) => li.qty > (li.refundedQty ?? 0));
+          const showReviewCta =
+            order.channel === 'online' &&
+            (order.status === 'Completed' || order.statusTab === 'To Review') &&
+            !order.reviewed;
 
-            {order.fulfillment !== 'instore' && (
-              <div>
-                <span className="inline-flex items-center gap-[4px] bg-[#F7F7F7] px-[6px] py-[2px] rounded-[4px] text-[11px] leading-[14px] text-[#3D3D3D]">
-                  <img
-                    src={order.fulfillment === 'delivery' ? ICONS.truckRed : ICONS.cncBag}
-                    alt=""
-                    className="w-[14px] h-[14px] object-contain"
-                  />
-                  {order.fulfillment === 'delivery' ? 'Home Delivery' : 'Click & collect'}
+          return (
+            <article
+              key={order.id}
+              onClick={() => openOrderDetail(order.id)}
+              className="bg-white rounded-[12px] p-[12px] space-y-[10px] cursor-pointer active:bg-[#FCFCFC]"
+            >
+              <div className="flex items-center justify-between gap-[8px]">
+                <h2 className="text-[15px] leading-[20px] font-bold text-[#1A1A1A] truncate">
+                  {order.title}
+                </h2>
+                <span className="text-[12px] leading-[16px] text-[#3D3D3D] shrink-0">
+                  {order.status}
                 </span>
               </div>
-            )}
 
-            <div className="flex items-center justify-between gap-[8px]">
-              <div className="flex items-center gap-[8px] overflow-x-auto no-scrollbar">
-                {order.thumbnails.map((src, idx) => (
-                  <div
-                    key={idx}
-                    className="w-[48px] h-[48px] rounded-[6px] bg-white border border-[#F2F2F2] p-0.5 flex items-center justify-center shrink-0"
-                  >
-                    <img src={src} alt="" className="w-full h-full object-contain" />
-                  </div>
-                ))}
+              {order.channel !== 'instore' && (
+                <div className="flex items-center gap-[6px] flex-wrap">
+                  <span className="inline-flex items-center gap-[4px] bg-[#F7F7F7] px-[6px] py-[2px] rounded-[4px] text-[11px] leading-[14px] text-[#3D3D3D]">
+                    <img
+                      src={order.fulfillmentMode === 'delivery' ? ICONS.truckRed : ICONS.cncBag}
+                      alt=""
+                      className="w-[14px] h-[14px] object-contain"
+                    />
+                    {order.fulfillmentMode === 'delivery' ? 'Home Delivery' : 'Click & collect'}
+                  </span>
+                  {hasRefundCases && (
+                    <span className="inline-flex items-center bg-[#FFF6F5] text-[#E40032] px-[6px] py-[2px] rounded-[4px] text-[10px] leading-[14px] font-semibold">
+                      Refund Requested
+                    </span>
+                  )}
+                  {order.reviewed && (
+                    <span className="inline-flex items-center bg-[#EAF7EF] text-[#178A4A] px-[6px] py-[2px] rounded-[4px] text-[10px] leading-[14px] font-semibold">
+                      Reviewed
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-[8px]">
+                <div className="flex items-center gap-[8px] overflow-x-auto no-scrollbar">
+                  {order.lineItems.map((li) => (
+                    <div
+                      key={li.key}
+                      className="relative w-[48px] h-[48px] rounded-[6px] bg-white border border-[#F2F2F2] p-0.5 flex items-center justify-center shrink-0"
+                    >
+                      <img
+                        src={li.image}
+                        alt={li.name}
+                        className="w-full h-full object-contain"
+                      />
+                      {li.qty > 1 && (
+                        <span className="absolute -bottom-0.5 -right-0.5 px-[4px] h-[14px] rounded-[4px] bg-[#1A1A1A]/75 text-white text-[9px] leading-[14px] font-semibold tabular-nums">
+                          x{li.qty}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="text-right shrink-0 pl-[6px]">
+                  <p className="text-[14px] leading-[18px] font-bold text-[#1A1A1A] tabular-nums">
+                    &#36;{order.total.toFixed(2)}
+                  </p>
+                  <p className="text-[11px] leading-[14px] text-[#858585] mt-[2px]">
+                    {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
+                  </p>
+                </div>
               </div>
-              <div className="text-right shrink-0 pl-[6px]">
-                <p className="text-[14px] leading-[18px] font-bold text-[#1A1A1A]">
-                  &#36;{order.total.toFixed(2)}
-                </p>
-                <p className="text-[11px] leading-[14px] text-[#858585] mt-[2px]">
-                  {order.itemCount} items
-                </p>
+
+              <div className="flex items-center justify-between text-[11px] leading-[14px] text-[#858585]">
+                <span>{order.createdAt}</span>
+                <span className="tabular-nums">#{order.id}</span>
               </div>
-            </div>
 
-            <p className="text-[11px] leading-[14px] text-[#858585]">{order.date}</p>
-
-            <div className="flex items-center justify-end gap-[6px] pt-[2px]">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  showToast(`Viewing E-Receipt #${order.id}`);
-                }}
-                className="h-[30px] px-[10px] rounded-[6px] border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-[#F7F7F7]"
-              >
-                E-Receipt
-              </button>
-              {order.showRefundReview && (
-                <>
+              <div className="flex items-center justify-end gap-[6px] pt-[2px] flex-wrap">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    showToast(`Viewing E-Receipt #${order.id}`);
+                  }}
+                  className="h-[30px] px-[10px] rounded-[6px] border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-[#F7F7F7]"
+                >
+                  E-Receipt
+                </button>
+                {hasRefundCases ? (
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showToast('Refund request opened');
+                      const latestCase = order.refundCaseIds![order.refundCaseIds!.length - 1];
+                      openRefundDetail(latestCase);
                     }}
                     className="h-[30px] px-[10px] rounded-[6px] border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-[#F7F7F7]"
                   >
-                    Refund
+                    Refund Details
                   </button>
+                ) : (
+                  hasRefundableItems && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openRefundForOrder(order.id);
+                      }}
+                      className="h-[30px] px-[10px] rounded-[6px] border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-[#F7F7F7]"
+                    >
+                      Refund
+                    </button>
+                  )
+                )}
+                {showReviewCta && (
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showToast('Write a review');
+                      openFeedbackForOrder(order.id);
                     }}
                     className="h-[30px] px-[10px] rounded-[6px] border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-[#F7F7F7]"
                   >
                     Review
                   </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={(e) => handleBuyAgain(e, order.productIds)}
-                className="h-[30px] px-[12px] rounded-[6px] bg-[#E40032] text-white text-[12px] font-semibold active:opacity-90"
-              >
-                Buy Again
-              </button>
-            </div>
-          </article>
-        ))}
+                )}
+                <button
+                  type="button"
+                  onClick={(e) => handleBuyAgain(e, order)}
+                  className="h-[30px] px-[12px] rounded-[6px] bg-[#E40032] text-white text-[12px] font-semibold active:opacity-90"
+                >
+                  Buy Again
+                </button>
+              </div>
+            </article>
+          );
+        })}
 
         {filteredOrders.length === 0 && (
-          <div className="bg-white rounded-[12px] p-10 text-center text-[13px] text-[#858585]">
-            No orders found in this tab.
+          <div className="bg-white rounded-[12px] p-10 text-center space-y-3">
+            <p className="text-[13px] text-[#858585]">No orders found in this tab.</p>
+            <button
+              type="button"
+              onClick={() => navigate('home')}
+              className="h-[36px] px-[16px] rounded-[8px] bg-[#E40032] text-white text-[13px] font-semibold active:opacity-90"
+            >
+              Start Shopping
+            </button>
           </div>
         )}
 

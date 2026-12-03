@@ -1,22 +1,31 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
+  AppLang,
   AppTheme,
   AuthUser,
+  BrandId,
   CartItem,
   Coupon,
+  DesignVariant,
+  FeedbackRecord,
   FulfillmentMode,
+  OrderLineItem,
   OrderRecord,
+  RefundLineItem,
+  RefundRecord,
   RoutePage,
+  SeedPresetId,
+  ShoppingListItem,
+  UserProfile,
 } from '../types';
 import {
   DELIVERY_ADDRESSES,
-  HOME_COUPONS,
-  INITIAL_CART_ITEMS,
   PICKUP_STORES,
   getEffectiveItemMeta,
   getProductById,
 } from '../data/catalog';
+import { SEED_PRESETS, cloneSeedSnapshot } from '../data/seeds';
 
 export interface ThresholdConfig {
   minOrder: number;       // Delivery: 200, C&C: 50
@@ -80,6 +89,31 @@ export interface ActiveOrderContext {
   itemCount: number;
 }
 
+export interface SubmitRefundPayload {
+  reasonSummary: string;
+  issueDetails: string;
+  items: RefundLineItem[];
+  itemSubtotal: number;
+  packagingFee: number;
+  pickupServiceFee: number;
+  totalRefund: number;
+}
+
+export interface SubmitFeedbackPayload {
+  overallRating: number;
+  deliveryRating: number;
+  packingRating: number;
+  tags: string[];
+  comment: string;
+  anonymous?: boolean;
+  productRatings?: {
+    productId: string;
+    rating: number;
+    tags: string[];
+    comment: string;
+  }[];
+}
+
 export type NavTransitionType = 'none' | 'push' | 'pop' | 'tab' | 'modal' | 'modal-dismiss';
 
 export interface RouteSnapshot {
@@ -88,16 +122,85 @@ export interface RouteSnapshot {
   scrollY: number;
 }
 
+export function computeAppTheme(
+  brand: BrandId,
+  variant: DesignVariant,
+  lang: AppLang
+): AppTheme {
+  if (brand === 'we') return 'we';
+  if (variant === 'baseline') {
+    return lang === 'tc' ? 'mp-before-tc' : 'mp-before';
+  }
+  return lang === 'tc' ? 'mp-opt1-tc' : 'mp-opt1';
+}
+
+export function parseAppTheme(theme: AppTheme): {
+  brand: BrandId;
+  variant: DesignVariant;
+  lang: AppLang;
+} {
+  switch (theme) {
+    case 'we':
+      return { brand: 'we', variant: 'proposal', lang: 'en' };
+    case 'mp-before':
+      return { brand: 'mp', variant: 'baseline', lang: 'en' };
+    case 'mp-before-tc':
+      return { brand: 'mp', variant: 'baseline', lang: 'tc' };
+    case 'mp-opt1-tc':
+      return { brand: 'mp', variant: 'proposal', lang: 'tc' };
+    case 'mp-opt1':
+    default:
+      return { brand: 'mp', variant: 'proposal', lang: 'en' };
+  }
+}
+
+function toActiveOrderContext(order: OrderRecord): ActiveOrderContext {
+  return {
+    id: order.id,
+    title: order.title,
+    fulfillment: order.channel === 'instore' ? 'instore' : order.fulfillmentMode,
+    status: order.status,
+    total: order.total,
+    itemCount: order.itemCount,
+  };
+}
+
+function formatNowDateTime(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 interface AppState {
-  // Brand & Theme ('we' | 'mp-before' | 'mp-opt1')
+  // Orthogonal Theme Triplet + Backward-compatible AppTheme
+  brand: BrandId;
+  variant: DesignVariant;
+  lang: AppLang;
   appTheme: AppTheme;
+  setBrand: (brand: BrandId) => void;
+  setVariant: (variant: DesignVariant) => void;
+  setLang: (lang: AppLang) => void;
+  setThemeTriplet: (next: {
+    brand?: BrandId;
+    variant?: DesignVariant;
+    lang?: AppLang;
+  }) => void;
   setAppTheme: (theme: AppTheme) => void;
   mpAddBtnBlue: boolean;
   setMpAddBtnBlue: (enabled: boolean) => void;
 
+  // Flow & Scenario Seeds
+  activeFlowId: string | null;
+  setActiveFlowId: (flowId: string | null) => void;
+  activeSeedId: SeedPresetId;
+  loadSeedPreset: (seedId: SeedPresetId, silent?: boolean) => void;
+  resetToActiveSeed: () => void;
+
   // Routing & iOS Native Transition State
   activePage: RoutePage;
   activeProductId: string;
+  activeOrderId: string | null;
+  activeRefundCaseNumber: string | null;
   activeOrderContext: ActiveOrderContext | null;
   setActiveOrderContext: (ctx: ActiveOrderContext | null) => void;
   history: { page: RoutePage; productId?: string; scrollY?: number }[];
@@ -120,7 +223,13 @@ interface AppState {
   promoCodeDiscount: number;
   wishlistIds: string[];
   redeemVisible: boolean; // Configurable per Figma sticky note 8025:103687
+
+  // Relational Entities
+  userProfile: UserProfile;
   orders: OrderRecord[];
+  refunds: RefundRecord[];
+  feedbacks: FeedbackRecord[];
+  shoppingList: ShoppingListItem[];
 
   // Transient UI
   toast: ToastMessage | null;
@@ -135,6 +244,10 @@ interface AppState {
   // Navigation actions
   navigate: (page: RoutePage, productId?: string) => void;
   goBack: () => void;
+  openOrderDetail: (orderId: string) => void;
+  openRefundForOrder: (orderId: string) => void;
+  openRefundDetail: (caseNumber: string) => void;
+  openFeedbackForOrder: (orderId: string) => void;
 
   // Fulfillment actions
   openFulfillmentSheet: () => void;
@@ -159,7 +272,7 @@ interface AppState {
   toggleWishlist: (productId: string) => void;
   setRedeemVisible: (visible: boolean) => void;
 
-  // Mock Checkout
+  // Relational Transaction & After-sales Actions
   submitMockOrder: (options?: {
     deliverySlot?: string;
     paymentMethod?: string;
@@ -167,6 +280,14 @@ interface AppState {
     outOfStockPreference?: string;
     extraDiscount?: number;
   }) => OrderRecord;
+  submitRefundRequest: (orderId: string, payload: SubmitRefundPayload) => RefundRecord;
+  submitOrderFeedback: (orderId: string, payload: SubmitFeedbackPayload) => FeedbackRecord;
+
+  // In-Store Shopping List Actions
+  toggleShoppingListItem: (id: string) => void;
+  setShoppingListItemQty: (id: string, qty: number) => void;
+  addProductToShoppingList: (productId: string, qty?: number) => void;
+  moveCheckedShoppingListToCart: () => number;
 
   // Toast
   showToast: (text: string, undoLabel?: string, onUndo?: () => void) => void;
@@ -293,15 +414,6 @@ export function computePricingSummary(
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-const MP_ALLOWED_PAGES = new Set<RoutePage>([
-  'home',
-  'categories',
-  'cart',
-  'pdp',
-  'search',
-  'search-results',
-]);
-
 const ROOT_TAB_PAGES = new Set<RoutePage>([
   'home',
   'categories',
@@ -329,7 +441,6 @@ function getInitialThemeFromUrl(): AppTheme {
   if (pathname.startsWith('/mp-before')) return 'mp-before';
   if (pathname.startsWith('/mp-tc')) return 'mp-opt1-tc';
   if (pathname.startsWith('/mp')) return 'mp-opt1';
-  // Default root `/` stays on MP so stripping `/mp` never leaks into WE
   return 'mp-opt1';
 }
 
@@ -357,6 +468,9 @@ function syncBrowserThemeMeta(theme: AppTheme) {
 }
 
 const INITIAL_APP_THEME = getInitialThemeFromUrl();
+const INITIAL_TRIPLET = parseAppTheme(INITIAL_APP_THEME);
+const INITIAL_SEED = cloneSeedSnapshot('default');
+
 if (typeof document !== 'undefined') {
   document.title =
     INITIAL_APP_THEME === 'we'
@@ -367,23 +481,131 @@ if (typeof document !== 'undefined') {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
+      brand: INITIAL_TRIPLET.brand,
+      variant: INITIAL_TRIPLET.variant,
+      lang: INITIAL_TRIPLET.lang,
       appTheme: INITIAL_APP_THEME,
+
+      setBrand: (brand) => {
+        const s = get();
+        const nextTheme = computeAppTheme(brand, s.variant, s.lang);
+        const isNextOpt1 = nextTheme === 'mp-opt1' || nextTheme === 'mp-opt1-tc';
+        set({
+          brand,
+          appTheme: nextTheme,
+          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
+        });
+        syncBrowserThemeMeta(nextTheme);
+      },
+
+      setVariant: (variant) => {
+        const s = get();
+        const nextTheme = computeAppTheme(s.brand, variant, s.lang);
+        const isNextOpt1 = nextTheme === 'mp-opt1' || nextTheme === 'mp-opt1-tc';
+        set({
+          variant,
+          appTheme: nextTheme,
+          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
+        });
+        syncBrowserThemeMeta(nextTheme);
+      },
+
+      setLang: (lang) => {
+        const s = get();
+        const nextTheme = computeAppTheme(s.brand, s.variant, lang);
+        set({
+          lang,
+          appTheme: nextTheme,
+        });
+        syncBrowserThemeMeta(nextTheme);
+      },
+
+      setThemeTriplet: (next) => {
+        const s = get();
+        const brand = next.brand ?? s.brand;
+        const variant = next.variant ?? s.variant;
+        const lang = next.lang ?? s.lang;
+        const nextTheme = computeAppTheme(brand, variant, lang);
+        const isNextOpt1 = nextTheme === 'mp-opt1' || nextTheme === 'mp-opt1-tc';
+        set({
+          brand,
+          variant,
+          lang,
+          appTheme: nextTheme,
+          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
+        });
+        syncBrowserThemeMeta(nextTheme);
+      },
+
       setAppTheme: (theme) => {
-        const current = get().appTheme;
-        // Strict WE vs MP isolation: disallow cross-brand switching
-        if (current === 'we' && theme !== 'we') return;
-        if (current !== 'we' && theme === 'we') return;
+        const s = get();
+        const parsed = parseAppTheme(theme);
+        const nextVariant = theme === 'we' ? s.variant : parsed.variant;
+        const nextLang = theme === 'we' ? s.lang : parsed.lang;
         const isNextOpt1 = theme === 'mp-opt1' || theme === 'mp-opt1-tc';
-        set((s) => ({ appTheme: theme, mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false }));
+        set({
+          brand: parsed.brand,
+          variant: nextVariant,
+          lang: nextLang,
+          appTheme: theme,
+          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
+        });
         syncBrowserThemeMeta(theme);
       },
+
       mpAddBtnBlue: false,
       setMpAddBtnBlue: (enabled) => set({ mpAddBtnBlue: enabled }),
 
+      activeFlowId: null,
+      setActiveFlowId: (flowId) => set({ activeFlowId: flowId }),
+
+      activeSeedId: 'default',
+      loadSeedPreset: (seedId, silent = false) => {
+        const snap = cloneSeedSnapshot(seedId);
+        const firstOrder = snap.orders.find((o) => o.id === snap.activeOrderId) ?? snap.orders[0] ?? null;
+        set({
+          activeSeedId: seedId,
+          authUser: snap.authUser,
+          userProfile: snap.userProfile,
+          fulfillmentMode: snap.fulfillmentMode,
+          selectedAddressId: snap.selectedAddressId,
+          selectedStoreId: snap.selectedStoreId,
+          cartItems: snap.cartItems,
+          coupons: snap.coupons,
+          appliedPromoCode: snap.appliedPromoCode,
+          promoCodeDiscount: snap.promoCodeDiscount,
+          wishlistIds: snap.wishlistIds,
+          orders: snap.orders,
+          refunds: snap.refunds,
+          feedbacks: snap.feedbacks,
+          shoppingList: snap.shoppingList,
+          activeOrderId: snap.activeOrderId,
+          activeRefundCaseNumber: snap.activeRefundCaseNumber,
+          activeOrderContext: firstOrder ? toActiveOrderContext(firstOrder) : null,
+        });
+        if (!silent) {
+          get().showToast(`Scenario loaded: ${SEED_PRESETS[seedId].label}`);
+        }
+      },
+
+      resetToActiveSeed: () => {
+        const seedId = get().activeSeedId;
+        get().loadSeedPreset(seedId, true);
+        get().showToast(`Reset to "${SEED_PRESETS[seedId].label}"`);
+      },
+
       activePage: 'home',
       activeProductId: 'belena-shiraz',
-      activeOrderContext: null,
-      setActiveOrderContext: (ctx) => set({ activeOrderContext: ctx }),
+      activeOrderId: INITIAL_SEED.activeOrderId,
+      activeRefundCaseNumber: INITIAL_SEED.activeRefundCaseNumber,
+      activeOrderContext: INITIAL_SEED.orders[0]
+        ? toActiveOrderContext(INITIAL_SEED.orders[0])
+        : null,
+      setActiveOrderContext: (ctx) =>
+        set({
+          activeOrderContext: ctx,
+          activeOrderId: ctx?.id ?? get().activeOrderId,
+        }),
       history: [],
       navTransition: 'none',
       navTransitionKey: 0,
@@ -391,29 +613,31 @@ export const useAppStore = create<AppState>()(
       restoreScrollY: 0,
       clearNavTransition: () => set({ navTransition: 'none', prevRouteSnapshot: null }),
 
-      fulfillmentMode: 'delivery',
-      selectedAddressId: DELIVERY_ADDRESSES[0].id,
-      selectedStoreId: PICKUP_STORES[0].id,
+      fulfillmentMode: INITIAL_SEED.fulfillmentMode,
+      selectedAddressId: INITIAL_SEED.selectedAddressId,
+      selectedStoreId: INITIAL_SEED.selectedStoreId,
       fulfillmentSheetOpen: false,
 
-      cartItems: INITIAL_CART_ITEMS,
-      coupons: HOME_COUPONS,
-      appliedPromoCode: null,
-      promoCodeDiscount: 0,
-      wishlistIds: [],
+      cartItems: INITIAL_SEED.cartItems,
+      coupons: INITIAL_SEED.coupons,
+      appliedPromoCode: INITIAL_SEED.appliedPromoCode,
+      promoCodeDiscount: INITIAL_SEED.promoCodeDiscount,
+      wishlistIds: INITIAL_SEED.wishlistIds,
       redeemVisible: true,
-      orders: [],
+
+      userProfile: INITIAL_SEED.userProfile,
+      orders: INITIAL_SEED.orders,
+      refunds: INITIAL_SEED.refunds,
+      feedbacks: INITIAL_SEED.feedbacks,
+      shoppingList: INITIAL_SEED.shoppingList,
+
       toast: null,
       searchQuery: 'Milk',
       searchHistory: ['Vitamins', 'Collagen peptides', 'Cocoa powder', 'Protein bars', 'Curcumin'],
-      authUser: null,
+      authUser: INITIAL_SEED.authUser,
 
       navigate: (page, productId) => {
         const state = get();
-        if (state.appTheme !== 'we' && !MP_ALLOWED_PAGES.has(page)) {
-          state.showToast('该功能暂未实现');
-          return;
-        }
         const targetProductId = productId ?? state.activeProductId;
         if (page === state.activePage && targetProductId === state.activeProductId) {
           return;
@@ -488,14 +712,39 @@ export const useAppStore = create<AppState>()(
         }
       },
 
-      openFulfillmentSheet: () => {
-        const state = get();
-        if (state.appTheme !== 'we') {
-          state.showToast('该功能暂未实现');
-          return;
-        }
-        set({ fulfillmentSheetOpen: true });
+      openOrderDetail: (orderId) => {
+        const order = get().orders.find((o) => o.id === orderId) ?? null;
+        set({
+          activeOrderId: orderId,
+          activeOrderContext: order ? toActiveOrderContext(order) : get().activeOrderContext,
+        });
+        get().navigate('order-detail');
       },
+
+      openRefundForOrder: (orderId) => {
+        const order = get().orders.find((o) => o.id === orderId) ?? null;
+        set({
+          activeOrderId: orderId,
+          activeOrderContext: order ? toActiveOrderContext(order) : get().activeOrderContext,
+        });
+        get().navigate('refund');
+      },
+
+      openRefundDetail: (caseNumber) => {
+        set({ activeRefundCaseNumber: caseNumber });
+        get().navigate('refund-success');
+      },
+
+      openFeedbackForOrder: (orderId) => {
+        const order = get().orders.find((o) => o.id === orderId) ?? null;
+        set({
+          activeOrderId: orderId,
+          activeOrderContext: order ? toActiveOrderContext(order) : get().activeOrderContext,
+        });
+        get().navigate('feedback');
+      },
+
+      openFulfillmentSheet: () => set({ fulfillmentSheetOpen: true }),
       closeFulfillmentSheet: () => set({ fulfillmentSheetOpen: false }),
 
       setFulfillment: (mode, addressId, storeId) => {
@@ -613,7 +862,12 @@ export const useAppStore = create<AppState>()(
       clearCart: () => set({ cartItems: [] }),
 
       resetDemoCart: () => {
-        set({ cartItems: INITIAL_CART_ITEMS, appliedPromoCode: null, promoCodeDiscount: 0 });
+        const seedCart = cloneSeedSnapshot(get().activeSeedId).cartItems;
+        set({
+          cartItems: seedCart.length > 0 ? seedCart : cloneSeedSnapshot('default').cartItems,
+          appliedPromoCode: null,
+          promoCodeDiscount: 0,
+        });
         get().showToast('Demo cart restored');
       },
 
@@ -654,6 +908,7 @@ export const useAppStore = create<AppState>()(
 
       submitMockOrder: (options) => {
         const state = get();
+        const selectedCartItems = state.cartItems.filter((i) => i.selected && i.qty > 0);
         const pricing = computePricingSummary(
           state.cartItems,
           state.fulfillmentMode,
@@ -671,13 +926,48 @@ export const useAppStore = create<AppState>()(
           Number((pricing.finalTotal + pricing.packagingFee - extraDiscount).toFixed(2))
         );
         const adjustedSaved = Number((pricing.totalSaved + extraDiscount).toFixed(2));
+        const discountTotal = Number(
+          (
+            pricing.promoDiscount +
+            pricing.tier12Discount +
+            pricing.couponDiscount +
+            extraDiscount
+          ).toFixed(2)
+        );
+
+        const lineItems: OrderLineItem[] = selectedCartItems.map((item) => {
+          const meta = getEffectiveItemMeta(item.productId, item.variantId);
+          return {
+            key: item.key,
+            productId: item.productId,
+            variantId: item.variantId,
+            name: meta.title,
+            shortSpec: meta.variant?.label ?? meta.product.shortSpec,
+            image: meta.image,
+            unitPrice: meta.price,
+            originalPrice: meta.originalPrice,
+            qty: item.qty,
+            giftItem: meta.product.giftItem ? { ...meta.product.giftItem } : undefined,
+            refundedQty: 0,
+            refundStatus: 'none',
+          };
+        });
 
         const order: OrderRecord = {
           id: `WE${Date.now().toString().slice(-8)}`,
-          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: formatNowDateTime(),
+          channel: 'online',
+          title: state.fulfillmentMode === 'delivery' ? 'Home delivery' : 'Click & collect',
           fulfillmentMode: state.fulfillmentMode,
           destination: dest,
+          status: 'To Ship',
+          statusTab: 'To Ship',
+          lineItems,
           itemCount: pricing.totalUnits,
+          subtotal: pricing.rawSubtotal,
+          deliveryFee: pricing.deliveryFee,
+          packagingFee: pricing.packagingFee,
+          discountTotal,
           total: adjustedTotal,
           saved: adjustedSaved,
           deliverySlot: options?.deliverySlot,
@@ -686,16 +976,166 @@ export const useAppStore = create<AppState>()(
           outOfStockPreference: options?.outOfStockPreference,
           yuuPoints: pricing.yuuPoints,
           stamps: pricing.stamps,
+          reviewed: false,
+          refundCaseIds: [],
         };
 
         set((s) => ({
           orders: [order, ...s.orders],
+          activeOrderId: order.id,
+          activeOrderContext: toActiveOrderContext(order),
           cartItems: s.cartItems.filter((i) => !i.selected),
           appliedPromoCode: null,
           promoCodeDiscount: 0,
+          userProfile: {
+            ...s.userProfile,
+            yuuPoints: s.userProfile.yuuPoints + pricing.yuuPoints,
+            stamps: s.userProfile.stamps + pricing.stamps,
+          },
         }));
 
         return order;
+      },
+
+      submitRefundRequest: (orderId, payload) => {
+        const now = new Date();
+        const dateStamp = now.toISOString().slice(0, 10).replace(/-/g, '');
+        const suffix = String(Date.now()).slice(-6);
+        const caseNumber = `AS${dateStamp}${suffix}`;
+
+        const record: RefundRecord = {
+          caseNumber,
+          orderId,
+          createdAt: formatNowDateTime(),
+          status: 'Processing',
+          reasonSummary: payload.reasonSummary,
+          issueDetails: payload.issueDetails,
+          items: payload.items,
+          itemSubtotal: payload.itemSubtotal,
+          packagingFee: payload.packagingFee,
+          pickupServiceFee: payload.pickupServiceFee,
+          totalRefund: payload.totalRefund,
+        };
+
+        set((s) => ({
+          refunds: [record, ...s.refunds],
+          activeRefundCaseNumber: caseNumber,
+          orders: s.orders.map((order) => {
+            if (order.id !== orderId) return order;
+            const updatedLines = order.lineItems.map((li) => {
+              const matched = payload.items.find(
+                (ri) =>
+                  (ri.lineKey && ri.lineKey === li.key) ||
+                  ri.productId === li.productId
+              );
+              if (!matched) return li;
+              const nextRefundedQty = Math.min(li.qty, (li.refundedQty ?? 0) + matched.qty);
+              return {
+                ...li,
+                refundedQty: nextRefundedQty,
+                refundStatus: 'processing' as const,
+              };
+            });
+            return {
+              ...order,
+              lineItems: updatedLines,
+              refundCaseIds: [...(order.refundCaseIds ?? []), caseNumber],
+            };
+          }),
+        }));
+
+        get().showToast(`Refund request #${caseNumber} submitted`);
+        return record;
+      },
+
+      submitOrderFeedback: (orderId, payload) => {
+        const rewardPoints = 50;
+        const record: FeedbackRecord = {
+          id: `FB${Date.now().toString().slice(-8)}`,
+          orderId,
+          createdAt: formatNowDateTime(),
+          overallRating: payload.overallRating,
+          deliveryRating: payload.deliveryRating,
+          packingRating: payload.packingRating,
+          tags: payload.tags,
+          comment: payload.comment,
+          rewardPoints,
+          anonymous: payload.anonymous,
+          productRatings: payload.productRatings,
+        };
+
+        set((s) => ({
+          feedbacks: [record, ...s.feedbacks],
+          orders: s.orders.map((order) =>
+            order.id === orderId ? { ...order, reviewed: true } : order
+          ),
+          userProfile: {
+            ...s.userProfile,
+            yuuPoints: s.userProfile.yuuPoints + rewardPoints,
+          },
+        }));
+
+        get().showToast(`Feedback submitted! +${rewardPoints} yuu points earned`);
+        return record;
+      },
+
+      toggleShoppingListItem: (id) =>
+        set((s) => ({
+          shoppingList: s.shoppingList.map((item) =>
+            item.id === id ? { ...item, checked: !item.checked } : item
+          ),
+        })),
+
+      setShoppingListItemQty: (id, qty) => {
+        const clamped = Math.max(1, Math.min(99, qty));
+        set((s) => ({
+          shoppingList: s.shoppingList.map((item) =>
+            item.id === id ? { ...item, qty: clamped } : item
+          ),
+        }));
+      },
+
+      addProductToShoppingList: (productId, qty = 1) => {
+        const product = getProductById(productId);
+        const existing = get().shoppingList.find((i) => i.productId === product.id);
+        if (existing) {
+          set((s) => ({
+            shoppingList: s.shoppingList.map((i) =>
+              i.productId === product.id
+                ? { ...i, qty: i.qty + qty, checked: false }
+                : i
+            ),
+          }));
+          get().showToast(`Increased "${product.name}" in Shopping List`);
+        } else {
+          set((s) => ({
+            shoppingList: [
+              ...s.shoppingList,
+              {
+                id: `sl-${Date.now()}`,
+                productId: product.id,
+                qty,
+                checked: false,
+              },
+            ],
+          }));
+          get().showToast(`Added "${product.name}" to Shopping List`);
+        }
+      },
+
+      moveCheckedShoppingListToCart: () => {
+        const checkedItems = get().shoppingList.filter((i) => i.checked);
+        if (checkedItems.length === 0) {
+          get().showToast('Please check at least 1 item to add to cart');
+          return 0;
+        }
+        checkedItems.forEach((item) => {
+          get().addToCart(item.productId, item.qty, undefined, true);
+        });
+        get().showToast(
+          `Added ${checkedItems.length} shopping list item${checkedItems.length > 1 ? 's' : ''} to cart`
+        );
+        return checkedItems.length;
       },
 
       showToast: (text, undoLabel, onUndo) => {
@@ -743,12 +1183,19 @@ export const useAppStore = create<AppState>()(
       },
 
       signIn: (user) => {
-        set({
+        set((s) => ({
           authUser: {
             ...user,
             signedInAt: new Date().toISOString(),
           },
-        });
+          userProfile: {
+            ...s.userProfile,
+            name: user.name || s.userProfile.name || 'Lucy',
+            phone: user.phone ?? s.userProfile.phone,
+            email: user.email ?? s.userProfile.email,
+            memberTier: 'yuu Member',
+          },
+        }));
       },
 
       signOut: () => {
@@ -757,8 +1204,9 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: 'wellcome-prototype-v1',
+      name: 'wellcome-prototype-v2',
       partialize: (state) => ({
+        activeSeedId: state.activeSeedId,
         fulfillmentMode: state.fulfillmentMode,
         selectedAddressId: state.selectedAddressId,
         selectedStoreId: state.selectedStoreId,
@@ -766,7 +1214,13 @@ export const useAppStore = create<AppState>()(
         coupons: state.coupons,
         wishlistIds: state.wishlistIds,
         redeemVisible: state.redeemVisible,
+        userProfile: state.userProfile,
         orders: state.orders,
+        refunds: state.refunds,
+        feedbacks: state.feedbacks,
+        shoppingList: state.shoppingList,
+        activeOrderId: state.activeOrderId,
+        activeRefundCaseNumber: state.activeRefundCaseNumber,
         searchHistory: state.searchHistory,
         authUser: state.authUser,
         mpAddBtnBlue: state.mpAddBtnBlue,

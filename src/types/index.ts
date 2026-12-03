@@ -1,3 +1,12 @@
+export type BrandId = 'we' | 'mp';
+export type DesignVariant = 'baseline' | 'proposal'; // MP: baseline=mp-before, proposal=mp-opt1
+export type AppLang = 'en' | 'tc';
+export type SeedPresetId =
+  | 'default'
+  | 'fresh-guest'
+  | 'smart-tips-near-free'
+  | 'aftersales-ready';
+
 export type AppTheme = 'we' | 'mp-before' | 'mp-before-tc' | 'mp-opt1' | 'mp-opt1-tc';
 
 export type RoutePage =
@@ -144,12 +153,43 @@ export interface Coupon {
   claimed: boolean;
 }
 
+export type OrderStatus = 'To Pay' | 'To Ship' | 'Ready to pick up' | 'Completed';
+export type OrderStatusTab = 'To Pay' | 'To Ship' | 'To Receive' | 'To Review';
+
+export interface OrderLineItem {
+  key: string;
+  productId: string;
+  variantId?: string;
+  name: string;
+  shortSpec?: string;
+  image: string;
+  unitPrice: number;
+  originalPrice?: number;
+  qty: number;
+  giftItem?: {
+    name: string;
+    image: string;
+    qty: number;
+  };
+  refundedQty?: number;
+  refundStatus?: 'none' | 'processing' | 'refunded';
+}
+
 export interface OrderRecord {
   id: string;
   createdAt: string;
+  channel: 'online' | 'instore';
+  title: string;
   fulfillmentMode: FulfillmentMode;
   destination: string;
+  status: OrderStatus;
+  statusTab: OrderStatusTab;
+  lineItems: OrderLineItem[];
   itemCount: number;
+  subtotal?: number;
+  deliveryFee?: number;
+  packagingFee?: number;
+  discountTotal?: number;
   total: number;
   saved: number;
   deliverySlot?: string;
@@ -158,4 +198,76 @@ export interface OrderRecord {
   outOfStockPreference?: string;
   yuuPoints?: number;
   stamps?: number;
+  reviewed?: boolean;
+  refundCaseIds?: string[];
+}
+
+export interface RefundProofPhoto {
+  id: string;
+  label: string;
+  bg: string;
+}
+
+export interface RefundLineItem {
+  lineKey?: string;
+  productId: string;
+  name: string;
+  shortSpec?: string;
+  image: string;
+  unitPrice: number;
+  originalPrice?: number;
+  qty: number;
+  reason: string;
+  issueDetails?: string;
+  photos: RefundProofPhoto[];
+}
+
+export interface RefundRecord {
+  caseNumber: string;
+  orderId: string;
+  createdAt: string;
+  status: 'Processing' | 'Approved' | 'Refunded';
+  reasonSummary: string;
+  issueDetails: string;
+  items: RefundLineItem[];
+  itemSubtotal: number;
+  packagingFee: number;
+  pickupServiceFee: number;
+  totalRefund: number;
+}
+
+export interface FeedbackRecord {
+  id: string;
+  orderId: string;
+  createdAt: string;
+  overallRating: number;
+  deliveryRating: number;
+  packingRating: number;
+  tags: string[];
+  comment: string;
+  rewardPoints: number;
+  anonymous?: boolean;
+  productRatings?: {
+    productId: string;
+    rating: number;
+    tags: string[];
+    comment: string;
+  }[];
+}
+
+export interface UserProfile {
+  name: string;
+  phone: string;
+  email: string;
+  yuuId: string;
+  yuuPoints: number;
+  stamps: number;
+  memberTier: string;
+}
+
+export interface ShoppingListItem {
+  id: string;
+  productId: string;
+  qty: number;
+  checked: boolean;
 }

@@ -1,62 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ProductCard } from '../../components/shared/ProductCard';
-import { PRODUCTS } from '../../data/catalog';
+import { PRODUCTS, getProductById } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import type { Product } from '../../types';
 import { INSTORE_ASSETS } from './inStoreAssets';
-
-interface ShoppingListItem {
-  id: string;
-  name: string;
-  image: string;
-  priceInt: string;
-  priceDec: string;
-  originalPrice?: string;
-  qty: number;
-  checked: boolean;
-}
-
-const INITIAL_SHOPPING_LIST: ShoppingListItem[] = [
-  {
-    id: 'sl-1',
-    name: 'YAMAGATA GYU Japan Yamagata Chilled A5 Grade Wagyu Beef Rib Eye  200g',
-    image: INSTORE_ASSETS.prodBeef,
-    priceInt: '126',
-    priceDec: '.00',
-    originalPrice: '$140.00',
-    qty: 1,
-    checked: true,
-  },
-  {
-    id: 'sl-2',
-    name: 'Japan Nagano Iwashita Shine Muscat Grape 600g)',
-    image: INSTORE_ASSETS.prodBeef,
-    priceInt: '126',
-    priceDec: '.00',
-    originalPrice: '$145.00',
-    qty: 1,
-    checked: false,
-  },
-  {
-    id: 'sl-3',
-    name: 'Kirkland Signature Fresh Farmed Atlantic Salmon Portions',
-    image: INSTORE_ASSETS.prodBeef,
-    priceInt: '85',
-    priceDec: '.00',
-    qty: 1,
-    checked: false,
-  },
-  {
-    id: 'sl-4',
-    name: 'Peppercorn 6 Pack Extra Lean Beef Burgers 500g',
-    image: INSTORE_ASSETS.prodBeef,
-    priceInt: '80',
-    priceDec: '.00',
-    originalPrice: '$145.00',
-    qty: 1,
-    checked: false,
-  },
-];
 
 const HISTORY_PRODUCT_IDS = [
   'belena-shiraz',
@@ -71,68 +18,40 @@ export const ShoppingListPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const showToast = useAppStore((s) => s.showToast);
-
-  const [items, setItems] = useState<ShoppingListItem[]>(INITIAL_SHOPPING_LIST);
-  const [likedIds, setLikedIds] = useState<string[]>([]);
+  const shoppingList = useAppStore((s) => s.shoppingList);
+  const toggleShoppingListItem = useAppStore((s) => s.toggleShoppingListItem);
+  const setShoppingListItemQty = useAppStore((s) => s.setShoppingListItemQty);
+  const addProductToShoppingList = useAppStore((s) => s.addProductToShoppingList);
+  const moveCheckedShoppingListToCart = useAppStore((s) => s.moveCheckedShoppingListToCart);
+  const wishlistIds = useAppStore((s) => s.wishlistIds);
+  const toggleWishlist = useAppStore((s) => s.toggleWishlist);
 
   const historyProducts = HISTORY_PRODUCT_IDS.map((id) =>
     PRODUCTS.find((p) => p.id === id)
   ).filter((p): p is Product => Boolean(p));
 
-  const toggleChecked = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, checked: !item.checked } : item
-      )
-    );
-  };
-
-  const incrementQty = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, qty: item.qty >= 9 ? 1 : item.qty + 1 } : item
-      )
-    );
-  };
+  const checkedCount = shoppingList.filter((i) => i.checked).length;
 
   const handleAddFromHistory = (prod: Product) => {
-    const [priceInt, decRaw] = prod.price.toFixed(2).split('.');
-    const existing = items.find((i) => i.name === prod.name);
-    if (existing) {
-      setItems((prev) =>
-        prev.map((i) =>
-          i.name === prod.name ? { ...i, qty: i.qty + 1, checked: false } : i
-        )
-      );
-      showToast(`Increased "${prod.name}" quantity in Shopping List`);
-    } else {
-      setItems((prev) => [
-        ...prev,
-        {
-          id: `sl-${Date.now()}`,
-          name: prod.name,
-          image: prod.image,
-          priceInt,
-          priceDec: `.${decRaw}`,
-          originalPrice: prod.originalPrice ? `$${prod.originalPrice.toFixed(2)}` : undefined,
-          qty: 1,
-          checked: false,
-        },
-      ]);
-      showToast(`Added "${prod.name}" to Shopping List`);
+    addProductToShoppingList(prod.id, 1);
+  };
+
+  const handleMoveCheckedToCart = () => {
+    const moved = moveCheckedShoppingListToCart();
+    if (moved > 0) {
+      navigate('cart');
     }
   };
 
   const handleConfirm = () => {
-    const checkedCount = items.filter((i) => i.checked).length;
     showToast(
-      `Shopping list saved (${checkedCount}/${items.length} items checked)`
+      `Shopping list saved (${checkedCount}/${shoppingList.length} items checked)`
     );
     navigate('in-store');
   };
 
   return (
-    <div className="min-h-dvh bg-[#F7F7F7] pb-[92px] flex flex-col gap-[8px]">
+    <div className="min-h-dvh bg-[#F7F7F7] pb-[104px] flex flex-col gap-[8px]">
       {/* Top White Navigation Bar (Figma 5999:299274 -> 8593:61905) */}
       <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
         <div className="h-[48px] px-[12px] flex items-center gap-[8px]">
@@ -155,97 +74,121 @@ export const ShoppingListPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Checklist Items Container (Figma 5999:298810) */}
+      {/* Checklist Items Container (Store-backed with real catalog product data) */}
       <section className="bg-white px-[16px]">
-        {items.map((item, idx) => {
-          const isLast = idx === items.length - 1;
-          return (
-            <div
-              key={item.id}
-              className={`py-[12px] ${!isLast ? 'border-b border-[#EEEEEE]' : ''}`}
-            >
-              <div className="flex items-start gap-[8px] py-[8px]">
-                {/* Product Thumbnail 76x76 */}
-                <div className="w-[76px] h-[76px] rounded-[4px] bg-white overflow-hidden shrink-0">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className={`w-full h-full object-contain transition-opacity ${
-                      item.checked ? 'opacity-65' : 'opacity-100'
-                    }`}
-                  />
-                </div>
+        {shoppingList.length === 0 ? (
+          <div className="py-[28px] text-center space-y-[6px]">
+            <p className="text-[14px] font-semibold text-[#1A1A1A]">
+              Your shopping list is empty
+            </p>
+            <p className="text-[12px] text-[#666666]">
+              Tap any product from Shopping history below to add it here.
+            </p>
+          </div>
+        ) : (
+          shoppingList.map((item, idx) => {
+            const product = getProductById(item.productId);
+            const [priceInt, decRaw] = product.price.toFixed(2).split('.');
+            const originalPriceStr = product.originalPrice
+              ? `$${product.originalPrice.toFixed(2)}`
+              : undefined;
+            const isLast = idx === shoppingList.length - 1;
 
-                {/* Product Name + Price + Qty */}
-                <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[76px] gap-[8px]">
-                  <p
-                    className={`text-[14px] leading-[20px] font-normal ${
-                      item.checked ? 'text-[#A8A8A8]' : 'text-[#1A1A1A]'
-                    }`}
+            return (
+              <div
+                key={item.id}
+                className={`py-[12px] ${!isLast ? 'border-b border-[#EEEEEE]' : ''}`}
+              >
+                <div className="flex items-start gap-[8px] py-[8px]">
+                  {/* Product Thumbnail 76x76 */}
+                  <button
+                    type="button"
+                    onClick={() => navigate('pdp', product.id)}
+                    className="w-[76px] h-[76px] rounded-[4px] bg-white overflow-hidden shrink-0"
                   >
-                    {item.name}
-                  </p>
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className={`w-full h-full object-contain transition-opacity ${
+                        item.checked ? 'opacity-65' : 'opacity-100'
+                      }`}
+                    />
+                  </button>
 
-                  <div className="flex items-end justify-between gap-[12px]">
-                    <div className="flex items-end gap-[4px]">
-                      <div
-                        className={`flex items-start font-bold leading-none ${
-                          item.checked ? 'text-[#A8A8A8]' : 'text-[#E40032]'
-                        }`}
-                      >
-                        <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
-                        <span className="text-[16px] leading-[16px]">{item.priceInt}</span>
-                        <span className="text-[10px] leading-[12px] mt-[1px]">{item.priceDec}</span>
-                      </div>
-                      {item.originalPrice && (
-                        <span
-                          className={`text-[10px] leading-[12px] line-through ${
-                            item.checked ? 'text-[#A8A8A8]' : 'text-[#666666]'
-                          }`}
-                        >
-                          {item.originalPrice}
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => incrementQty(item.id)}
-                      title="Tap to change quantity"
-                      className={`w-[32px] text-center text-[16px] leading-[20px] font-normal rounded-[4px] active:bg-[#F5F5F5] ${
+                  {/* Product Name + Price + Qty */}
+                  <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[76px] gap-[8px]">
+                    <p
+                      onClick={() => navigate('pdp', product.id)}
+                      className={`text-[14px] leading-[20px] font-normal cursor-pointer ${
                         item.checked ? 'text-[#A8A8A8]' : 'text-[#1A1A1A]'
                       }`}
                     >
-                      x{item.qty}
-                    </button>
-                  </div>
-                </div>
+                      {product.name}
+                    </p>
 
-                {/* Right Check / Checked Control (44px wide) */}
-                <button
-                  type="button"
-                  onClick={() => toggleChecked(item.id)}
-                  className="w-[44px] self-stretch flex flex-col items-center justify-center gap-[2px] shrink-0 active:scale-95 transition-transform"
-                >
-                  <div className="w-[24px] h-[24px] flex items-center justify-center">
-                    <img
-                      src={
-                        item.checked
-                          ? INSTORE_ASSETS.radioChecked
-                          : INSTORE_ASSETS.radioOutlineCheck
-                      }
-                      alt={item.checked ? 'Checked' : 'Check'}
-                      className={item.checked ? 'w-[24px] h-[24px]' : 'w-[20px] h-[20px]'}
-                    />
+                    <div className="flex items-end justify-between gap-[12px]">
+                      <div className="flex items-end gap-[4px]">
+                        <div
+                          className={`flex items-start font-bold leading-none ${
+                            item.checked ? 'text-[#A8A8A8]' : 'text-[#E40032]'
+                          }`}
+                        >
+                          <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
+                          <span className="text-[16px] leading-[16px]">{priceInt}</span>
+                          <span className="text-[10px] leading-[12px] mt-[1px]">.{decRaw}</span>
+                        </div>
+                        {originalPriceStr && (
+                          <span
+                            className={`text-[10px] leading-[12px] line-through ${
+                              item.checked ? 'text-[#A8A8A8]' : 'text-[#666666]'
+                            }`}
+                          >
+                            {originalPriceStr}
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShoppingListItemQty(item.id, item.qty >= 9 ? 1 : item.qty + 1)
+                        }
+                        title="Tap to change quantity"
+                        className={`w-[32px] text-center text-[16px] leading-[20px] font-normal rounded-[4px] active:bg-[#F5F5F5] tabular-nums ${
+                          item.checked ? 'text-[#A8A8A8]' : 'text-[#1A1A1A]'
+                        }`}
+                      >
+                        x{item.qty}
+                      </button>
+                    </div>
                   </div>
-                  <span className="text-[10px] leading-[14px] font-medium text-[#666666]">
-                    {item.checked ? 'Checked' : 'Check'}
-                  </span>
-                </button>
+
+                  {/* Right Check / Checked Control (44px wide) */}
+                  <button
+                    type="button"
+                    onClick={() => toggleShoppingListItem(item.id)}
+                    className="w-[44px] self-stretch flex flex-col items-center justify-center gap-[2px] shrink-0 active:scale-95 transition-transform"
+                  >
+                    <div className="w-[24px] h-[24px] flex items-center justify-center">
+                      <img
+                        src={
+                          item.checked
+                            ? INSTORE_ASSETS.radioChecked
+                            : INSTORE_ASSETS.radioOutlineCheck
+                        }
+                        alt={item.checked ? 'Checked' : 'Check'}
+                        className={item.checked ? 'w-[24px] h-[24px]' : 'w-[20px] h-[20px]'}
+                      />
+                    </div>
+                    <span className="text-[10px] leading-[14px] font-medium text-[#666666]">
+                      {item.checked ? 'Checked' : 'Check'}
+                    </span>
+                  </button>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </section>
 
       {/* Shopping History — Shared Adaptive 2-Column Waterfall (reuses ProductCard) */}
@@ -262,7 +205,7 @@ export const ShoppingListPage: React.FC = () => {
               {historyProducts
                 .filter((_, idx) => idx % 2 === col)
                 .map((prod) => {
-                  const isLiked = likedIds.includes(prod.id);
+                  const isLiked = wishlistIds.includes(prod.id);
                   return (
                     <ProductCard
                       key={prod.id}
@@ -275,11 +218,7 @@ export const ShoppingListPage: React.FC = () => {
                           aria-label="Favourite product"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setLikedIds((prev) =>
-                              prev.includes(prod.id)
-                                ? prev.filter((id) => id !== prod.id)
-                                : [...prev, prod.id]
-                            );
+                            toggleWishlist(prod.id);
                           }}
                           className={`w-[32px] h-[32px] flex items-center justify-center rounded-[4px] active:scale-90 ${
                             isLiked ? 'bg-[#FFF0F2]' : ''
@@ -308,14 +247,21 @@ export const ShoppingListPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Fixed Bottom Confirm Bar (.app-fixed-bar) */}
-      <div className="app-fixed-bar bottom-0 z-30 bg-white shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(12px,env(safe-area-inset-bottom))]">
+      {/* Fixed Bottom Action Bar: Move Checked to Online Cart + Confirm */}
+      <div className="app-fixed-bar bottom-0 z-30 bg-white shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(12px,env(safe-area-inset-bottom))] flex items-center gap-[8px]">
         <button
           type="button"
           onClick={handleConfirm}
-          className="w-full h-[48px] rounded-[8px] bg-[#E40032] text-white text-[16px] leading-[24px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
+          className="h-[48px] px-[16px] rounded-[8px] border border-[#C7C7C7] bg-white text-[#1A1A1A] text-[14px] leading-[20px] font-bold flex items-center justify-center active:bg-[#F7F7F7] shrink-0"
         >
           Confirm
+        </button>
+        <button
+          type="button"
+          onClick={handleMoveCheckedToCart}
+          className="flex-1 h-[48px] rounded-[8px] bg-[#E40032] text-white text-[15px] leading-[22px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
+        >
+          Add Checked to Cart{checkedCount > 0 ? ` (${checkedCount})` : ''}
         </button>
       </div>
     </div>

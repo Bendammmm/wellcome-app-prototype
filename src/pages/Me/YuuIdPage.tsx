@@ -1,14 +1,21 @@
 import React from 'react';
 import { Copy, X } from 'lucide-react';
+import { ASSETS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 
 export const YuuIdPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
+  const navigate = useAppStore((s) => s.navigate);
   const coupons = useAppStore((s) => s.coupons);
+  const authUser = useAppStore((s) => s.authUser);
+  const userProfile = useAppStore((s) => s.userProfile);
   const showToast = useAppStore((s) => s.showToast);
 
   const claimedCoupons = coupons.filter((c) => c.claimed);
-  const yuuIdNumber = '934480054661206';
+  const yuuIdNumber = userProfile.yuuId || '934480054661206';
+  const displayName = authUser?.name || userProfile.name || 'Guest';
+  const pointsFormatted = userProfile.yuuPoints.toLocaleString();
+  const cashEquivalent = (userProfile.yuuPoints / 200).toFixed(2);
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(yuuIdNumber).catch(() => {});
@@ -50,7 +57,7 @@ export const YuuIdPage: React.FC = () => {
         </div>
 
         {/* EnJoy Card Banner Pill */}
-        <div className="mt-[28px] flex justify-center">
+        <div className="mt-[20px] flex justify-center">
           <span className="px-[18px] py-[6px] rounded-full bg-white/25 backdrop-blur-xs text-[12px] leading-[16px] font-semibold text-white">
             Earn up to 4x Points with enJoy Card
           </span>
@@ -58,7 +65,36 @@ export const YuuIdPage: React.FC = () => {
 
         {/* Main White QR Code Card */}
         <div className="mt-[16px] mx-auto max-w-[276px] bg-white rounded-[14px] p-[20px] shadow-[0_12px_32px_rgba(0,0,0,0.16)] flex flex-col items-center">
-          <div className="w-[210px] h-[210px] flex items-center justify-center">
+          {/* Member Balance Header */}
+          <div className="w-full flex items-center justify-between pb-[12px] mb-[10px] border-b border-[#F0F0F0]">
+            <div className="min-w-0">
+              <p className="text-[13px] font-bold text-[#1A1A1A] truncate">
+                {authUser ? displayName : 'Guest Account'}
+              </p>
+              <p className="text-[11px] text-[#666666]">{userProfile.memberTier}</p>
+            </div>
+            {authUser ? (
+              <div className="inline-flex items-center gap-[4px] bg-[#F7F9FF] px-[8px] py-[4px] rounded-[6px] shrink-0">
+                <img src={ASSETS.yuuCoin} alt="yuu" className="w-[15px] h-[15px] object-contain" />
+                <span className="text-[12px] font-bold text-[#1A1A1A] tabular-nums">
+                  {pointsFormatted}
+                </span>
+                <span className="text-[11px] text-[#666666] tabular-nums">
+                  (&#36;{cashEquivalent})
+                </span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('login')}
+                className="px-[10px] py-[4px] rounded-full bg-[#E40032] text-white text-[11px] font-bold shrink-0"
+              >
+                Sign in
+              </button>
+            )}
+          </div>
+
+          <div className="w-[200px] h-[200px] flex items-center justify-center">
             <img
               src="/assets/figma/me/qr-yuu.png"
               alt="yuu ID QR Code"
@@ -69,11 +105,11 @@ export const YuuIdPage: React.FC = () => {
           <button
             type="button"
             onClick={handleCopy}
-            className="mt-[16px] w-full rounded-[8px] border border-[#E5E7EB] px-[12px] py-[8px] flex items-center justify-between text-left active:bg-[#F7F7F7]"
+            className="mt-[14px] w-full rounded-[8px] border border-[#E5E7EB] px-[12px] py-[8px] flex items-center justify-between text-left active:bg-[#F7F7F7]"
           >
             <div>
               <p className="text-[11px] leading-[14px] text-[#666666]">yuu ID</p>
-              <p className="text-[13px] leading-[18px] font-medium text-[#1A1A1A] tracking-wide">
+              <p className="text-[13px] leading-[18px] font-medium text-[#1A1A1A] tracking-wide tabular-nums">
                 {yuuIdNumber}
               </p>
             </div>
@@ -83,7 +119,7 @@ export const YuuIdPage: React.FC = () => {
       </div>
 
       {/* Bottom Coupons Area */}
-      <div className="mt-[28px] mx-auto w-full max-w-[320px] rounded-[12px] bg-[#2159B8]/70 backdrop-blur-xs px-[18px] py-[22px] text-center">
+      <div className="mt-[24px] mx-auto w-full max-w-[320px] rounded-[12px] bg-[#2159B8]/70 backdrop-blur-xs px-[18px] py-[22px] text-center">
         {claimedCoupons.length > 0 ? (
           <div className="space-y-[8px] text-left">
             <p className="text-[13px] font-bold text-white text-center mb-[6px]">

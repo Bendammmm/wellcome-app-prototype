@@ -22,17 +22,88 @@ const ME_ASSETS = {
 
 export const MePage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
+  const openFeedbackForOrder = useAppStore((s) => s.openFeedbackForOrder);
+  const openRefundDetail = useAppStore((s) => s.openRefundDetail);
   const coupons = useAppStore((s) => s.coupons);
-  const wishlistIds = useAppStore((s) => s.wishlistIds);
+  const shoppingList = useAppStore((s) => s.shoppingList);
+  const authUser = useAppStore((s) => s.authUser);
+  const userProfile = useAppStore((s) => s.userProfile);
+  const orders = useAppStore((s) => s.orders);
+  const refunds = useAppStore((s) => s.refunds);
   const showToast = useAppStore((s) => s.showToast);
 
-  const claimedCouponsCount = Math.max(2, coupons.filter((c) => c.claimed).length);
+  const isSignedIn = Boolean(authUser);
+  const displayName = authUser?.name || userProfile.name || 'Lucy';
+  const yuuPointsFormatted = userProfile.yuuPoints.toLocaleString();
+  const yuuCashEquivalent = (userProfile.yuuPoints / 200).toFixed(2);
+
+  const claimedCouponsCount = coupons.filter((c) => c.claimed).length;
+
+  const toPayCount = orders.filter(
+    (o) => o.channel === 'online' && o.statusTab === 'To Pay'
+  ).length;
+  const toShipCount = orders.filter(
+    (o) => o.channel === 'online' && o.statusTab === 'To Ship'
+  ).length;
+  const toReceiveCount = orders.filter(
+    (o) => o.channel === 'online' && o.statusTab === 'To Receive'
+  ).length;
+  const unreviewedOrders = orders.filter(
+    (o) => o.channel === 'online' && o.statusTab === 'To Review' && !o.reviewed
+  );
+  const toReviewCount = unreviewedOrders.length;
+  const refundCount = refunds.length;
 
   const youMayLike = PRODUCTS.filter((p) =>
     ['belena-shiraz', 'bin-180-wine', 'nissin-bowl', 'jumbo-blueberry', 'zespri-kiwi', 'fuji-apple'].includes(
       p.id
     )
   );
+
+  const orderStatusShortcuts = [
+    {
+      label: 'To Pay',
+      icon: ME_ASSETS.wallet,
+      badge: toPayCount,
+      onClick: () => navigate('order-list'),
+    },
+    {
+      label: 'To Ship',
+      icon: ME_ASSETS.truck,
+      badge: toShipCount,
+      onClick: () => navigate('order-list'),
+    },
+    {
+      label: 'To Receive',
+      icon: ME_ASSETS.package,
+      badge: toReceiveCount,
+      onClick: () => navigate('order-list'),
+    },
+    {
+      label: 'To Review',
+      icon: ME_ASSETS.toReview,
+      badge: toReviewCount,
+      onClick: () => {
+        if (unreviewedOrders[0]) {
+          openFeedbackForOrder(unreviewedOrders[0].id);
+        } else {
+          navigate('order-list');
+        }
+      },
+    },
+    {
+      label: 'Refund',
+      icon: ME_ASSETS.refund,
+      badge: refundCount,
+      onClick: () => {
+        if (refunds[0]) {
+          openRefundDetail(refunds[0].caseNumber);
+        } else {
+          navigate('refund');
+        }
+      },
+    },
+  ];
 
   return (
     <div className="min-h-dvh bg-[#F7F7F7] pb-[118px]">
@@ -56,21 +127,46 @@ export const MePage: React.FC = () => {
         {/* User Greeting + yuu Points + QR Code */}
         <section className="pt-[4px] flex items-center justify-between gap-[12px]">
           <div className="space-y-[10px] min-w-0">
-            <h2 className="text-[18px] leading-[24px] font-bold text-[#1A1A1A]">Hello Lucy</h2>
-            <button
-              type="button"
-              onClick={() => navigate('yuu-id')}
-              className="inline-flex items-center gap-[6px] bg-white rounded-[8px] px-[10px] py-[6px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-transform"
-            >
-              <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">1,110,316</span>
-              <img src={ASSETS.yuuCoin} alt="yuu" className="w-[18px] h-[18px] object-contain" />
-              <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">= &#36;112,123</span>
-            </button>
+            {isSignedIn ? (
+              <>
+                <h2 className="text-[18px] leading-[24px] font-bold text-[#1A1A1A] truncate">
+                  Hello {displayName}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => navigate('yuu-id')}
+                  className="inline-flex items-center gap-[6px] bg-white rounded-[8px] px-[10px] py-[6px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-transform"
+                >
+                  <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A] tabular-nums">
+                    {yuuPointsFormatted}
+                  </span>
+                  <img src={ASSETS.yuuCoin} alt="yuu" className="w-[18px] h-[18px] object-contain" />
+                  <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A] tabular-nums">
+                    = &#36;{yuuCashEquivalent}
+                  </span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate('login')}
+                  className="text-left group"
+                >
+                  <h2 className="text-[18px] leading-[24px] font-bold text-[#E40032] group-active:opacity-75">
+                    Sign in / Register ›
+                  </h2>
+                  <p className="text-[12px] leading-[16px] text-[#666666] mt-[2px]">
+                    Link your yuu ID to earn points &amp; track orders
+                  </p>
+                </button>
+              </>
+            )}
           </div>
 
           <button
             type="button"
-            onClick={() => navigate('yuu-id')}
+            onClick={() => navigate(isSignedIn ? 'yuu-id' : 'login')}
             className="flex flex-col items-center gap-[4px] shrink-0 active:opacity-80"
           >
             <div className="w-[82px] h-[82px] rounded-[8px] bg-white p-[4px] shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
@@ -91,9 +187,9 @@ export const MePage: React.FC = () => {
         <section className="grid grid-cols-4 gap-[4px] py-[4px]">
           {[
             { count: claimedCouponsCount, label: 'Coupon' },
-            { count: 3, label: 'Cash Voucher' },
-            { count: 3, label: 'eStamp' },
-            { count: 3, label: 'Redemption Voucher' },
+            { count: isSignedIn ? 3 : 0, label: 'Cash Voucher' },
+            { count: userProfile.stamps, label: 'eStamp' },
+            { count: isSignedIn ? 2 : 0, label: 'Redemption Voucher' },
           ].map((stat) => (
             <button
               key={stat.label}
@@ -101,7 +197,7 @@ export const MePage: React.FC = () => {
               onClick={() => showToast(`${stat.label}: ${stat.count} available`)}
               className="flex flex-col items-center text-center gap-[2px] active:opacity-75"
             >
-              <span className="text-[15px] leading-[20px] font-bold text-[#1A1A1A]">
+              <span className="text-[15px] leading-[20px] font-bold text-[#1A1A1A] tabular-nums">
                 {stat.count}
               </span>
               <span className="text-[11px] leading-[14px] text-[#666666]">{stat.label}</span>
@@ -109,7 +205,7 @@ export const MePage: React.FC = () => {
           ))}
         </section>
 
-        {/* My Orders Card */}
+        {/* My Orders Card with Live Dynamic Status Badges */}
         <section className="bg-white rounded-[12px] p-[12px] space-y-[12px]">
           <div className="flex items-center justify-between">
             <h3 className="text-[15px] leading-[20px] font-bold text-[#1A1A1A]">
@@ -120,26 +216,31 @@ export const MePage: React.FC = () => {
               onClick={() => navigate('order-list')}
               className="inline-flex items-center gap-[2px] text-[12px] leading-[16px] text-[#666666]"
             >
-              <span>View All</span>
+              <span>View All ({orders.length})</span>
               <img src={ICONS.chevronRight} alt="" className="w-[14px] h-[14px] object-contain" />
             </button>
           </div>
 
           <div className="grid grid-cols-5 gap-[4px]">
-            {[
-              { label: 'To Pay', icon: ME_ASSETS.wallet, target: 'order-list' as const },
-              { label: 'To Ship', icon: ME_ASSETS.truck, target: 'order-list' as const },
-              { label: 'To Receive', icon: ME_ASSETS.package, target: 'order-list' as const },
-              { label: 'To Review', icon: ME_ASSETS.toReview, target: 'feedback' as const },
-              { label: 'Refund', icon: ME_ASSETS.refund, target: 'refund' as const },
-            ].map((item) => (
+            {orderStatusShortcuts.map((item) => (
               <button
                 key={item.label}
                 type="button"
-                onClick={() => navigate(item.target)}
+                onClick={item.onClick}
                 className="flex flex-col items-center gap-[6px] py-[4px] active:opacity-75"
               >
-                <img src={item.icon} alt={item.label} className="w-[24px] h-[24px] object-contain" />
+                <div className="relative">
+                  <img
+                    src={item.icon}
+                    alt={item.label}
+                    className="w-[24px] h-[24px] object-contain"
+                  />
+                  {item.badge > 0 && (
+                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-[4px] rounded-full bg-[#E40032] text-white text-[9px] leading-none font-bold flex items-center justify-center tabular-nums shadow-xs">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
                 <span className="text-[11px] leading-[14px] text-[#3D3D3D] whitespace-nowrap">
                   {item.label}
                 </span>
@@ -156,7 +257,7 @@ export const MePage: React.FC = () => {
               {
                 label: 'My list',
                 icon: ME_ASSETS.heart,
-                badge: wishlistIds.length,
+                badge: shoppingList.length,
                 onClick: () => navigate('shopping-list'),
               },
               {
@@ -167,7 +268,13 @@ export const MePage: React.FC = () => {
               {
                 label: 'Survey',
                 icon: ME_ASSETS.survey,
-                onClick: () => navigate('feedback'),
+                onClick: () => {
+                  if (unreviewedOrders[0]) {
+                    openFeedbackForOrder(unreviewedOrders[0].id);
+                  } else {
+                    navigate('feedback');
+                  }
+                },
               },
             ].map((srv) => (
               <button
@@ -179,7 +286,7 @@ export const MePage: React.FC = () => {
                 <div className="relative">
                   <img src={srv.icon} alt={srv.label} className="w-[24px] h-[24px] object-contain" />
                   {srv.badge !== undefined && srv.badge > 0 && (
-                    <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#E40032] text-white text-[9px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#E40032] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
                       {srv.badge}
                     </span>
                   )}

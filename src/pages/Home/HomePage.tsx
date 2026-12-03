@@ -8,6 +8,7 @@ import {
   ICONS,
   PICKUP_STORES,
   PRODUCTS,
+  getProductById,
 } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { AppTabBar } from '../../components/shared/AppTabBar';
@@ -25,28 +26,41 @@ const TOP_SALES_CATS = [
   'Wine & Spirits',
 ] as const;
 
+function toHomeSlot(id: string, badge?: string) {
+  const product = getProductById(id);
+  const [priceInt, priceDec] = product.price.toFixed(2).split('.');
+  return {
+    id: product.id,
+    img: product.image,
+    price: product.price,
+    priceInt,
+    priceDec: `.${priceDec}`,
+    badge,
+  };
+}
+
 const PREORDER_SLOT_1 = [
-  { id: 'zespri-kiwi', img: ASSETS.kiwiCut, price: 32, badge: '50% Off' },
-  { id: 'fuji-apple', img: ASSETS.fujiApple, price: 28, badge: '40% Off' },
-  { id: 'jumbo-blueberry', img: ASSETS.blueberry, price: 29, badge: '30% Off' },
+  toHomeSlot('zespri-kiwi', '20% Off'),
+  toHomeSlot('fuji-apple', '10% Off'),
+  toHomeSlot('jumbo-blueberry', 'Special'),
 ];
 
 const PREORDER_SLOT_2 = [
-  { id: 'flash-orange', img: ASSETS.orange, price: 32 },
-  { id: 'us-beef-blade', img: ASSETS.beef, price: 58 },
-  { id: 'emina-cheese', img: ASSETS.eminaCheese, price: 45 },
+  toHomeSlot('flash-orange'),
+  toHomeSlot('us-beef-blade'),
+  toHomeSlot('emina-cheese'),
 ];
 
 const NEW_SLOT = [
-  { id: 'flash-tea', img: ASSETS.greenPouch, price: 49 },
-  { id: 'ferrarini-ham', img: ASSETS.ferrariniHam, price: 78 },
-  { id: 'bin-180-wine', img: ASSETS.wineBin180, price: 19 },
+  toHomeSlot('flash-tea'),
+  toHomeSlot('ferrarini-ham'),
+  toHomeSlot('bin-180-wine'),
 ];
 
 const SIGNATURE_SLOT = [
-  { id: 'jumbo-blueberry', img: ASSETS.blueberry, price: 2 },
-  { id: 'red-apple', img: ASSETS.redApple, price: 5 },
-  { id: 'nissin-bowl', img: ASSETS.nissinBowl, price: 14 },
+  toHomeSlot('jumbo-blueberry'),
+  toHomeSlot('flash-apple'),
+  toHomeSlot('nissin-bowl'),
 ];
 
 const BOGO_ROTATION = [
@@ -71,6 +85,7 @@ export const HomePage: React.FC = () => {
   const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
   const coupons = useAppStore((s) => s.coupons);
   const claimCoupon = useAppStore((s) => s.claimCoupon);
+  const userProfile = useAppStore((s) => s.userProfile);
   const showToast = useAppStore((s) => s.showToast);
 
   const [scrolled, setScrolled] = useState(false);
@@ -205,9 +220,9 @@ export const HomePage: React.FC = () => {
   ];
 
   const topFruits = [
-    { rank: 1, product: PRODUCTS.find((p) => p.id === 'fuji-apple')!, displayPrice: 40 },
-    { rank: 2, product: PRODUCTS.find((p) => p.id === 'jumbo-blueberry')!, displayPrice: 35 },
-    { rank: 3, product: PRODUCTS.find((p) => p.id === 'zespri-kiwi')!, displayPrice: 60 },
+    { rank: 1, product: getProductById('fuji-apple') },
+    { rank: 2, product: getProductById('jumbo-blueberry') },
+    { rank: 3, product: getProductById('zespri-kiwi') },
   ];
 
   const prevTick = tick3s > 0 ? tick3s - 1 : 0;
@@ -309,9 +324,9 @@ export const HomePage: React.FC = () => {
           <div className="flex items-start justify-between">
             <div className="space-y-1 min-w-0 flex-1 pr-2">
               <div className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-[#1A1A1A]">
-                <span className="font-semibold">1,110,316</span>
+                <span className="font-semibold tabular-nums">{userProfile.yuuPoints.toLocaleString()}</span>
                 <img src={ASSETS.yuuCoin} alt="yuu" className="w-[16px] h-[16px] object-contain" />
-                <span>= &#36;112,123</span>
+                <span className="tabular-nums">= &#36;{(userProfile.yuuPoints / 200).toFixed(2)}</span>
               </div>
 
               <DeliveryTickerButton
@@ -567,8 +582,8 @@ export const HomePage: React.FC = () => {
                   </span>
                 </div>
                 <div key={`pre1-p-${tick3s}`} className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}>
-                  <span className="text-[14px]">&#36;{pre1.price}</span>
-                  <span className="text-[10px]">.00</span>
+                  <span className="text-[14px]">&#36;{pre1.priceInt}</span>
+                  <span className="text-[10px]">{pre1.priceDec}</span>
                 </div>
               </div>
 
@@ -596,8 +611,8 @@ export const HomePage: React.FC = () => {
                   style={{ animationDelay: '90ms' }}
                   className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}
                 >
-                  <span className="text-[14px]">&#36;{pre2.price}</span>
-                  <span className="text-[10px]">.00</span>
+                  <span className="text-[14px]">&#36;{pre2.priceInt}</span>
+                  <span className="text-[10px]">{pre2.priceDec}</span>
                 </div>
               </div>
             </div>
@@ -642,8 +657,8 @@ export const HomePage: React.FC = () => {
                   style={{ animationDelay: '180ms' }}
                   className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}
                 >
-                  <span className="text-[14px]">&#36;{newItem.price}</span>
-                  <span className="text-[10px]">.00</span>
+                  <span className="text-[14px]">&#36;{newItem.priceInt}</span>
+                  <span className="text-[10px]">{newItem.priceDec}</span>
                 </div>
               </button>
             </div>
@@ -688,8 +703,8 @@ export const HomePage: React.FC = () => {
                   style={{ animationDelay: '270ms' }}
                   className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}
                 >
-                  <span className="text-[14px]">&#36;{sigItem.price}</span>
-                  <span className="text-[10px]">.00</span>
+                  <span className="text-[14px]">&#36;{sigItem.priceInt}</span>
+                  <span className="text-[10px]">{sigItem.priceDec}</span>
                 </div>
               </button>
             </div>
@@ -1043,7 +1058,9 @@ export const HomePage: React.FC = () => {
                     >
                       <div className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">Top Fruits</div>
                       <div className="space-y-[12px]">
-                        {topFruits.map(({ rank, product, displayPrice }) => (
+                        {topFruits.map(({ rank, product }) => {
+                          const [pInt, pDec] = product.price.toFixed(2).split('.');
+                          return (
                           <div
                             key={product.id}
                             onClick={() => navigate('pdp', product.id)}
@@ -1074,14 +1091,15 @@ export const HomePage: React.FC = () => {
                               <div className="flex items-center justify-between mt-[4px]">
                                 <span className="inline-flex items-baseline font-bold text-[#E40032]">
                                   <span className="text-[10px]">&#36;</span>
-                                  <span className="text-[14px] leading-[18px]">{displayPrice}</span>
-                                  <span className="text-[10px]">.00</span>
+                                  <span className="text-[14px] leading-[18px]">{pInt}</span>
+                                  <span className="text-[10px]">.{pDec}</span>
                                 </span>
                                 <ProductAddControl productId={product.id} size="sm" />
                               </div>
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
 
