@@ -1,9 +1,10 @@
 import React from 'react';
+import { BrandIcon } from '../../components/shared/BrandIcon';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { PRODUCTS, getProductById } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import type { Product } from '../../types';
-import { INSTORE_ASSETS } from './inStoreAssets';
+import { useI18n } from '../../i18n';
 
 const HISTORY_PRODUCT_IDS = [
   'belena-shiraz',
@@ -15,6 +16,7 @@ const HISTORY_PRODUCT_IDS = [
 ];
 
 export const ShoppingListPage: React.FC = () => {
+  const { isTc, t } = useI18n();
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const showToast = useAppStore((s) => s.showToast);
@@ -45,44 +47,42 @@ export const ShoppingListPage: React.FC = () => {
 
   const handleConfirm = () => {
     showToast(
-      `Shopping list saved (${checkedCount}/${shoppingList.length} items checked)`
+      isTc
+        ? `已儲存購物清單（已勾選 ${checkedCount}/${shoppingList.length} 件貨品）`
+        : `Shopping list saved (${checkedCount}/${shoppingList.length} items checked)`
     );
     navigate('in-store');
   };
 
   return (
-    <div className="min-h-dvh bg-[#F7F7F7] pb-[104px] flex flex-col gap-[8px]">
-      {/* Top White Navigation Bar (Figma 5999:299274 -> 8593:61905) */}
-      <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
+    <div className="min-h-dvh bg-canvas pb-[104px] flex flex-col gap-[8px]">
+      {/* Top White Navigation Bar */}
+      <header className="sticky top-0 z-20 bg-card pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
         <div className="h-[48px] px-[12px] flex items-center gap-[8px]">
           <button
             type="button"
             aria-label="Go back"
             onClick={goBack}
-            className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
+            className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-subtle shrink-0"
           >
-            <img
-              src={INSTORE_ASSETS.chevronLeftDark}
-              alt=""
-              className="w-[28px] h-[28px] object-contain"
-            />
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate">
-            Shopping List
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading truncate">
+            {t('Shopping List')}
           </h1>
           <div className="w-[36px] h-[36px] shrink-0" />
         </div>
       </header>
 
-      {/* Checklist Items Container (Store-backed with real catalog product data) */}
-      <section className="bg-white px-[16px]">
+      {/* Checklist Items Container */}
+      <section className="bg-card px-[16px]">
         {shoppingList.length === 0 ? (
           <div className="py-[28px] text-center space-y-[6px]">
             <p className="text-[14px] font-semibold text-[#1A1A1A]">
-              Your shopping list is empty
+              {t('Your shopping list is empty')}
             </p>
             <p className="text-[12px] text-[#666666]">
-              Tap any product from Shopping history below to add it here.
+              {t('Tap any product from Shopping history below to add it here.')}
             </p>
           </div>
         ) : (
@@ -104,11 +104,11 @@ export const ShoppingListPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('pdp', product.id)}
-                    className="w-[76px] h-[76px] rounded-[4px] bg-white overflow-hidden shrink-0"
+                    className="w-[76px] h-[76px] rounded-sm-token bg-white overflow-hidden shrink-0"
                   >
                     <img
                       src={product.image}
-                      alt={product.name}
+                      alt={t(product.name)}
                       className={`w-full h-full object-contain transition-opacity ${
                         item.checked ? 'opacity-65' : 'opacity-100'
                       }`}
@@ -123,14 +123,14 @@ export const ShoppingListPage: React.FC = () => {
                         item.checked ? 'text-[#A8A8A8]' : 'text-[#1A1A1A]'
                       }`}
                     >
-                      {product.name}
+                      {t(product.name)}
                     </p>
 
                     <div className="flex items-end justify-between gap-[12px]">
                       <div className="flex items-end gap-[4px]">
                         <div
-                          className={`flex items-start font-bold leading-none ${
-                            item.checked ? 'text-[#A8A8A8]' : 'text-[#E40032]'
+                          className={`flex items-start font-bold font-price leading-none ${
+                            item.checked ? 'text-[#A8A8A8]' : 'text-price'
                           }`}
                         >
                           <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
@@ -154,7 +154,7 @@ export const ShoppingListPage: React.FC = () => {
                           setShoppingListItemQty(item.id, item.qty >= 9 ? 1 : item.qty + 1)
                         }
                         title="Tap to change quantity"
-                        className={`w-[32px] text-center text-[16px] leading-[20px] font-normal rounded-[4px] active:bg-[#F5F5F5] tabular-nums ${
+                        className={`w-[32px] text-center text-[16px] leading-[20px] font-normal rounded-xs-token active:bg-subtle tabular-nums ${
                           item.checked ? 'text-[#A8A8A8]' : 'text-[#1A1A1A]'
                         }`}
                       >
@@ -163,25 +163,21 @@ export const ShoppingListPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Right Check / Checked Control (44px wide) */}
+                  {/* Right Check / Checked Control */}
                   <button
                     type="button"
                     onClick={() => toggleShoppingListItem(item.id)}
                     className="w-[44px] self-stretch flex flex-col items-center justify-center gap-[2px] shrink-0 active:scale-95 transition-transform"
                   >
                     <div className="w-[24px] h-[24px] flex items-center justify-center">
-                      <img
-                        src={
-                          item.checked
-                            ? INSTORE_ASSETS.radioChecked
-                            : INSTORE_ASSETS.radioOutlineCheck
-                        }
-                        alt={item.checked ? 'Checked' : 'Check'}
-                        className={item.checked ? 'w-[24px] h-[24px]' : 'w-[20px] h-[20px]'}
+                      <BrandIcon
+                        name={item.checked ? 'radio-checked' : 'radio-blank'}
+                        size={22}
+                        color={item.checked ? 'var(--color-brand-primary)' : '#C7C7C7'}
                       />
                     </div>
                     <span className="text-[10px] leading-[14px] font-medium text-[#666666]">
-                      {item.checked ? 'Checked' : 'Check'}
+                      {t(item.checked ? 'Checked' : 'Check')}
                     </span>
                   </button>
                 </div>
@@ -191,11 +187,11 @@ export const ShoppingListPage: React.FC = () => {
         )}
       </section>
 
-      {/* Shopping History — Shared Adaptive 2-Column Waterfall (reuses ProductCard) */}
+      {/* Shopping History — Shared Adaptive 2-Column Waterfall */}
       <section className="px-[8px] flex flex-col gap-[8px]">
         <div className="px-[8px] py-[12px]">
-          <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-            Shopping history
+          <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
+            {t('Shopping history')}
           </h2>
         </div>
 
@@ -220,22 +216,14 @@ export const ShoppingListPage: React.FC = () => {
                             e.stopPropagation();
                             toggleWishlist(prod.id);
                           }}
-                          className={`w-[32px] h-[32px] flex items-center justify-center rounded-[4px] active:scale-90 ${
-                            isLiked ? 'bg-[#FFF0F2]' : ''
+                          className={`w-[32px] h-[32px] flex items-center justify-center rounded-xs-token active:scale-90 ${
+                            isLiked ? 'bg-brand-50' : ''
                           }`}
                         >
-                          <img
-                            src={INSTORE_ASSETS.heartOutline}
-                            alt=""
-                            className="w-[20px] h-[20px] object-contain"
-                            style={
-                              isLiked
-                                ? {
-                                    filter:
-                                      'invert(15%) sepia(96%) saturate(5850%) hue-rotate(342deg) brightness(91%) contrast(106%)',
-                                  }
-                                : undefined
-                            }
+                          <BrandIcon
+                            name={isLiked ? 'heart-solid' : 'heart-outline'}
+                            size={20}
+                            color={isLiked ? 'var(--color-brand-primary)' : '#1A1A1A'}
                           />
                         </button>
                       }
@@ -247,21 +235,22 @@ export const ShoppingListPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Fixed Bottom Action Bar: Move Checked to Online Cart + Confirm */}
-      <div className="app-fixed-bar bottom-0 z-30 bg-white shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(12px,env(safe-area-inset-bottom))] flex items-center gap-[8px]">
+      {/* Fixed Bottom Action Bar */}
+      <div className="app-fixed-bar bottom-0 z-30 bg-card shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(12px,env(safe-area-inset-bottom))] flex items-center gap-[8px]">
         <button
           type="button"
           onClick={handleConfirm}
-          className="h-[48px] px-[16px] rounded-[8px] border border-[#C7C7C7] bg-white text-[#1A1A1A] text-[14px] leading-[20px] font-bold flex items-center justify-center active:bg-[#F7F7F7] shrink-0"
+          className="h-[48px] px-[16px] rounded-btn border border-[#C7C7C7] bg-card text-[#1A1A1A] text-[14px] leading-[20px] font-bold flex items-center justify-center active:bg-subtle shrink-0"
         >
-          Confirm
+          {t('Confirm')}
         </button>
         <button
           type="button"
           onClick={handleMoveCheckedToCart}
-          className="flex-1 h-[48px] rounded-[8px] bg-[#E40032] text-white text-[15px] leading-[22px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
+          className="flex-1 h-[48px] rounded-btn bg-brand text-on-brand text-[15px] leading-[22px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
         >
-          Add Checked to Cart{checkedCount > 0 ? ` (${checkedCount})` : ''}
+          {t('Add Checked to Cart')}
+          {checkedCount > 0 ? ` (${checkedCount})` : ''}
         </button>
       </div>
     </div>

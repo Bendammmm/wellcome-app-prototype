@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { PRODUCTS, SEARCH_ASSETS } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
+import { BrandIcon } from '../../components/shared/BrandIcon';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { FilterDrawer, productMatchesFilterOption } from './FilterDrawer';
 import { getThemeTokens } from '../../theme/themeConfig';
-import { tc } from '../../i18n/mpTc';
+import { tc, useI18n } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 
 type SortMode = 'relevance' | 'sales' | 'price_asc' | 'price_desc';
@@ -93,9 +94,10 @@ export const SearchResultsPage: React.FC = () => {
   const showToast = useAppStore((s) => s.showToast);
   const appTheme = useAppStore((s) => s.appTheme);
   const t = getThemeTokens(appTheme);
+  const { isTc } = useI18n();
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 
-  const mpActiveColor = t.isMpOpt1 ? t.accentBlue : t.primary;
+  const activeColor = t.isMpOpt1 ? t.accentBlue : t.primary;
   const mpHeadingStyle = t.isMp
     ? { fontFamily: t.headingFont, color: t.headingColor, fontWeight: 600 }
     : undefined;
@@ -239,13 +241,6 @@ export const SearchResultsPage: React.FC = () => {
     [youMayLikeProducts, resultPages]
   );
 
-  const priceSortIcon =
-    sortMode === 'price_asc'
-      ? SEARCH_ASSETS.sortPriceAsc
-      : sortMode === 'price_desc'
-        ? SEARCH_ASSETS.sortPriceDesc
-        : SEARCH_ASSETS.sortPrice;
-
   return (
     <div className="min-h-dvh pb-[36px]" style={{ backgroundColor: t.canvasBg }}>
       {/* Sticky Header: Navigation search bar + Filter bar (Figma 8506:261799 + Sticky note 8506:261761) */}
@@ -258,32 +253,22 @@ export const SearchResultsPage: React.FC = () => {
           <button
             type="button"
             onClick={goBack}
-            aria-label="Back"
+            aria-label={tc('Back', isTc)}
             className="w-[36px] h-[40px] flex items-center justify-center shrink-0"
           >
-            <img
-              src={SEARCH_ASSETS.chevronLeft}
-              alt=""
-              className="w-[28px] h-[28px] object-contain"
-            />
+            <BrandIcon name="chevron-left" size={28} color="#1A1A1A" />
           </button>
 
           <div
-            className={`flex-1 h-[36px] bg-white border border-[#E0E0E0] flex items-center pl-[12px] pr-[8px] gap-[8px] min-w-0 ${
-              t.isMp ? 'rounded-none' : 'rounded-[8px]'
-            }`}
+            className="flex-1 h-[36px] bg-white border border-default rounded-input flex items-center pl-[12px] pr-[8px] gap-[8px] min-w-0"
           >
-            <img
-              src={t.isMp ? t.icons.search : SEARCH_ASSETS.search}
-              alt=""
-              className="w-[16px] h-[16px] shrink-0 object-contain"
-            />
+            <BrandIcon name="search" size={16} color="#1A1A1A" />
             <input
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder={tc('Search products', t.isTc)}
-              aria-label="Search products"
+              placeholder={tc('Search products', isTc)}
+              aria-label={tc('Search products', isTc)}
               className="flex-1 min-w-0 bg-transparent text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] outline-none"
             />
             {inputValue.length > 0 && (
@@ -304,28 +289,26 @@ export const SearchResultsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('cart')}
-            aria-label="Cart"
+            aria-label={tc('Cart', isTc)}
             className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
           >
-            <img
-              src={t.isMp ? t.icons.tabCart : SEARCH_ASSETS.cartEntry}
-              alt=""
-              className={t.isMp ? 'w-[22px] h-[22px] object-contain' : 'w-[28px] h-[28px] object-contain'}
-              style={t.isMp ? { filter: 'brightness(0)' } : undefined}
-            />
+            <BrandIcon name="tab-cart" size={24} color="#1A1A1A" />
             {cartCount > 0 && (
-              <span className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full bg-[#FFCF00] border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center">
+              <span
+                className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center"
+                style={{ backgroundColor: 'var(--color-accent-gold)' }}
+              >
                 {cartCount > 99 ? '99+' : cartCount}
               </span>
             )}
           </button>
         </form>
 
-        {/* Filter Bar (Figma 7567:44343..7569:127186) */}
+        {/* Filter Bar */}
         {showFilterBar && (
           <div
             className={`h-[40px] bg-white flex items-center transition-colors ${
-              scrolled ? 'border-b border-[#E0E0E0]' : ''
+              scrolled ? 'border-b border-default' : ''
             }`}
           >
             <div className="flex-1 h-full flex items-center px-[8px]">
@@ -335,13 +318,9 @@ export const SearchResultsPage: React.FC = () => {
                 className={`h-[40px] px-[8px] flex items-center justify-center text-[14px] leading-[20px] whitespace-nowrap ${
                   sortMode === 'relevance' ? 'font-semibold' : 'font-normal text-[#1A1A1A]'
                 }`}
-                style={
-                  sortMode === 'relevance'
-                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
-                    : undefined
-                }
+                style={sortMode === 'relevance' ? { color: activeColor } : undefined}
               >
-                {tc('Relevance', t.isTc)}
+                {tc('Relevance', isTc)}
               </button>
 
               <button
@@ -350,13 +329,9 @@ export const SearchResultsPage: React.FC = () => {
                 className={`h-[40px] px-[8px] flex items-center justify-center text-[14px] leading-[20px] whitespace-nowrap ${
                   sortMode === 'sales' ? 'font-semibold' : 'font-normal text-[#1A1A1A]'
                 }`}
-                style={
-                  sortMode === 'sales'
-                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
-                    : undefined
-                }
+                style={sortMode === 'sales' ? { color: activeColor } : undefined}
               >
-                {tc('Sales', t.isTc)}
+                {tc('Sales', isTc)}
               </button>
 
               <button
@@ -369,72 +344,53 @@ export const SearchResultsPage: React.FC = () => {
                 }`}
                 style={
                   sortMode === 'price_asc' || sortMode === 'price_desc'
-                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
+                    ? { color: activeColor }
                     : undefined
                 }
               >
-                <span>{tc('Price', t.isTc)}</span>
-                {t.isMp ? (
-                  <span className="inline-flex flex-col -space-y-[4px] ml-[1px]">
-                    <ChevronUp
-                      className="w-[10px] h-[10px]"
-                      strokeWidth={2.4}
-                      style={{
-                        color: sortMode === 'price_asc' ? mpActiveColor : '#B8B8B8',
-                      }}
-                    />
-                    <ChevronDown
-                      className="w-[10px] h-[10px]"
-                      strokeWidth={2.4}
-                      style={{
-                        color: sortMode === 'price_desc' ? mpActiveColor : '#B8B8B8',
-                      }}
-                    />
-                  </span>
-                ) : (
-                  <img
-                    src={priceSortIcon}
-                    alt=""
-                    className="w-[14px] h-[14px] object-contain"
+                <span>{tc('Price', isTc)}</span>
+                <span className="inline-flex flex-col -space-y-[4px] ml-[1px]">
+                  <ChevronUp
+                    className="w-[10px] h-[10px]"
+                    strokeWidth={2.4}
+                    style={{
+                      color: sortMode === 'price_asc' ? activeColor : '#B8B8B8',
+                    }}
                   />
-                )}
+                  <ChevronDown
+                    className="w-[10px] h-[10px]"
+                    strokeWidth={2.4}
+                    style={{
+                      color: sortMode === 'price_desc' ? activeColor : '#B8B8B8',
+                    }}
+                  />
+                </span>
               </button>
             </div>
 
             <button
               type="button"
-              onClick={() => {
-                if (t.isMp) {
-                  showToast('该功能暂未实现');
-                  return;
-                }
-                setFilterDrawerOpen(true);
-              }}
+              onClick={() => setFilterDrawerOpen(true)}
               className="w-[84px] h-[40px] px-[8px] flex items-center justify-center gap-[2px] shrink-0"
             >
-              <img
-                src={
-                  activeDrawerFilterCount > 0 && !t.isMp
-                    ? SEARCH_ASSETS.filterActive
-                    : SEARCH_ASSETS.filter
-                }
-                alt=""
-                className="w-[16px] h-[16px] object-contain shrink-0"
+              <BrandIcon
+                name="filter"
+                size={16}
+                color={activeDrawerFilterCount > 0 ? activeColor : '#1A1A1A'}
               />
               <span
                 className={`text-[14px] leading-[20px] font-normal whitespace-nowrap ${
                   activeDrawerFilterCount > 0 ? '' : 'text-[#1A1A1A]'
                 }`}
-                style={
-                  activeDrawerFilterCount > 0
-                    ? { color: t.isMp ? mpActiveColor : '#E40032' }
-                    : undefined
-                }
+                style={activeDrawerFilterCount > 0 ? { color: activeColor } : undefined}
               >
-                {tc('Filter', t.isTc)}
+                {tc('Filter', isTc)}
               </span>
               {activeDrawerFilterCount > 0 && (
-                <span className="min-w-[14px] h-[14px] px-[2px] rounded-full bg-[#FFCF00] border border-white text-[8px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center shrink-0">
+                <span
+                  className="min-w-[14px] h-[14px] px-[2px] rounded-full border border-white text-[8px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: 'var(--color-accent-gold)' }}
+                >
                   {activeDrawerFilterCount}
                 </span>
               )}
@@ -460,14 +416,14 @@ export const SearchResultsPage: React.FC = () => {
                   className="flex flex-col items-center gap-[2px] shrink-0"
                 >
                   <div
-                    className={`relative w-[64px] h-[64px] bg-white overflow-hidden border transition-colors ${
-                      t.isMp ? 'rounded-none' : 'rounded-[4px]'
-                    } ${!selected ? 'border-transparent' : ''}`}
+                    className={`relative w-[64px] h-[64px] bg-white overflow-hidden border rounded-sm-token transition-colors ${
+                      !selected ? 'border-transparent' : ''
+                    }`}
                     style={
                       selected
                         ? {
-                            borderColor: t.isMp ? mpActiveColor : '#E40032',
-                            backgroundColor: t.isMp ? t.primarySoftBg : '#FFF6F5',
+                            borderColor: activeColor,
+                            backgroundColor: 'var(--color-brand-50)',
                           }
                         : undefined
                     }
@@ -482,13 +438,9 @@ export const SearchResultsPage: React.FC = () => {
                     className={`py-[4px] text-[10px] leading-[14px] whitespace-nowrap ${
                       selected ? 'font-semibold' : 'font-medium text-[#1A1A1A]'
                     }`}
-                    style={
-                      selected
-                        ? { color: t.isMp ? mpActiveColor : '#E40032' }
-                        : undefined
-                    }
+                    style={selected ? { color: activeColor } : undefined}
                   >
-                    {tc(qf.label, t.isTc)}
+                    {tc(qf.label, isTc)}
                   </span>
                 </button>
               );
@@ -525,7 +477,7 @@ export const SearchResultsPage: React.FC = () => {
                         className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
                         style={mpHeadingStyle}
                       >
-                        {tc('Do you mean...', t.isTc)}
+                        {tc('Do you mean...', isTc)}
                       </h3>
                     </div>
                     <div className="flex flex-col items-start gap-[8px]">
@@ -534,11 +486,9 @@ export const SearchResultsPage: React.FC = () => {
                           key={item.term}
                           type="button"
                           onClick={() => submitSearch(item.term)}
-                          className={`h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] text-[#1A1A1A] flex items-center justify-center active:bg-[#EAEAEA] transition-colors ${
-                            t.isMp ? 'bg-[#F7F5F0]' : 'bg-[#F7F7F7]'
-                          }`}
+                          className="h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] text-[#1A1A1A] flex items-center justify-center active:bg-[#EAEAEA] transition-colors bg-subtle"
                         >
-                          {t.isTc ? (
+                          {isTc ? (
                             <span>{tc(item.term, true)}</span>
                           ) : item.boldPart ? (
                             item.boldFirst ? (
@@ -567,11 +517,11 @@ export const SearchResultsPage: React.FC = () => {
               </div>
             </div>
             <div ref={resultsSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
-              Loading more products…
+              {tc('Loading more products…', isTc)}
             </div>
           </>
         ) : (
-          /* Empty State + You May Like (Figma 5923:77223) */
+          /* Empty State + You May Like */
           <div className="flex flex-col items-center">
             <section className="w-full py-[24px] flex items-center justify-center">
               <div className="w-[240px] flex flex-col items-center justify-center gap-[16px] text-center">
@@ -589,29 +539,21 @@ export const SearchResultsPage: React.FC = () => {
                     className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
                     style={mpHeadingStyle}
                   >
-                    {tc("Can't find it? Tell us what you need.", t.isTc)}
+                    {tc("Can't find it? Tell us what you need.", isTc)}
                   </h2>
                   <p className="text-[12px] leading-[16px] font-normal text-[#969696]">
-                    {tc("Tell us what you'd like to buy, and we'll see if we can bring it to our store.", t.isTc)}
+                    {tc("Tell us what you'd like to buy, and we'll see if we can bring it to our store.", isTc)}
                   </p>
                 </div>
                 <div className="flex flex-col items-center gap-[8px]">
                   <button
                     type="button"
                     onClick={() =>
-                      showToast(
-                        t.isMp
-                          ? '该功能暂未实现'
-                          : "Thanks! We've logged your product request."
-                      )
+                      showToast(tc("Thanks! We've logged your product request.", isTc))
                     }
-                    className="h-[32px] px-[12px] text-white text-[12px] leading-[16px] font-semibold flex items-center justify-center active:opacity-90"
-                    style={{
-                      backgroundColor: t.isMp ? t.primary : '#E40032',
-                      borderRadius: t.isMp ? t.ctaRadius : '4px',
-                    }}
+                    className="h-[32px] px-[12px] bg-brand text-on-brand rounded-sm-token text-[12px] leading-[16px] font-semibold flex items-center justify-center active:opacity-90"
                   >
-                    {tc('Contact Us', t.isTc)}
+                    {tc('Contact Us', isTc)}
                   </button>
                   {(activeQuickFilter || activeDrawerFilterCount > 0) && (
                     <button
@@ -621,23 +563,23 @@ export const SearchResultsPage: React.FC = () => {
                         setSelectedFilters({});
                       }}
                       className="text-[12px] leading-[16px] font-semibold underline"
-                      style={{ color: t.isMp ? mpActiveColor : '#E40032' }}
+                      style={{ color: activeColor }}
                     >
-                      {tc('Clear active filters', t.isTc)}
+                      {tc('Clear active filters', isTc)}
                     </button>
                   )}
                 </div>
               </div>
             </section>
 
-            {/* You May Like 2-Column Adaptive Infinite Waterfall (Figma 5923:79481) */}
+            {/* You May Like 2-Column Adaptive Infinite Waterfall */}
             <section className="w-full px-[8px] flex flex-col gap-[8px]">
               <div className="px-[8px] py-[12px]">
                 <h2
                   className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
                   style={mpHeadingStyle}
                 >
-                  {tc('You May Like', t.isTc)}
+                  {tc('You May Like', isTc)}
                 </h2>
               </div>
               <div className="flex gap-[8px] items-start">
@@ -657,7 +599,7 @@ export const SearchResultsPage: React.FC = () => {
                 </div>
               </div>
               <div ref={resultsSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
-                Loading more picks…
+                {tc('Loading more picks…', isTc)}
               </div>
             </section>
           </div>

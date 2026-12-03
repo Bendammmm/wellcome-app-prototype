@@ -1,24 +1,13 @@
 import React from 'react';
-import { ASSETS, ICONS, PRODUCTS } from '../../data/catalog';
+import { ASSETS, PRODUCTS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
+import { useI18n } from '../../i18n/mpTc';
 import { AppTabBar } from '../../components/shared/AppTabBar';
+import { BrandIcon, type BrandIconName } from '../../components/shared/BrandIcon';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
 
-const ME_ASSETS = {
-  qrYuu: '/assets/figma/me/qr-yuu.png',
-  settings: '/assets/figma/me/settings.svg',
-  wallet: '/assets/figma/me/wallet.svg',
-  truck: '/assets/figma/me/truck.svg',
-  package: '/assets/figma/me/package.svg',
-  toReview: '/assets/figma/me/to-review.svg',
-  refund: '/assets/figma/me/refund.svg',
-  creditCard: '/assets/figma/me/credit-card.svg',
-  heart: '/assets/figma/me/heart.svg',
-  helpAgent: '/assets/figma/me/help-agent.svg',
-  survey: '/assets/figma/me/survey.svg',
-  searchRed: '/assets/figma/me/search-red.svg',
-};
+const ME_QR_ASSET = '/assets/figma/me/qr-yuu.png';
 
 export const MePage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
@@ -31,6 +20,7 @@ export const MePage: React.FC = () => {
   const orders = useAppStore((s) => s.orders);
   const refunds = useAppStore((s) => s.refunds);
   const showToast = useAppStore((s) => s.showToast);
+  const { isTc, t } = useI18n();
 
   const isSignedIn = Boolean(authUser);
   const displayName = authUser?.name || userProfile.name || 'Lucy';
@@ -60,28 +50,33 @@ export const MePage: React.FC = () => {
     )
   );
 
-  const orderStatusShortcuts = [
+  const orderStatusShortcuts: {
+    label: string;
+    icon: BrandIconName;
+    badge: number;
+    onClick: () => void;
+  }[] = [
     {
       label: 'To Pay',
-      icon: ME_ASSETS.wallet,
+      icon: 'wallet',
       badge: toPayCount,
       onClick: () => navigate('order-list'),
     },
     {
       label: 'To Ship',
-      icon: ME_ASSETS.truck,
+      icon: 'truck',
       badge: toShipCount,
       onClick: () => navigate('order-list'),
     },
     {
       label: 'To Receive',
-      icon: ME_ASSETS.package,
+      icon: 'package',
       badge: toReceiveCount,
       onClick: () => navigate('order-list'),
     },
     {
       label: 'To Review',
-      icon: ME_ASSETS.toReview,
+      icon: 'to-review',
       badge: toReviewCount,
       onClick: () => {
         if (unreviewedOrders[0]) {
@@ -93,7 +88,7 @@ export const MePage: React.FC = () => {
     },
     {
       label: 'Refund',
-      icon: ME_ASSETS.refund,
+      icon: 'refund',
       badge: refundCount,
       onClick: () => {
         if (refunds[0]) {
@@ -105,20 +100,53 @@ export const MePage: React.FC = () => {
     },
   ];
 
+  const quickServices: {
+    label: string;
+    icon: BrandIconName;
+    badge?: number;
+    onClick: () => void;
+  }[] = [
+    { label: 'My Card', icon: 'credit-card', onClick: () => navigate('yuu-id') },
+    {
+      label: 'My list',
+      icon: 'heart-outline',
+      badge: shoppingList.length,
+      onClick: () => navigate('shopping-list'),
+    },
+    {
+      label: 'Help Center',
+      icon: 'help-agent',
+      onClick: () => navigate('in-store'),
+    },
+    {
+      label: 'Survey',
+      icon: 'survey',
+      onClick: () => {
+        if (unreviewedOrders[0]) {
+          openFeedbackForOrder(unreviewedOrders[0].id);
+        } else {
+          navigate('feedback');
+        }
+      },
+    },
+  ];
+
   return (
-    <div className="min-h-dvh bg-[#F7F7F7] pb-[118px]">
-      {/* Top Navigation Bar (Figma 6860:81578 — exact 48px row) */}
-      <header className="sticky top-0 z-30 bg-[#F7F7F7]/95 backdrop-blur-xs pt-[env(safe-area-inset-top)]">
+    <div className="min-h-dvh bg-canvas pb-[118px]">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs pt-[env(safe-area-inset-top)]">
         <div className="h-[48px] px-[12px] flex items-center justify-between">
           <div className="w-[36px]" />
-          <h1 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">Me</h1>
+          <h1 className="text-[16px] leading-[24px] font-bold text-heading font-heading">
+            {t('Me')}
+          </h1>
           <button
             type="button"
             onClick={() => navigate('login')}
-            aria-label="Settings"
+            aria-label={t('Settings')}
             className="w-[36px] h-[36px] flex items-center justify-center active:opacity-70"
           >
-            <img src={ME_ASSETS.settings} alt="Settings" className="w-[24px] h-[24px] object-contain" />
+            <BrandIcon name="settings" size={24} color="var(--color-icon-primary)" />
           </button>
         </div>
       </header>
@@ -129,13 +157,13 @@ export const MePage: React.FC = () => {
           <div className="space-y-[10px] min-w-0">
             {isSignedIn ? (
               <>
-                <h2 className="text-[18px] leading-[24px] font-bold text-[#1A1A1A] truncate">
-                  Hello {displayName}
+                <h2 className="text-[18px] leading-[24px] font-bold text-heading font-heading truncate">
+                  {isTc ? `你好，${displayName}` : `Hello ${displayName}`}
                 </h2>
                 <button
                   type="button"
                   onClick={() => navigate('yuu-id')}
-                  className="inline-flex items-center gap-[6px] bg-white rounded-[8px] px-[10px] py-[6px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-transform"
+                  className="inline-flex items-center gap-[6px] bg-card rounded-card px-[10px] py-[6px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-transform"
                 >
                   <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A] tabular-nums">
                     {yuuPointsFormatted}
@@ -147,20 +175,18 @@ export const MePage: React.FC = () => {
                 </button>
               </>
             ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => navigate('login')}
-                  className="text-left group"
-                >
-                  <h2 className="text-[18px] leading-[24px] font-bold text-[#E40032] group-active:opacity-75">
-                    Sign in / Register ›
-                  </h2>
-                  <p className="text-[12px] leading-[16px] text-[#666666] mt-[2px]">
-                    Link your yuu ID to earn points &amp; track orders
-                  </p>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => navigate('login')}
+                className="text-left group"
+              >
+                <h2 className="text-[18px] leading-[24px] font-bold text-brand font-heading group-active:opacity-75">
+                  {t('Sign in / Register ›')}
+                </h2>
+                <p className="text-[12px] leading-[16px] text-[#666666] mt-[2px]">
+                  {t('Link your yuu ID to earn points & track orders')}
+                </p>
+              </button>
             )}
           </div>
 
@@ -169,16 +195,16 @@ export const MePage: React.FC = () => {
             onClick={() => navigate(isSignedIn ? 'yuu-id' : 'login')}
             className="flex flex-col items-center gap-[4px] shrink-0 active:opacity-80"
           >
-            <div className="w-[82px] h-[82px] rounded-[8px] bg-white p-[4px] shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
+            <div className="w-[82px] h-[82px] rounded-card bg-card p-[4px] shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
               <img
-                src={ME_ASSETS.qrYuu}
+                src={ME_QR_ASSET}
                 alt="yuu QR"
                 className="w-full h-full object-contain"
               />
             </div>
             <span className="inline-flex items-center gap-[3px] text-[11px] leading-[14px] text-[#3D3D3D]">
-              <img src={ME_ASSETS.searchRed} alt="" className="w-[12px] h-[12px] object-contain" />
-              Details
+              <BrandIcon name="search" size={12} color="var(--color-brand-primary)" />
+              {t('Details')}
             </span>
           </button>
         </section>
@@ -194,30 +220,40 @@ export const MePage: React.FC = () => {
             <button
               key={stat.label}
               type="button"
-              onClick={() => showToast(`${stat.label}: ${stat.count} available`)}
+              onClick={() =>
+                showToast(
+                  isTc
+                    ? `${t(stat.label)}：尚有 ${stat.count} 張可用`
+                    : `${stat.label}: ${stat.count} available`
+                )
+              }
               className="flex flex-col items-center text-center gap-[2px] active:opacity-75"
             >
               <span className="text-[15px] leading-[20px] font-bold text-[#1A1A1A] tabular-nums">
                 {stat.count}
               </span>
-              <span className="text-[11px] leading-[14px] text-[#666666]">{stat.label}</span>
+              <span className="text-[11px] leading-[14px] text-[#666666]">
+                {t(stat.label)}
+              </span>
             </button>
           ))}
         </section>
 
-        {/* My Orders Card with Live Dynamic Status Badges */}
-        <section className="bg-white rounded-[12px] p-[12px] space-y-[12px]">
+        {/* My Orders Card with Dual-Brand Icons */}
+        <section className="bg-card rounded-card p-[12px] space-y-[12px]">
           <div className="flex items-center justify-between">
-            <h3 className="text-[15px] leading-[20px] font-bold text-[#1A1A1A]">
-              My Orders
+            <h3 className="text-[15px] leading-[20px] font-bold text-heading font-heading">
+              {t('My Orders')}
             </h3>
             <button
               type="button"
               onClick={() => navigate('order-list')}
               className="inline-flex items-center gap-[2px] text-[12px] leading-[16px] text-[#666666]"
             >
-              <span>View All ({orders.length})</span>
-              <img src={ICONS.chevronRight} alt="" className="w-[14px] h-[14px] object-contain" />
+              <span>
+                {t('View All')} ({orders.length})
+              </span>
+              <BrandIcon name="chevron-right" size={14} color="#666666" />
             </button>
           </div>
 
@@ -230,19 +266,15 @@ export const MePage: React.FC = () => {
                 className="flex flex-col items-center gap-[6px] py-[4px] active:opacity-75"
               >
                 <div className="relative">
-                  <img
-                    src={item.icon}
-                    alt={item.label}
-                    className="w-[24px] h-[24px] object-contain"
-                  />
+                  <BrandIcon name={item.icon} size={24} color="var(--color-icon-primary)" />
                   {item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-[4px] rounded-full bg-[#E40032] text-white text-[9px] leading-none font-bold flex items-center justify-center tabular-nums shadow-xs">
+                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-[4px] rounded-full bg-brand text-on-brand text-[9px] leading-none font-bold flex items-center justify-center tabular-nums shadow-xs">
                       {item.badge}
                     </span>
                   )}
                 </div>
                 <span className="text-[11px] leading-[14px] text-[#3D3D3D] whitespace-nowrap">
-                  {item.label}
+                  {t(item.label)}
                 </span>
               </button>
             ))}
@@ -250,33 +282,9 @@ export const MePage: React.FC = () => {
         </section>
 
         {/* Quick Services Card */}
-        <section className="bg-white rounded-[12px] p-[12px]">
+        <section className="bg-card rounded-card p-[12px]">
           <div className="grid grid-cols-4 gap-[4px]">
-            {[
-              { label: 'My Card', icon: ME_ASSETS.creditCard, onClick: () => navigate('yuu-id') },
-              {
-                label: 'My list',
-                icon: ME_ASSETS.heart,
-                badge: shoppingList.length,
-                onClick: () => navigate('shopping-list'),
-              },
-              {
-                label: 'Help Center',
-                icon: ME_ASSETS.helpAgent,
-                onClick: () => navigate('in-store'),
-              },
-              {
-                label: 'Survey',
-                icon: ME_ASSETS.survey,
-                onClick: () => {
-                  if (unreviewedOrders[0]) {
-                    openFeedbackForOrder(unreviewedOrders[0].id);
-                  } else {
-                    navigate('feedback');
-                  }
-                },
-              },
-            ].map((srv) => (
+            {quickServices.map((srv) => (
               <button
                 key={srv.label}
                 type="button"
@@ -284,15 +292,15 @@ export const MePage: React.FC = () => {
                 className="flex flex-col items-center gap-[6px] py-[4px] relative active:opacity-75"
               >
                 <div className="relative">
-                  <img src={srv.icon} alt={srv.label} className="w-[24px] h-[24px] object-contain" />
+                  <BrandIcon name={srv.icon} size={24} color="var(--color-icon-primary)" />
                   {srv.badge !== undefined && srv.badge > 0 && (
-                    <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#E40032] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
+                    <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-brand text-on-brand text-[9px] font-bold flex items-center justify-center tabular-nums">
                       {srv.badge}
                     </span>
                   )}
                 </div>
                 <span className="text-[11px] leading-[14px] text-[#3D3D3D] whitespace-nowrap">
-                  {srv.label}
+                  {t(srv.label)}
                 </span>
               </button>
             ))}
@@ -301,8 +309,8 @@ export const MePage: React.FC = () => {
 
         {/* You May Like 2-Column Adaptive Waterfall */}
         <section className="pt-[4px]">
-          <h3 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] mb-[10px]">
-            You May Like
+          <h3 className="text-[16px] leading-[24px] font-bold text-heading font-heading mb-[10px]">
+            {t('You May Like')}
           </h3>
           <div className="flex gap-[8px] items-start">
             <div className="flex-1 min-w-0 flex flex-col gap-[8px]">

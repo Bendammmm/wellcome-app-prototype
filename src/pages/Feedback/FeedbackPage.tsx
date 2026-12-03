@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
-import { getProductById, ICONS } from '../../data/catalog';
+import { BrandIcon } from '../../components/shared/BrandIcon';
+import { getProductById } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import type { OrderRecord } from '../../types';
 import { FEEDBACK_ASSETS } from './feedbackAssets';
+import { useI18n } from '../../i18n';
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Poor',
@@ -63,9 +65,10 @@ function buildProductFeedbackDrafts(order: OrderRecord): ProductFeedbackDraft[] 
 interface StarRowProps {
   value: number;
   onChange: (next: number) => void;
+  t: (text: string) => string;
 }
 
-const StarRow: React.FC<StarRowProps> = ({ value, onChange }) => (
+const StarRow: React.FC<StarRowProps> = ({ value, onChange, t }) => (
   <div className="flex items-center gap-[8px]">
     {[1, 2, 3, 4, 5].map((star) => (
       <button
@@ -76,24 +79,25 @@ const StarRow: React.FC<StarRowProps> = ({ value, onChange }) => (
           e.stopPropagation();
           onChange(star);
         }}
-        className="w-[24px] h-[24px] shrink-0 active:scale-90 transition-transform"
+        className="w-[24px] h-[24px] shrink-0 flex items-center justify-center active:scale-90 transition-transform"
       >
-        <img
-          src={star <= value ? FEEDBACK_ASSETS.starFilled : FEEDBACK_ASSETS.starEmpty}
-          alt=""
-          className="w-[24px] h-[24px] object-contain"
+        <BrandIcon
+          name="star-solid"
+          size={22}
+          color={star <= value ? '#F59E0B' : '#E0E0E0'}
         />
       </button>
     ))}
     {value > 0 && (
       <span className="text-[12px] leading-[16px] text-[#3D3D3D] whitespace-nowrap">
-        {RATING_LABELS[value]}
+        {t(RATING_LABELS[value])}
       </span>
     )}
   </div>
 );
 
 export const FeedbackPage: React.FC = () => {
+  const { isTc, isMp, t } = useI18n();
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const openOrderDetail = useAppStore((s) => s.openOrderDetail);
@@ -134,7 +138,7 @@ export const FeedbackPage: React.FC = () => {
         selectedTags: p.selectedTags.length > 0 ? p.selectedTags : [p.tags[0]],
       }))
     );
-    showToast('All order & product ratings set to 5 stars!');
+    showToast(t('All order & product ratings set to 5 stars!'));
   };
 
   const handleProductRate = (id: string, rating: number) => {
@@ -159,7 +163,7 @@ export const FeedbackPage: React.FC = () => {
         return {
           ...p,
           selectedTags: exists
-            ? p.selectedTags.filter((t) => t !== tag)
+            ? p.selectedTags.filter((tg) => tg !== tag)
             : [...p.selectedTags, tag],
         };
       })
@@ -177,7 +181,7 @@ export const FeedbackPage: React.FC = () => {
       prev.map((p) => {
         if (p.id !== id) return p;
         if (p.photos.length >= 9) {
-          showToast('Maximum 9 images per product');
+          showToast(t('Maximum 9 images per product'));
           return p;
         }
         return {
@@ -200,11 +204,11 @@ export const FeedbackPage: React.FC = () => {
 
   const handleSubmit = () => {
     if (!targetOrder) {
-      showToast('No order available to review');
+      showToast(t('No order available to review'));
       return;
     }
     if (overallRating === 0) {
-      showToast('Please rate your overall satisfaction first');
+      showToast(t('Please rate your overall satisfaction first'));
       return;
     }
 
@@ -235,8 +239,8 @@ export const FeedbackPage: React.FC = () => {
 
   if (!targetOrder) {
     return (
-      <div className="min-h-dvh bg-[#F5F5F5] flex flex-col">
-        <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)] border-b border-[#EFEFEF]">
+      <div className="min-h-dvh bg-canvas flex flex-col">
+        <header className="sticky top-0 z-20 bg-card pt-[env(safe-area-inset-top)] border-b border-[#EFEFEF]">
           <div className="h-[48px] px-[16px] flex items-center">
             <button
               type="button"
@@ -244,27 +248,23 @@ export const FeedbackPage: React.FC = () => {
               onClick={goBack}
               className="w-[32px] h-[32px] flex items-center justify-center rounded-full shrink-0"
             >
-              <img
-                src={FEEDBACK_ASSETS.chevronLeft}
-                alt=""
-                className="w-[32px] h-[32px] object-contain"
-              />
+              <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
             </button>
-            <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-black pr-[32px]">
-              Feedback
+            <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading pr-[32px]">
+              {t('Feedback')}
             </h1>
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-4">
           <p className="text-[14px] text-[#666666]">
-            Place an order first to share feedback and earn yuu points.
+            {t('Place an order first to share feedback and earn yuu points.')}
           </p>
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="h-[40px] px-6 rounded-[8px] bg-[#E40032] text-white text-[14px] font-bold"
+            className="h-[40px] px-6 rounded-btn bg-brand text-on-brand text-[14px] font-bold"
           >
-            Start Shopping
+            {t('Start Shopping')}
           </button>
         </div>
       </div>
@@ -273,64 +273,62 @@ export const FeedbackPage: React.FC = () => {
 
   const isDelivery =
     targetOrder.channel === 'online' && targetOrder.fulfillmentMode === 'delivery';
-  const fulfillmentText =
+  const fulfillmentText = t(
     targetOrder.channel === 'instore'
       ? 'In-store'
       : isDelivery
         ? 'Home Delivery'
-        : 'Click & collect';
+        : 'Click & collect'
+  );
 
   return (
-    <div className="min-h-dvh bg-[#F5F5F5] pb-[118px] flex flex-col">
+    <div className="min-h-dvh bg-canvas pb-[118px] flex flex-col">
       {/* Top White Navigation Bar */}
-      <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-20 bg-card pt-[env(safe-area-inset-top)]">
         <div className="h-[48px] px-[16px] flex items-center">
           <button
             type="button"
             aria-label="Go back"
             onClick={goBack}
-            className="w-[32px] h-[32px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
+            className="w-[32px] h-[32px] flex items-center justify-center rounded-full active:bg-subtle shrink-0"
           >
-            <img
-              src={FEEDBACK_ASSETS.chevronLeft}
-              alt=""
-              className="w-[32px] h-[32px] object-contain"
-            />
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-black pr-[32px]">
-            Feedback
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading pr-[32px]">
+            {t('Feedback')}
           </h1>
         </div>
       </header>
 
       {/* Order Info Row */}
-      <div className="bg-white px-[20px] py-[12px] flex items-center justify-between">
-        <div className="bg-[#F7F7F7] px-[8px] py-[4px] rounded-[4px] flex items-center gap-[4px]">
-          <img
-            src={isDelivery ? ICONS.truckRed : FEEDBACK_ASSETS.fulfillmentBag}
-            alt=""
-            className="w-[16px] h-[16px] object-contain shrink-0"
+      <div className="bg-card px-[20px] py-[12px] flex items-center justify-between">
+        <div className="bg-subtle px-[8px] py-[4px] rounded-xs-token flex items-center gap-[4px]">
+          <BrandIcon
+            name={isDelivery ? 'truck' : 'cnc-bag'}
+            size={15}
+            color="var(--color-brand-primary)"
+            className="shrink-0"
           />
           <span className="text-[12px] leading-[16px] text-[#1A1A1A]">
             {fulfillmentText}
           </span>
         </div>
         <div className="flex items-center gap-[4px] text-[12px] leading-[16px] text-[#3D3D3D]">
-          <span>Order No:</span>
+          <span>{t('Order No:')}</span>
           <span className="tabular-nums font-medium">{targetOrder.id}</span>
         </div>
       </div>
 
-      {/* Yuu Points Reward Banner */}
+      {/* Yuu Points Reward Banner (yuu artwork preserved per spec) */}
       <div className="p-[8px]">
         <button
           type="button"
           onClick={() =>
-            showToast('Complete your order & product feedback to earn 50 yuu points!')
+            showToast(t('Complete your order & product feedback to earn 50 yuu points!'))
           }
-          className="w-full h-[52px] rounded-[12px] border-2 border-white bg-gradient-to-r from-white to-[#FFF6F5] relative overflow-hidden flex items-center pl-[104px] pr-[8px] text-left active:opacity-90"
+          className="w-full h-[52px] rounded-lg-token border-2 border-white bg-gradient-to-r from-white to-[var(--color-brand-primary-50)] relative overflow-hidden flex items-center pl-[104px] pr-[8px] text-left active:opacity-90"
         >
-          <div className="absolute left-px top-[-2px] w-[91px] h-[52px] rounded-[14px] overflow-hidden pointer-events-none">
+          <div className="absolute left-px top-[-2px] w-[91px] h-[52px] rounded-lg-token overflow-hidden pointer-events-none">
             <img
               src={FEEDBACK_ASSETS.yuuBannerArtwork}
               alt=""
@@ -339,61 +337,57 @@ export const FeedbackPage: React.FC = () => {
           </div>
           <div className="flex-1 min-w-0 flex flex-col">
             <span className="text-[12px] leading-[16px] text-[#1A1A1A]">
-              Share your feedback and earn
+              {t('Share your feedback and earn')}
             </span>
             <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
-              50 yuu points
+              {t('50 yuu points')}
             </span>
           </div>
-          <img
-            src={FEEDBACK_ASSETS.chevronRight}
-            alt=""
-            className="w-[16px] h-[16px] object-contain shrink-0"
-          />
+          <BrandIcon name="chevron-right" size={16} color="#666666" className="shrink-0" />
         </button>
       </div>
 
       {/* Order Feedback Section */}
       <section className="px-[8px] py-[8px] flex flex-col gap-[8px]">
         <div className="px-[12px] pt-[8px] pb-[4px] flex flex-col gap-[4px]">
-          <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-            Order Feedback
+          <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
+            {t('Order Feedback')}
           </h2>
           <p className="text-[12px] leading-[16px] text-[#666666]">
-            Rate the overall service of the order. Your feedback helps us improve our service.
+            {t('Rate the overall service of the order. Your feedback helps us improve our service.')}
           </p>
         </div>
 
-        <div className="bg-white rounded-[12px] px-[12px] py-[12px] flex flex-col gap-[16px]">
+        <div className="bg-card rounded-lg-token px-[12px] py-[12px] flex flex-col gap-[16px]">
           <div className="flex flex-col gap-[8px]">
             <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
-              Overall satisfaction
+              {t('Overall satisfaction')}
             </p>
-            <StarRow value={overallRating} onChange={setOverallRating} />
+            <StarRow value={overallRating} onChange={setOverallRating} t={t} />
           </div>
 
           <div className="flex flex-col gap-[8px]">
             <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
-              Delivery service
+              {t('Delivery service')}
             </p>
-            <StarRow value={deliveryRating} onChange={setDeliveryRating} />
+            <StarRow value={deliveryRating} onChange={setDeliveryRating} t={t} />
           </div>
 
           <div className="flex flex-col gap-[8px]">
             <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
-              Intact packaging
+              {t('Intact packaging')}
             </p>
-            <StarRow value={packagingRating} onChange={setPackagingRating} />
+            <StarRow value={packagingRating} onChange={setPackagingRating} t={t} />
           </div>
         </div>
       </section>
 
-      {/* Product Feedback Section (Real Order Line Items) */}
+      {/* Product Feedback Section */}
       <section className="px-[8px] py-[8px] flex flex-col gap-[8px]">
         <div className="px-[12px] pt-[8px] pb-[4px] flex items-center justify-between">
           <div className="flex items-center gap-[4px]">
-            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-              Product Feedback
+            <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
+              {t('Product Feedback')}
             </h2>
             <span className="text-[14px] leading-[20px] tabular-nums">
               <span className="text-[#1A1A1A]">{ratedProductCount}</span>
@@ -404,9 +398,9 @@ export const FeedbackPage: React.FC = () => {
           <button
             type="button"
             onClick={handleAllPraise}
-            className="bg-[#E40032] text-white h-[32px] px-[12px] rounded-[4px] text-[12px] leading-[16px] font-bold flex items-center justify-center active:opacity-90"
+            className="bg-brand text-on-brand h-[32px] px-[12px] rounded-btn text-[12px] leading-[16px] font-bold flex items-center justify-center active:opacity-90"
           >
-            All praise
+            {t('All praise')}
           </button>
         </div>
 
@@ -414,27 +408,28 @@ export const FeedbackPage: React.FC = () => {
           {products.map((prod) => (
             <div
               key={prod.id}
-              className="bg-white rounded-[8px] px-[12px] py-[12px] flex flex-col gap-[12px]"
+              className="bg-card rounded-card px-[12px] py-[12px] flex flex-col gap-[12px]"
             >
               {/* Product Header + Star Row */}
               <div
                 onClick={() => handleToggleExpand(prod.id)}
                 className="flex items-center gap-[9px] cursor-pointer"
               >
-                <div className="w-[64px] h-[64px] rounded-[10px] bg-white overflow-hidden shrink-0">
+                <div className="w-[64px] h-[64px] rounded-sm-token bg-white overflow-hidden shrink-0">
                   <img
                     src={prod.image}
-                    alt={prod.name}
+                    alt={t(prod.name)}
                     className="w-full h-full object-contain"
                   />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
                   <p className="text-[14px] leading-[20px] text-[#1A1A1A] truncate">
-                    {prod.name}
+                    {t(prod.name)}
                   </p>
                   <StarRow
                     value={prod.rating}
                     onChange={(r) => handleProductRate(prod.id, r)}
+                    t={t}
                   />
                 </div>
               </div>
@@ -450,13 +445,15 @@ export const FeedbackPage: React.FC = () => {
                           key={tag}
                           type="button"
                           onClick={() => handleToggleTag(prod.id, tag)}
-                          className={`h-[32px] min-w-[64px] px-[12px] rounded-full text-[12px] leading-[16px] transition-colors ${
+                          className={`h-[32px] min-w-[64px] px-[12px] ${
+                            isMp ? 'rounded-xs-token' : 'rounded-full'
+                          } text-[12px] leading-[16px] transition-colors ${
                             active
-                              ? 'bg-white border border-[#E40032] text-[#E40032] font-bold'
-                              : 'bg-[#F7F7F7] border border-transparent text-[#1A1A1A] font-normal'
+                              ? 'bg-brand-50 border border-brand text-brand font-bold'
+                              : 'bg-subtle border border-transparent text-[#1A1A1A] font-normal'
                           }`}
                         >
-                          {tag}
+                          {t(tag)}
                         </button>
                       );
                     })}
@@ -465,15 +462,15 @@ export const FeedbackPage: React.FC = () => {
                   <textarea
                     value={prod.comment}
                     onChange={(e) => handleCommentChange(prod.id, e.target.value)}
-                    placeholder="Share your feedback of the product"
-                    className="w-full h-[120px] rounded-[8px] border border-[#E0E0E0] bg-white px-[12px] py-[8px] text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#666666] resize-none outline-none focus:border-[#E40032]"
+                    placeholder={t('Share your feedback of the product')}
+                    className="w-full h-[120px] rounded-input border border-[#E0E0E0] bg-card px-[12px] py-[8px] text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#666666] resize-none outline-none focus:border-brand"
                   />
 
                   <div className="flex flex-wrap gap-[8px]">
                     {prod.photos.map((ph) => (
                       <div
                         key={ph.id}
-                        className="relative w-[78px] h-[78px] rounded-[10px] bg-white overflow-hidden shrink-0 border border-[#F0F0F0]"
+                        className="relative w-[78px] h-[78px] rounded-card bg-white overflow-hidden shrink-0 border border-[#F0F0F0]"
                       >
                         <img
                           src={ph.src}
@@ -484,13 +481,9 @@ export const FeedbackPage: React.FC = () => {
                           type="button"
                           aria-label="Remove photo"
                           onClick={() => handleRemovePhoto(prod.id, ph.id)}
-                          className="absolute right-[4px] top-[4px] w-[20px] h-[20px] active:scale-90"
+                          className="absolute right-[4px] top-[4px] w-[20px] h-[20px] rounded-full bg-[#1A1A1A]/70 flex items-center justify-center active:scale-90"
                         >
-                          <img
-                            src={FEEDBACK_ASSETS.removePhotoBtn}
-                            alt=""
-                            className="w-[20px] h-[20px] object-contain"
-                          />
+                          <BrandIcon name="close" size={12} color="#FFFFFF" />
                         </button>
                       </div>
                     ))}
@@ -499,15 +492,11 @@ export const FeedbackPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleAddPhoto(prod.id)}
-                        className="w-[82px] h-[82px] rounded-[8px] border border-[#E0E0E0] bg-white flex flex-col items-center justify-center gap-[2px] active:bg-[#FAFAFA]"
+                        className="w-[82px] h-[82px] rounded-card border border-[#E0E0E0] bg-card flex flex-col items-center justify-center gap-[2px] active:bg-subtle"
                       >
-                        <img
-                          src={FEEDBACK_ASSETS.addImagePlus}
-                          alt=""
-                          className="w-[24px] h-[24px] object-contain"
-                        />
+                        <BrandIcon name="plus" size={20} color="#666666" />
                         <span className="text-[12px] leading-[16px] font-semibold text-[#666666]">
-                          Add image
+                          {t('Add image')}
                         </span>
                         <span className="text-[10px] leading-[14px] text-[#666666]">
                           ({prod.photos.length}/9)
@@ -523,26 +512,26 @@ export const FeedbackPage: React.FC = () => {
       </section>
 
       {/* Fixed Bottom Sticky Footer */}
-      <div className="app-fixed-bar bottom-0 z-30 bg-white shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-[8px]">
+      <div className="app-fixed-bar bottom-0 z-30 bg-card shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-[8px]">
         <button
           type="button"
           onClick={handleSubmit}
-          className="w-full h-[48px] rounded-[8px] bg-[#E40032] text-white text-[16px] leading-[24px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
+          className="w-full h-[48px] rounded-btn bg-brand text-on-brand text-[16px] leading-[24px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
         >
-          Submit Feedback
+          {t('Submit Feedback')}
         </button>
         <button
           type="button"
           onClick={() => setAnonymous((prev) => !prev)}
-          className="flex items-center gap-[4px] self-start active:opacity-75"
+          className="flex items-center gap-[6px] self-start active:opacity-75"
         >
-          <img
-            src={anonymous ? FEEDBACK_ASSETS.radioChecked : FEEDBACK_ASSETS.radioBlank}
-            alt=""
-            className="w-[24px] h-[24px] object-contain"
+          <BrandIcon
+            name={anonymous ? 'radio-checked' : 'radio-blank'}
+            size={20}
+            color={anonymous ? 'var(--color-brand-primary)' : '#C7C7C7'}
           />
           <span className="text-[14px] leading-[20px] text-[#666666]">
-            Anonymous feedback
+            {t('Anonymous feedback')}
           </span>
         </button>
       </div>
@@ -551,18 +540,20 @@ export const FeedbackPage: React.FC = () => {
       <BottomSheetDrawer
         open={submittedModalOpen}
         onClose={() => setSubmittedModalOpen(false)}
-        title="Thank You for Your Feedback!"
+        title={t('Thank You for Your Feedback!')}
       >
         <div className="p-[20px] flex flex-col items-center text-center gap-[14px]">
-          <div className="w-[56px] h-[56px] rounded-full bg-[#EAF7EF] text-[#178A4A] text-[28px] font-bold flex items-center justify-center">
-            ✓
+          <div className="w-[56px] h-[56px] rounded-full bg-[#EAF7EF] text-[#178A4A] flex items-center justify-center">
+            <BrandIcon name="check" size={28} color="#178A4A" />
           </div>
           <div className="flex flex-col gap-[4px]">
-            <p className="text-[16px] font-bold text-[#1A1A1A]">
-              +50 yuu points credited!
+            <p className="text-[16px] font-bold font-heading text-heading">
+              {t('+50 yuu points credited!')}
             </p>
             <p className="text-[13px] text-[#666666]">
-              Your {anonymous ? 'anonymous ' : ''}review for Order #{targetOrder.id} ({ratedProductCount} {ratedProductCount === 1 ? 'product' : 'products'} rated) has been saved.
+              {isTc
+                ? `你為訂單 #${targetOrder.id}（已評價 ${ratedProductCount} 款貨品）提交的${anonymous ? '匿名' : ''}評價已儲存。`
+                : `Your ${anonymous ? 'anonymous ' : ''}review for Order #${targetOrder.id} (${ratedProductCount} ${ratedProductCount === 1 ? 'product' : 'products'} rated) has been saved.`}
             </p>
           </div>
           <div className="w-full flex flex-col gap-[8px]">
@@ -572,9 +563,9 @@ export const FeedbackPage: React.FC = () => {
                 setSubmittedModalOpen(false);
                 openOrderDetail(targetOrder.id);
               }}
-              className="w-full h-[44px] rounded-[8px] bg-[#E40032] text-white text-[15px] font-bold"
+              className="w-full h-[44px] rounded-btn bg-brand text-on-brand text-[15px] font-bold"
             >
-              Back to Order Details
+              {t('Back to Order Details')}
             </button>
             <button
               type="button"
@@ -582,9 +573,9 @@ export const FeedbackPage: React.FC = () => {
                 setSubmittedModalOpen(false);
                 navigate('me');
               }}
-              className="w-full h-[42px] rounded-[8px] border border-[#E0E0E0] bg-white text-[#1A1A1A] text-[14px] font-semibold"
+              className="w-full h-[42px] rounded-btn border border-[#E0E0E0] bg-card text-[#1A1A1A] text-[14px] font-semibold"
             >
-              View My yuu Points
+              {t('View My yuu Points')}
             </button>
           </div>
         </div>

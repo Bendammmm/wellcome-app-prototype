@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, Eye, Info, MapPin, QrCode } from 'lucide-react';
-import { ASSETS, ICONS, PRODUCTS } from '../../data/catalog';
+import { Copy, Eye, Info, MapPin, QrCode } from 'lucide-react';
+import { ASSETS, PRODUCTS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { ProductCard } from '../../components/shared/ProductCard';
+import { BrandIcon } from '../../components/shared/BrandIcon';
+import { useI18n } from '../../i18n';
 
 export const OrderDetailPage: React.FC = () => {
+  const { isTc, isMp, brandName, t } = useI18n();
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const showToast = useAppStore((s) => s.showToast);
@@ -33,8 +36,8 @@ export const OrderDetailPage: React.FC = () => {
 
   if (!order) {
     return (
-      <div className="min-h-dvh bg-[#F7F7F7] flex flex-col">
-        <header className="sticky top-0 z-30 bg-white pt-[env(safe-area-inset-top)] border-b border-[#EFEFEF]">
+      <div className="min-h-dvh bg-canvas flex flex-col">
+        <header className="sticky top-0 z-30 bg-card pt-[env(safe-area-inset-top)] border-b border-[#EFEFEF]">
           <div className="h-[48px] px-[12px] flex items-center justify-between">
             <button
               type="button"
@@ -42,20 +45,22 @@ export const OrderDetailPage: React.FC = () => {
               aria-label="Back"
               className="w-[32px] h-[32px] flex items-center justify-center"
             >
-              <img src={ICONS.chevronLeft} alt="" className="w-[24px] h-[24px] object-contain" />
+              <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
             </button>
-            <h1 className="text-[16px] font-bold text-[#1A1A1A]">Order Details</h1>
+            <h1 className="text-[16px] font-bold font-heading text-heading">
+              {t('Order Details')}
+            </h1>
             <div className="w-[32px]" />
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-4">
-          <p className="text-[14px] text-[#666666]">No order selected yet.</p>
+          <p className="text-[14px] text-[#666666]">{t('No order selected yet.')}</p>
           <button
             type="button"
             onClick={() => navigate('home')}
-            className="h-[40px] px-6 rounded-[8px] bg-[#E40032] text-white text-[14px] font-bold"
+            className="h-[40px] px-6 rounded-btn bg-brand text-on-brand text-[14px] font-bold"
           >
-            Back to Home
+            {t('Back to Home')}
           </button>
         </div>
       </div>
@@ -69,19 +74,31 @@ export const OrderDetailPage: React.FC = () => {
   const hasRefundCases = Boolean(order.refundCaseIds && order.refundCaseIds.length > 0);
   const hasRefundableItems = order.lineItems.some((li) => li.qty > (li.refundedQty ?? 0));
 
-  const orderStatusTitle = isCompleted
-    ? 'Order Completed'
-    : isReadyToPickUp
-      ? 'Ready for Pick-up'
-      : order.status === 'To Pay'
-        ? 'Awaiting Payment'
-        : 'Preparing your Order';
+  const orderStatusTitle = t(
+    isCompleted
+      ? 'Order Completed'
+      : isReadyToPickUp
+        ? 'Ready for Pick-up'
+        : order.status === 'To Pay'
+          ? 'Awaiting Payment'
+          : 'Preparing your Order'
+  );
+
+  const destinationLabel = t(order.destination);
 
   const orderStatusDesc = isCompleted
-    ? `Delivered & completed on ${order.createdAt}. Thank you for shopping with Wellcome.`
+    ? isTc
+      ? `已於 ${order.createdAt} 送達並完成，感謝你選購 ${brandName}。`
+      : `Delivered & completed on ${order.createdAt}. Thank you for shopping with ${brandName}.`
     : isReadyToPickUp
-      ? `Your order is packed and ready at ${order.destination}. Please collect before 21:00.`
-      : 'We are preparing your order with food safety and freshness procedures.';
+      ? isTc
+        ? `你的訂單已於 ${destinationLabel} 備妥，請於 21:00 前到店自取。`
+        : `Your order is packed and ready at ${order.destination}. Please collect before 21:00.`
+      : t('We are preparing your order with food safety and freshness procedures.');
+
+  const brandedTitle = isMp
+    ? order.title.replace(/^Wellcome\b/i, 'Market Place')
+    : order.title;
 
   const computedSubtotal =
     order.subtotal ??
@@ -96,24 +113,28 @@ export const OrderDetailPage: React.FC = () => {
 
   const handleCopyOrderNo = () => {
     navigator.clipboard?.writeText(order.id).catch(() => {});
-    showToast('Order number copied');
+    showToast(t('Order number copied'));
   };
 
   const handleBuyAgain = () => {
     order.lineItems.forEach((li) =>
       addToCart(li.productId, li.qty, li.variantId, true)
     );
-    showToast(`${order.itemCount} item${order.itemCount > 1 ? 's' : ''} added back to cart`);
+    showToast(
+      isTc
+        ? `已將 ${order.itemCount} 件貨品重新加入購物車`
+        : `${order.itemCount} item${order.itemCount > 1 ? 's' : ''} added back to cart`
+    );
     navigate('cart');
   };
 
   return (
-    <div className="min-h-dvh bg-[#F7F7F7] pb-[28px]">
-      {/* Sticky Top Action Bar: floats over map at top, transitions to solid sticky bar on scroll */}
+    <div className="min-h-dvh bg-canvas pb-[28px]">
+      {/* Sticky Top Action Bar */}
       <header
         className={`app-fixed-bar top-0 z-40 px-[12px] pt-[max(10px,env(safe-area-inset-top))] pb-[8px] flex items-center justify-between gap-[8px] transition-all duration-200 ${
           scrolled
-            ? 'bg-white border-b border-[#EFEFEF] shadow-[0_1px_6px_rgba(0,0,0,0.05)]'
+            ? 'bg-card border-b border-[#EFEFEF] shadow-[0_1px_6px_rgba(0,0,0,0.05)]'
             : 'bg-transparent'
         }`}
       >
@@ -125,11 +146,11 @@ export const OrderDetailPage: React.FC = () => {
             scrolled ? 'bg-transparent' : 'bg-white/95 shadow-sm'
           }`}
         >
-          <img src={ICONS.chevronLeft} alt="" className="w-[24px] h-[24px] object-contain" />
+          <BrandIcon name="chevron-left" size={22} color="#1A1A1A" />
         </button>
 
         <span
-          className={`flex-1 text-center text-[15px] leading-[20px] font-bold text-[#1A1A1A] truncate transition-opacity duration-200 ${
+          className={`flex-1 text-center text-[15px] leading-[20px] font-bold font-heading text-heading truncate transition-opacity duration-200 ${
             scrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
@@ -138,17 +159,13 @@ export const OrderDetailPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => showToast('Support chat opened')}
+          onClick={() => showToast(t('Support chat opened'))}
           aria-label="Support"
           className={`w-[36px] h-[36px] rounded-full flex items-center justify-center shrink-0 active:scale-95 transition-all ${
             scrolled ? 'bg-transparent' : 'bg-white/95 shadow-sm'
           }`}
         >
-          <img
-            src="/assets/figma/me/help-agent.svg"
-            alt="Support"
-            className="w-[20px] h-[20px] object-contain"
-          />
+          <BrandIcon name="help-agent" size={20} color="#1A1A1A" />
         </button>
       </header>
 
@@ -159,7 +176,7 @@ export const OrderDetailPage: React.FC = () => {
           alt={isClickAndCollect || isInStore ? 'Store Map' : 'Delivery Map'}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-x-0 bottom-0 h-[48px] bg-gradient-to-t from-white to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[48px] bg-gradient-to-t from-[var(--color-bg-card)] to-transparent" />
 
         <div
           className={`absolute ${
@@ -168,32 +185,34 @@ export const OrderDetailPage: React.FC = () => {
         >
           <span className="px-[10px] py-[2px] rounded-full bg-white shadow-md text-[11px] font-semibold text-[#1A1A1A] mb-[4px] whitespace-nowrap">
             {isCompleted
-              ? 'Completed'
+              ? t('Completed')
               : isClickAndCollect
-                ? `Ready at ${order.destination}`
-                : 'Picking'}
+                ? isTc
+                  ? `已於 ${destinationLabel} 備妥`
+                  : `Ready at ${order.destination}`
+                : t('Picking')}
           </span>
-          <span className="w-[34px] h-[34px] rounded-full bg-[#E40032] border-2 border-white shadow-md flex items-center justify-center">
-            <img
-              src={isClickAndCollect || isInStore ? ICONS.store : ICONS.truck}
-              alt=""
-              className="w-[18px] h-[18px] object-contain brightness-0 invert"
+          <span className="w-[34px] h-[34px] rounded-full bg-brand border-2 border-white shadow-md flex items-center justify-center">
+            <BrandIcon
+              name={isClickAndCollect || isInStore ? 'store' : 'truck'}
+              size={18}
+              color="#FFFFFF"
             />
           </span>
         </div>
       </section>
 
       {/* 2. Status Summary Header */}
-      <section className="bg-white px-[14px] pt-[4px] pb-[14px] space-y-[8px]">
-        <span className="inline-flex items-center gap-[4px] bg-[#F7F7F7] px-[8px] py-[3px] rounded-[4px] text-[11px] leading-[14px] text-[#1A1A1A]">
-          <img
-            src={isClickAndCollect || isInStore ? ICONS.cncBag : ICONS.truckRed}
-            alt=""
-            className="w-[14px] h-[14px] object-contain"
+      <section className="bg-card px-[14px] pt-[4px] pb-[14px] space-y-[8px]">
+        <span className="inline-flex items-center gap-[4px] bg-subtle px-[8px] py-[3px] rounded-xs-token text-[11px] leading-[14px] text-[#1A1A1A]">
+          <BrandIcon
+            name={isClickAndCollect || isInStore ? 'cnc-bag' : 'truck'}
+            size={14}
+            color="var(--color-brand-primary)"
           />
-          {isInStore ? 'In-Store' : isClickAndCollect ? 'Click & Collect' : 'Home Delivery'}
+          {t(isInStore ? 'In-Store' : isClickAndCollect ? 'Click & Collect' : 'Home Delivery')}
         </span>
-        <h1 className="text-[16px] leading-[22px] font-bold text-[#1A1A1A]">
+        <h1 className="text-[16px] leading-[22px] font-bold font-heading text-heading">
           {orderStatusTitle}
         </h1>
         <p className="text-[12px] leading-[17px] text-[#666666]">{orderStatusDesc}</p>
@@ -201,18 +220,18 @@ export const OrderDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={handleBuyAgain}
-            className="h-[32px] px-[12px] rounded-[6px] bg-[#E40032] text-[12px] font-semibold text-white active:opacity-90"
+            className="h-[32px] px-[12px] rounded-btn bg-brand text-[12px] font-semibold text-on-brand active:opacity-90"
           >
-            Buy Again
+            {t('Buy Again')}
           </button>
 
           {hasRefundableItems && (
             <button
               type="button"
               onClick={() => openRefundForOrder(order.id)}
-              className="h-[32px] px-[12px] rounded-[6px] border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] active:bg-[#F7F7F7]"
+              className="h-[32px] px-[12px] rounded-sm-token border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
             >
-              Request Refund
+              {t('Request Refund')}
             </button>
           )}
 
@@ -223,9 +242,9 @@ export const OrderDetailPage: React.FC = () => {
                 const latestCase = order.refundCaseIds![order.refundCaseIds!.length - 1];
                 openRefundDetail(latestCase);
               }}
-              className="h-[32px] px-[12px] rounded-[6px] border border-[#FFD6DC] bg-[#FFF6F5] text-[12px] font-semibold text-[#E40032] active:opacity-90"
+              className="h-[32px] px-[12px] rounded-sm-token border border-brand/30 bg-brand-50 text-[12px] font-semibold text-brand active:opacity-90"
             >
-              View Refund
+              {t('View Refund')}
             </button>
           )}
 
@@ -233,32 +252,44 @@ export const OrderDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => openFeedbackForOrder(order.id)}
-              className="h-[32px] px-[12px] rounded-[6px] border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] active:bg-[#F7F7F7]"
+              className="h-[32px] px-[12px] rounded-sm-token border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
             >
-              Review (+50 pts)
+              {t('Review (+50 pts)')}
             </button>
           ) : (
-            <span className="h-[32px] px-[10px] rounded-[6px] bg-[#EAF7EF] text-[12px] font-semibold text-[#178A4A] inline-flex items-center">
-              Reviewed ✓
+            <span className="h-[32px] px-[10px] rounded-sm-token bg-[#EAF7EF] text-[12px] font-semibold text-[#178A4A] inline-flex items-center">
+              {t('Reviewed ✓')}
             </span>
           )}
 
           <button
             type="button"
-            onClick={() => showToast('Connecting to Wellcome Support...')}
-            className="h-[32px] px-[12px] rounded-[6px] border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] active:bg-[#F7F7F7]"
+            onClick={() =>
+              showToast(
+                isTc
+                  ? `正在連接 ${brandName} 客戶服務…`
+                  : `Connecting to ${brandName} Support...`
+              )
+            }
+            className="h-[32px] px-[12px] rounded-sm-token border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
           >
-            Contact Us
+            {t('Contact Us')}
           </button>
 
           {isClickAndCollect && (
             <button
               type="button"
-              onClick={() => showToast(`Directions to ${order.destination} opened`)}
-              className="h-[32px] px-[12px] rounded-[6px] border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] inline-flex items-center gap-[4px] active:bg-[#F7F7F7]"
+              onClick={() =>
+                showToast(
+                  isTc
+                    ? `已開啟前往 ${destinationLabel} 的路線`
+                    : `Directions to ${order.destination} opened`
+                )
+              }
+              className="h-[32px] px-[12px] rounded-sm-token border border-[#E0E0E0] text-[12px] font-medium text-[#1A1A1A] inline-flex items-center gap-[4px] active:bg-subtle"
             >
-              <MapPin className="w-[13px] h-[13px] text-[#E40032]" />
-              Store Directions
+              <MapPin className="w-[13px] h-[13px] text-brand" />
+              {t('Store Directions')}
             </button>
           )}
         </div>
@@ -267,50 +298,52 @@ export const OrderDetailPage: React.FC = () => {
       <div className="px-[8px] pt-[8px] space-y-[8px]">
         {/* Click & Collect Dedicated Pick-up Code & Store Info Card */}
         {isClickAndCollect && !isCompleted && (
-          <section className="bg-white rounded-[12px] p-[12px] flex items-center justify-between gap-[12px] border border-[#FFE4E7]">
+          <section className="bg-card rounded-lg-token p-[12px] flex items-center justify-between gap-[12px] border border-brand/20">
             <div className="min-w-0 space-y-[4px]">
               <span className="text-[11px] leading-[14px] font-medium text-[#666666]">
-                Pick-up Code · {order.destination}
+                {t('Pick-up Code')} · {destinationLabel}
               </span>
-              <p className="text-[22px] leading-[26px] font-bold tracking-[0.08em] text-[#E40032] tabular-nums">
+              <p className="text-[22px] leading-[26px] font-bold font-price tracking-[0.08em] text-brand tabular-nums">
                 482 916
               </p>
               <p className="text-[11px] leading-[14px] text-[#666666]">
-                Counter Hours: {order.deliverySlot ?? 'Today 08:00 – 22:00'}
+                {t('Counter Hours:')} {t(order.deliverySlot ?? 'Today 08:00 – 22:00')}
               </p>
             </div>
             <button
               type="button"
-              onClick={() => showToast('Pick-up QR Code displayed for counter scan')}
-              className="w-[68px] h-[68px] rounded-[10px] bg-[#FFF6F5] border border-[#FFD6DC] flex flex-col items-center justify-center gap-[4px] shrink-0 active:scale-95 transition-transform"
+              onClick={() => showToast(t('Pick-up QR Code displayed for counter scan'))}
+              className="w-[68px] h-[68px] rounded-card bg-brand-50 border border-brand/25 flex flex-col items-center justify-center gap-[4px] shrink-0 active:scale-95 transition-transform"
             >
-              <QrCode className="w-[26px] h-[26px] text-[#E40032]" strokeWidth={1.8} />
-              <span className="text-[10px] leading-[12px] font-semibold text-[#E40032]">
-                Show QR
+              <QrCode className="w-[26px] h-[26px] text-brand" strokeWidth={1.8} />
+              <span className="text-[10px] leading-[12px] font-semibold text-brand">
+                {t('Show QR')}
               </span>
             </button>
           </section>
         )}
 
         {/* 3. Order Node Progress Card */}
-        <section className="bg-white rounded-[12px] p-[12px] space-y-[14px]">
-          <h2 className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">Order node</h2>
+        <section className="bg-card rounded-lg-token p-[12px] space-y-[14px]">
+          <h2 className="text-[14px] leading-[20px] font-bold font-heading text-heading">
+            {t('Order node')}
+          </h2>
 
           <div className="relative">
             <div className="absolute left-[14%] right-[14%] top-[9px] h-[2px] bg-[#E5E7EB]" />
             <div
-              className={`absolute left-[14%] top-[9px] h-[2px] bg-[#E40032] ${
+              className={`absolute left-[14%] top-[9px] h-[2px] bg-brand ${
                 progressStage === 3 ? 'right-[14%]' : 'w-[28%]'
               }`}
             />
 
             <div className="grid grid-cols-3 gap-[4px] relative z-10 text-center">
               <div className="flex flex-col items-center">
-                <span className="w-[20px] h-[20px] rounded-full bg-[#E40032] text-white flex items-center justify-center">
-                  <Check className="w-[12px] h-[12px]" strokeWidth={3} />
+                <span className="w-[20px] h-[20px] rounded-full bg-brand text-white flex items-center justify-center">
+                  <BrandIcon name="check" size={12} color="#FFFFFF" />
                 </span>
                 <p className="text-[11px] leading-[14px] font-bold text-[#1A1A1A] mt-[6px]">
-                  {isClickAndCollect ? 'Order confirmed' : 'Preparing your order'}
+                  {t(isClickAndCollect ? 'Order confirmed' : 'Preparing your order')}
                 </p>
                 <p className="text-[10px] leading-[14px] text-[#858585] mt-[2px]">
                   {order.createdAt}
@@ -319,8 +352,8 @@ export const OrderDetailPage: React.FC = () => {
 
               <div className="flex flex-col items-center">
                 {progressStage >= 2 ? (
-                  <span className="w-[20px] h-[20px] rounded-full bg-[#E40032] text-white flex items-center justify-center">
-                    <Check className="w-[12px] h-[12px]" strokeWidth={3} />
+                  <span className="w-[20px] h-[20px] rounded-full bg-brand text-white flex items-center justify-center">
+                    <BrandIcon name="check" size={12} color="#FFFFFF" />
                   </span>
                 ) : (
                   <span className="w-[10px] h-[10px] mt-[5px] mb-[5px] rounded-full bg-[#9CA3AF]" />
@@ -332,14 +365,14 @@ export const OrderDetailPage: React.FC = () => {
                       : 'font-medium text-[#666666]'
                   }`}
                 >
-                  {isClickAndCollect ? 'Packed at store' : 'Out for delivery'}
+                  {t(isClickAndCollect ? 'Packed at store' : 'Out for delivery')}
                 </p>
               </div>
 
               <div className="flex flex-col items-center">
                 {progressStage === 3 ? (
-                  <span className="w-[20px] h-[20px] rounded-full bg-[#E40032] text-white flex items-center justify-center">
-                    <Check className="w-[12px] h-[12px]" strokeWidth={3} />
+                  <span className="w-[20px] h-[20px] rounded-full bg-brand text-white flex items-center justify-center">
+                    <BrandIcon name="check" size={12} color="#FFFFFF" />
                   </span>
                 ) : (
                   <span className="w-[10px] h-[10px] mt-[5px] mb-[5px] rounded-full bg-[#9CA3AF]" />
@@ -347,28 +380,30 @@ export const OrderDetailPage: React.FC = () => {
                 <p
                   className={`text-[11px] leading-[14px] mt-[6px] ${
                     progressStage === 3
-                      ? 'font-bold text-[#E40032]'
+                      ? 'font-bold text-brand'
                       : 'font-medium text-[#666666]'
                   }`}
                 >
-                  {isCompleted
-                    ? 'Completed'
-                    : isClickAndCollect
-                      ? 'Ready for pick-up'
-                      : 'Expected delivery'}
+                  {t(
+                    isCompleted
+                      ? 'Completed'
+                      : isClickAndCollect
+                        ? 'Ready for pick-up'
+                        : 'Expected delivery'
+                  )}
                 </p>
                 <p className="text-[10px] leading-[14px] text-[#858585] mt-[2px]">
-                  {order.deliverySlot ?? order.createdAt}
+                  {t(order.deliverySlot ?? order.createdAt)}
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 4. Order Items & Totals (100% Real Line Items Snapshot) */}
-        <section className="bg-white rounded-[12px] p-[12px] space-y-[12px]">
-          <h2 className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
-            {order.title}
+        {/* 4. Order Items & Totals */}
+        <section className="bg-card rounded-lg-token p-[12px] space-y-[12px]">
+          <h2 className="text-[14px] leading-[20px] font-bold font-heading text-heading">
+            {t(brandedTitle)}
           </h2>
 
           <div className="divide-y divide-[#F5F5F5]">
@@ -378,32 +413,32 @@ export const OrderDetailPage: React.FC = () => {
                   onClick={() => navigate('pdp', li.productId)}
                   className="flex items-start gap-[10px] cursor-pointer active:opacity-85"
                 >
-                  <div className="w-[56px] h-[56px] rounded-[6px] border border-[#F2F2F2] p-1 flex items-center justify-center shrink-0 bg-white">
+                  <div className="w-[56px] h-[56px] rounded-sm-token border border-[#F2F2F2] p-1 flex items-center justify-center shrink-0 bg-white">
                     <img
                       src={li.image}
-                      alt={li.name}
+                      alt={t(li.name)}
                       className="w-full h-full object-contain"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-[6px]">
                       <p className="text-[13px] leading-[18px] font-medium text-[#1A1A1A]">
-                        {li.name}
+                        {t(li.name)}
                       </p>
                       {li.refundStatus && li.refundStatus !== 'none' && (
                         <span
-                          className={`shrink-0 px-[6px] py-[1px] rounded-[4px] text-[10px] font-semibold ${
+                          className={`shrink-0 px-[6px] py-[1px] rounded-xs-token text-[10px] font-semibold ${
                             li.refundStatus === 'refunded'
                               ? 'bg-[#EAF7EF] text-[#178A4A]'
-                              : 'bg-[#FFF6F5] text-[#E40032]'
+                              : 'bg-brand-50 text-brand'
                           }`}
                         >
-                          {li.refundStatus === 'refunded' ? 'Refunded' : 'Refunding'}
+                          {t(li.refundStatus === 'refunded' ? 'Refunded' : 'Refunding')}
                         </span>
                       )}
                     </div>
                     {li.shortSpec && (
-                      <p className="text-[11px] text-[#858585] mt-[2px]">{li.shortSpec}</p>
+                      <p className="text-[11px] text-[#858585] mt-[2px]">{t(li.shortSpec)}</p>
                     )}
                     <div className="mt-[4px] flex items-center justify-between text-[12px]">
                       <span className="text-[#3D3D3D] tabular-nums">
@@ -418,18 +453,18 @@ export const OrderDetailPage: React.FC = () => {
 
                 {li.giftItem && (
                   <div className="pl-[66px] flex items-center gap-[8px]">
-                    <div className="w-[32px] h-[32px] rounded-[4px] border border-[#F2F2F2] p-0.5 flex items-center justify-center shrink-0 bg-white">
+                    <div className="w-[32px] h-[32px] rounded-xs-token border border-[#F2F2F2] p-0.5 flex items-center justify-center shrink-0 bg-white">
                       <img
                         src={li.giftItem.image}
-                        alt={li.giftItem.name}
+                        alt={t(li.giftItem.name)}
                         className="w-full h-full object-contain"
                       />
                     </div>
-                    <span className="border border-[#E40032] text-[#E40032] text-[10px] leading-[12px] px-[4px] py-[1px] rounded-[3px] shrink-0">
-                      Gift
+                    <span className="border border-brand text-brand text-[10px] leading-[12px] px-[4px] py-[1px] rounded-xs-token shrink-0">
+                      {t('Gift')}
                     </span>
                     <span className="text-[11px] text-[#666666] truncate flex-1">
-                      {li.giftItem.name}
+                      {t(li.giftItem.name)}
                     </span>
                     <span className="text-[11px] text-[#3D3D3D] shrink-0">
                       ×{li.giftItem.qty}
@@ -441,14 +476,16 @@ export const OrderDetailPage: React.FC = () => {
           </div>
 
           <div className="flex justify-center">
-            <span className="px-[12px] py-[3px] rounded-full bg-[#F2F2F2] text-[11px] text-[#666666]">
-              Total {order.itemCount} {order.itemCount === 1 ? 'piece' : 'pieces'} ({order.lineItems.length} {order.lineItems.length === 1 ? 'product' : 'products'})
+            <span className="px-[12px] py-[3px] rounded-full bg-subtle text-[11px] text-[#666666]">
+              {isTc
+                ? `共 ${order.itemCount} 件貨品（${order.lineItems.length} 款產品）`
+                : `Total ${order.itemCount} ${order.itemCount === 1 ? 'piece' : 'pieces'} (${order.lineItems.length} ${order.lineItems.length === 1 ? 'product' : 'products'})`}
             </span>
           </div>
 
           <div className="pt-[8px] border-t border-[#F2F2F2] space-y-[8px] text-[13px]">
             <div className="flex items-center justify-between">
-              <span className="text-[#3D3D3D]">Items total</span>
+              <span className="text-[#3D3D3D]">{t('Items total')}</span>
               <span className="font-medium text-[#1A1A1A] tabular-nums">
                 &#36;{computedSubtotal.toFixed(2)}
               </span>
@@ -456,7 +493,7 @@ export const OrderDetailPage: React.FC = () => {
             {deliveryFee > 0 && (
               <div className="flex items-center justify-between">
                 <span className="text-[#3D3D3D]">
-                  {isClickAndCollect ? 'Pick-up fee' : 'Delivery fee'}
+                  {t(isClickAndCollect ? 'Pick-up fee' : 'Delivery fee')}
                 </span>
                 <span className="font-medium text-[#1A1A1A] tabular-nums">
                   +&#36;{deliveryFee.toFixed(2)}
@@ -465,7 +502,7 @@ export const OrderDetailPage: React.FC = () => {
             )}
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-[4px] text-[#3D3D3D]">
-                {isClickAndCollect ? 'Pick-up packaging' : 'Handling & packaging fee'}{' '}
+                {t(isClickAndCollect ? 'Pick-up packaging' : 'Handling & packaging fee')}{' '}
                 <Info className="w-[13px] h-[13px] text-[#858585]" />
               </span>
               <span className="font-medium text-[#1A1A1A] tabular-nums">
@@ -473,16 +510,16 @@ export const OrderDetailPage: React.FC = () => {
               </span>
             </div>
             {discountTotal > 0 && (
-              <div className="flex items-center justify-between text-[#E40032]">
-                <span>Discounts &amp; Promos</span>
+              <div className="flex items-center justify-between text-brand">
+                <span>{t('Discounts & Promos')}</span>
                 <span className="font-semibold tabular-nums">
                   -&#36;{discountTotal.toFixed(2)}
                 </span>
               </div>
             )}
             <div className="flex items-center justify-end gap-[4px] pt-[6px] border-t border-[#F2F2F2]">
-              <span className="text-[12px] text-[#3D3D3D]">Total Paid:</span>
-              <span className="text-[16px] font-bold text-[#1A1A1A] tabular-nums">
+              <span className="text-[12px] text-[#3D3D3D]">{t('Total Paid:')}</span>
+              <span className="text-[16px] font-bold font-price text-heading tabular-nums">
                 &#36;{order.total.toFixed(2)}
               </span>
             </div>
@@ -490,13 +527,13 @@ export const OrderDetailPage: React.FC = () => {
         </section>
 
         {/* 5. Order Information */}
-        <section className="bg-white rounded-[12px] p-[12px] space-y-[10px] text-[12px]">
-          <h2 className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
-            Order Information
+        <section className="bg-card rounded-lg-token p-[12px] space-y-[10px] text-[12px]">
+          <h2 className="text-[14px] leading-[20px] font-bold font-heading text-heading">
+            {t('Order Information')}
           </h2>
 
           <div className="flex items-center justify-between">
-            <span className="text-[#666666]">Order Number</span>
+            <span className="text-[#666666]">{t('Order Number')}</span>
             <div className="inline-flex items-center gap-[8px]">
               <span className="font-medium text-[#1A1A1A] tabular-nums">{order.id}</span>
               <button
@@ -505,67 +542,73 @@ export const OrderDetailPage: React.FC = () => {
                 className="inline-flex items-center gap-[3px] text-[#666666] active:text-[#1A1A1A]"
               >
                 <Copy className="w-[13px] h-[13px]" />
-                Copy
+                {t('Copy')}
               </button>
             </div>
           </div>
 
           {!isClickAndCollect && !isInStore && (
             <div className="flex items-center justify-between">
-              <span className="text-[#666666]">Check signature</span>
+              <span className="text-[#666666]">{t('Check signature')}</span>
               <button
                 type="button"
-                onClick={() => showToast('Delivery signature available upon completion')}
+                onClick={() => showToast(t('Delivery signature available upon completion'))}
                 className="inline-flex items-center gap-[4px] text-[#666666]"
               >
                 <Eye className="w-[14px] h-[14px]" />
-                View
+                {t('View')}
               </button>
             </div>
           )}
 
           <div className="flex items-center justify-between">
-            <span className="text-[#666666]">E-Receipt</span>
+            <span className="text-[#666666]">{t('E-Receipt')}</span>
             <button
               type="button"
-              onClick={() => showToast(`E-Receipt #${order.id} opened`)}
+              onClick={() =>
+                showToast(
+                  isTc
+                    ? `已開啟電子收據 #${order.id}`
+                    : `E-Receipt #${order.id} opened`
+                )
+              }
               className="inline-flex items-center gap-[4px] text-[#666666]"
             >
               <Eye className="w-[14px] h-[14px]" />
-              View
+              {t('View')}
             </button>
           </div>
 
           {showAllInfo && (
             <div className="pt-[8px] border-t border-[#F2F2F2] space-y-[6px] text-[#666666]">
               <div className="flex justify-between gap-4">
-                <span className="shrink-0">Order Time</span>
+                <span className="shrink-0">{t('Order Time')}</span>
                 <span className="text-[#1A1A1A] text-right">{order.createdAt}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="shrink-0">Payment Method</span>
+                <span className="shrink-0">{t('Payment Method')}</span>
                 <span className="text-[#1A1A1A] text-right">
                   {order.paymentMethod ?? 'Hang Seng enJoy Card **** 8821'}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
                 <span className="shrink-0">
-                  {isInStore ? 'Store' : isClickAndCollect ? 'Pick-up Store' : 'Delivery Address'}
+                  {t(isInStore ? 'Store' : isClickAndCollect ? 'Pick-up Store' : 'Delivery Address')}
                 </span>
-                <span className="text-[#1A1A1A] text-right">{order.destination}</span>
+                <span className="text-[#1A1A1A] text-right">{destinationLabel}</span>
               </div>
               {order.deliverySlot && (
                 <div className="flex justify-between gap-4">
                   <span className="shrink-0">
-                    {isClickAndCollect ? 'Pick-up Window' : 'Delivery Slot'}
+                    {t(isClickAndCollect ? 'Pick-up Window' : 'Delivery Slot')}
                   </span>
-                  <span className="text-[#1A1A1A] text-right">{order.deliverySlot}</span>
+                  <span className="text-[#1A1A1A] text-right">{t(order.deliverySlot)}</span>
                 </div>
               )}
               {order.remarks && (
                 <div className="flex justify-between gap-4">
-                  <span className="shrink-0">Remarks</span>
-                  <span className="text-[#1A1A1A] text-right">{order.remarks}</span>
+                  <span className="shrink-0">{t('Remarks')}</span>
+                  <span className="text-[#1A1A1A] text-right">{t(order.remarks)}</span>
                 </div>
               )}
             </div>
@@ -575,20 +618,22 @@ export const OrderDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAllInfo((v) => !v)}
-              className="px-[14px] py-[4px] rounded-full bg-[#F2F2F2] text-[11px] text-[#666666]"
+              className="px-[14px] py-[4px] rounded-full bg-subtle text-[11px] text-[#666666]"
             >
-              {showAllInfo ? 'Hide order information' : 'View all order information'}
+              {t(showAllInfo ? 'Hide order information' : 'View all order information')}
             </button>
           </div>
         </section>
 
         {/* 6. Rewards Earned */}
-        <section className="bg-white rounded-[12px] p-[12px] space-y-[10px] text-[13px]">
-          <h2 className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">Rewards Earned</h2>
+        <section className="bg-card rounded-lg-token p-[12px] space-y-[10px] text-[13px]">
+          <h2 className="text-[14px] leading-[20px] font-bold font-heading text-heading">
+            {t('Rewards Earned')}
+          </h2>
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-[8px] text-[#1A1A1A]">
               <img src={ASSETS.yuuCoin} alt="yuu" className="w-[18px] h-[18px] object-contain" />
-              yuu Points
+              {t('yuu Points')}
             </span>
             <span className="font-semibold text-[#1A1A1A] tabular-nums">
               +{order.yuuPoints ?? Math.round(order.total / 10)}
@@ -596,12 +641,10 @@ export const OrderDetailPage: React.FC = () => {
           </div>
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-[8px] text-[#1A1A1A]">
-              <img
-                src={ICONS.promoOutline}
-                alt=""
-                className="w-[18px] h-[18px] object-contain invert-0 bg-[#E40032] rounded-full p-0.5"
-              />
-              Tourister CLEVA Collection Stamps
+              <span className="w-[18px] h-[18px] rounded-full bg-brand inline-flex items-center justify-center shrink-0">
+                <BrandIcon name="promo-outline" size={11} color="#FFFFFF" />
+              </span>
+              {t('Tourister CLEVA Collection Stamps')}
             </span>
             <span className="font-semibold text-[#1A1A1A] tabular-nums">
               +{order.stamps ?? Math.floor(order.total / 100)}
@@ -611,8 +654,8 @@ export const OrderDetailPage: React.FC = () => {
 
         {/* 7. You May Like — 2-Column Adaptive Waterfall */}
         <section className="pt-[4px]">
-          <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] px-[4px] mb-[8px]">
-            You May Like
+          <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading px-[4px] mb-[8px]">
+            {t('You May Like')}
           </h2>
           <div className="flex gap-[8px] items-start">
             <div className="flex-1 min-w-0 flex flex-col gap-[8px]">

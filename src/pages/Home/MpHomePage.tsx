@@ -3,19 +3,19 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import {
   ASSETS,
   DELIVERY_ADDRESSES,
-  ICONS,
   PICKUP_STORES,
   PRODUCTS,
 } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
 import { AppTabBar } from '../../components/shared/AppTabBar';
+import { BrandIcon } from '../../components/shared/BrandIcon';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { PromoTag } from '../../components/shared/PromoTag';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
-import { tc } from '../../i18n/mpTc';
+import { tc, useI18n } from '../../i18n/mpTc';
 
 const MP_ASSETS = {
   heroSteak: '/assets/figma/mp/hero-steak.png',
@@ -76,8 +76,10 @@ export const MpHomePage: React.FC = () => {
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
   const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
   const showToast = useAppStore((s) => s.showToast);
+  const userProfile = useAppStore((s) => s.userProfile);
   const appTheme = useAppStore((s) => s.appTheme);
   const t = getThemeTokens(appTheme);
+  const { isTc, t: i18n } = useI18n();
 
   const [scrolled, setScrolled] = useState(false);
   const [catScrollRatio, setCatScrollRatio] = useState(0);
@@ -400,10 +402,10 @@ export const MpHomePage: React.FC = () => {
             aria-label="Switch delivery or pick-up"
             className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0"
           >
-            <img
-              src={isDelivery ? t.icons.truck : ICONS.cncBag}
-              alt=""
-              className="w-[15px] h-[15px] object-contain"
+            <BrandIcon
+              name={isDelivery ? 'truck' : 'cnc-bag'}
+              size={15}
+              color="#FFFFFF"
             />
           </button>
 
@@ -412,40 +414,32 @@ export const MpHomePage: React.FC = () => {
             onClick={() => navigate('search')}
             className="flex-1 h-[36px] bg-white pl-3 pr-1 flex items-center gap-1.5 text-left"
           >
-            <img src={t.icons.search} alt="" className="w-[15px] h-[15px] object-contain shrink-0" />
+            <BrandIcon name="search" size={15} color="#1A1A1A" />
             <span className="text-[13px] leading-[18px] text-[#858585] truncate flex-1">
-              {tc('Coca-Cola', t.isTc)}
+              {tc('Coca-Cola', isTc)}
             </span>
-            <img src={t.icons.qrScan} alt="" className="w-[20px] h-[20px] object-contain shrink-0 mr-1" />
+            <BrandIcon name="qr-scan" size={20} color="#1A1A1A" className="mr-1" />
             <span className="h-[28px] px-3 bg-[#F2F4F3] text-[#1A1A1A] text-[12px] leading-[16px] font-medium inline-flex items-center">
-              {tc('Search', t.isTc)}
+              {tc('Search', isTc)}
             </span>
           </button>
 
           <div className="flex items-center gap-2.5 shrink-0 text-white">
             <button
               type="button"
-              onClick={() => showToast('No new notifications')}
+              onClick={() => showToast(i18n('No new notifications'))}
               className="flex flex-col items-center shrink-0"
             >
-              <img
-                src={t.icons.bellNotice}
-                alt="Notice"
-                className="w-[20px] h-[20px] object-contain"
-              />
-              <span className="text-[10px] leading-[12px] font-medium">{tc('Notice', t.isTc)}</span>
+              <BrandIcon name="bell-notice" size={20} color="#FFFFFF" label={i18n('Notice')} />
+              <span className="text-[10px] leading-[12px] font-medium">{tc('Notice', isTc)}</span>
             </button>
             <button
               type="button"
               onClick={() => navigate('in-store')}
               className="flex flex-col items-center shrink-0"
             >
-              <img
-                src={t.icons.store}
-                alt="Store"
-                className="w-[20px] h-[20px] object-contain"
-              />
-              <span className="text-[10px] leading-[12px] font-medium">{tc('Store', t.isTc)}</span>
+              <BrandIcon name="store" size={20} color="#FFFFFF" label={i18n('Store')} />
+              <span className="text-[10px] leading-[12px] font-medium">{tc('Store', isTc)}</span>
             </button>
           </div>
         </header>
@@ -475,60 +469,56 @@ export const MpHomePage: React.FC = () => {
           <div className="space-y-2.5">
             <div className="flex items-start justify-between">
               <div className="space-y-0.5 min-w-0 flex-1 pr-2">
-                <div className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-white">
-                  <span className="font-semibold">2,3160</span>
+                <button
+                  type="button"
+                  onClick={() => navigate('yuu-id')}
+                  className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-white active:opacity-80"
+                >
+                  <span className="font-semibold tabular-nums">
+                    {userProfile.yuuPoints.toLocaleString()}
+                  </span>
                   <img src={ASSETS.yuuCoin} alt="yuu" className="w-[14px] h-[14px] object-contain" />
-                  <span>= &#36;156</span>
-                </div>
+                  <span className="tabular-nums">
+                    = &#36;{(userProfile.yuuPoints / 200).toFixed(2)}
+                  </span>
+                </button>
 
                 <button
                   type="button"
                   onClick={openFulfillmentSheet}
                   className="flex items-center gap-1 text-[14px] leading-[20px] text-white max-w-full"
                 >
-                  <img
-                    src={isDelivery ? t.icons.truck : ICONS.cncBag}
-                    alt=""
-                    className="w-[15px] h-[15px] object-contain shrink-0"
+                  <BrandIcon
+                    name={isDelivery ? 'truck' : 'cnc-bag'}
+                    size={15}
+                    color={t.isMpOpt1 ? '#FFFFFF' : '#FFFFFF'}
                   />
                   <span className="font-bold shrink-0">
-                    {isDelivery ? tc('Delivery', t.isTc) : tc('Click & Collect', t.isTc)}
+                    {isDelivery ? tc('Delivery', isTc) : tc('Click & Collect', isTc)}
                   </span>
                   <span className="truncate font-normal text-white/90">
-                    {t.isTc ? '至 金利商業大廈' : navLocation}
+                    {tc(navLocation, isTc)}
                   </span>
-                  <img
-                    src={ICONS.chevronDown}
-                    alt=""
-                    className="w-[14px] h-[14px] object-contain brightness-0 invert shrink-0"
-                  />
+                  <BrandIcon name="chevron-down" size={14} color="#FFFFFF" />
                 </button>
               </div>
 
               <div className="flex items-center gap-3.5 shrink-0 pt-0.5 text-white">
                 <button
                   type="button"
-                  onClick={() => showToast('No new notifications')}
+                  onClick={() => showToast(i18n('No new notifications'))}
                   className="flex flex-col items-center"
                 >
-                  <img
-                    src={t.icons.bellNotice}
-                    alt="Notice"
-                    className="w-[22px] h-[22px] object-contain"
-                  />
-                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Notice', t.isTc)}</span>
+                  <BrandIcon name="bell-notice" size={22} color="#FFFFFF" label={i18n('Notice')} />
+                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Notice', isTc)}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('in-store')}
                   className="flex flex-col items-center"
                 >
-                  <img
-                    src={t.icons.store}
-                    alt="Store"
-                    className="w-[22px] h-[22px] object-contain"
-                  />
-                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Store', t.isTc)}</span>
+                  <BrandIcon name="store" size={22} color="#FFFFFF" label={i18n('Store')} />
+                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Store', isTc)}</span>
                 </button>
               </div>
             </div>
@@ -539,12 +529,12 @@ export const MpHomePage: React.FC = () => {
               onClick={() => navigate('search')}
               className="w-full h-[40px] bg-white pl-3 pr-1 flex items-center gap-2 shadow-sm"
             >
-              <img src={t.icons.search} alt="" className="w-[15px] h-[15px] object-contain shrink-0" />
-              <span className="text-[14px] leading-[20px] text-[#858585]">{tc('Coca-Cola', t.isTc)}</span>
+              <BrandIcon name="search" size={15} color="#1A1A1A" />
+              <span className="text-[14px] leading-[20px] text-[#858585]">{tc('Coca-Cola', isTc)}</span>
               <div className="flex-1" />
-              <img src={t.icons.qrScan} alt="" className="w-[20px] h-[20px] object-contain shrink-0 mr-1" />
+              <BrandIcon name="qr-scan" size={20} color="#1A1A1A" className="mr-1" />
               <span className="h-[32px] px-4 bg-[#F2F4F3] text-[#1A1A1A] text-[13px] leading-[18px] font-medium inline-flex items-center justify-center">
-                {tc('Search', t.isTc)}
+                {tc('Search', isTc)}
               </span>
             </button>
           </div>
@@ -934,7 +924,7 @@ export const MpHomePage: React.FC = () => {
                   </p>
                   <div>
                     <span className="inline-flex items-center justify-center px-3 py-1.5 bg-[#DED6C9] text-black text-[12px] font-medium">
-                      VIEW ALL
+                      {tc('VIEW ALL', isTc)}
                     </span>
                   </div>
                 </div>
@@ -1315,7 +1305,7 @@ export const MpHomePage: React.FC = () => {
                       style={{ borderTop: `2px solid ${t.gold}` }}
                     >
                       <div className="text-[15px] leading-[20px] font-semibold" style={headingStyle}>
-                        Top Fruits
+                        {tc('Top Fruits', isTc)}
                       </div>
                       <div className="space-y-[10px]">
                         {topFruits.map(({ rank, product, displayPrice }) => (
@@ -1342,7 +1332,7 @@ export const MpHomePage: React.FC = () => {
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-[12px] leading-[16px] text-[#1A1A1A] line-clamp-2 font-normal">
-                                {product.name}
+                                {tc(product.name, isTc)}
                               </p>
                               <div className="flex items-end justify-between mt-[4px]">
                                 <PriceBlock price={displayPrice} size="xs" />

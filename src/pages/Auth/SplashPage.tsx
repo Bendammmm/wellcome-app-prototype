@@ -1,18 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
+import { useI18n } from '../../i18n/mpTc';
 import { AUTH_ASSETS } from './authAssets';
 
 /**
- * Figma node: 3330:73917 ('Splash Screen', 375x812)
- * - Clean white full-bleed canvas
- * - 96x96 #E40032 rounded-[16px] Wellcome icon with 62.42x64px SVG brand mark
- * - Bottom 64x64 #2A7DE1 yuu ID circular badge with 28x28 QR code SVG + 'yuu ID' label
- * - Supports tap-to-enter (to Login or Home) and smooth optional auto-transition
+ * Dual-brand Splash Screen:
+ * - WE: Clean white canvas with #E40032 rounded-[16px] Wellcome icon + bottom yuu ID badge
+ * - MP: Deep pine #28443C (Proposal) / forest green #155D2D (Baseline) editorial canvas with serif emblem & gold shimmer + yuu ID badge
  */
 export const SplashPage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const authUser = useAppStore((s) => s.authUser);
   const showToast = useAppStore((s) => s.showToast);
+  const variant = useAppStore((s) => s.variant);
+  const { isMp, isTc, brandName, t } = useI18n();
 
   const [exiting, setExiting] = useState(false);
   const transitionedRef = useRef(false);
@@ -39,11 +40,13 @@ export const SplashPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const isMpProposal = isMp && variant === 'proposal';
+
   return (
     <div
       role="button"
       tabIndex={0}
-      aria-label="Enter Wellcome App"
+      aria-label={isTc ? `進入 ${brandName}` : `Enter ${brandName} App`}
       onClick={() => enterApp()}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -51,35 +54,79 @@ export const SplashPage: React.FC = () => {
           enterApp();
         }
       }}
-      className={`min-h-dvh w-full bg-white relative flex flex-col items-center justify-between select-none cursor-pointer transition-opacity duration-250 ${
-        exiting ? 'opacity-0' : 'opacity-100'
-      }`}
+      className={`min-h-dvh w-full relative flex flex-col items-center justify-between select-none cursor-pointer transition-opacity duration-250 overflow-hidden ${
+        isMp ? 'bg-brand text-white' : 'bg-white'
+      } ${exiting ? 'opacity-0' : 'opacity-100'}`}
+      style={
+        isMp
+          ? {
+              backgroundImage: isMpProposal
+                ? 'radial-gradient(circle at 50% 34%, rgba(221, 185, 125, 0.22) 0%, rgba(40, 68, 60, 0) 58%), linear-gradient(180deg, #28443C 0%, #1C312B 100%)'
+                : 'radial-gradient(circle at 50% 34%, rgba(229, 200, 156, 0.14) 0%, rgba(21, 93, 45, 0) 58%), linear-gradient(180deg, #155D2D 0%, #0E401F 100%)',
+            }
+          : undefined
+      }
     >
-      {/* Center-top Wellcome Banner Logo (Figma: py-[245px] on 812px viewport ≈ 30.2vh) */}
-      <div className="w-full flex items-start justify-center pt-[min(245px,30.2dvh)]">
-        <div
-          className="bg-[#E40032] relative rounded-[16px] overflow-hidden shrink-0 size-[96px] active:scale-95 transition-transform"
-          data-node-id="I3330:73917;17127:66107"
-        >
-          <div className="-translate-x-1/2 -translate-y-1/2 absolute h-[64px] left-[calc(50%+0.21px)] top-1/2 w-[62.419px]">
-            <img
-              src={AUTH_ASSETS.splashWellcomeLogo}
-              alt="Wellcome 惠康"
-              className="block size-full object-contain"
+      {/* Center-top Brand Emblem */}
+      <div className="w-full flex flex-col items-center justify-center pt-[min(245px,30.2dvh)] px-6">
+        {isMp ? (
+          <div className="flex flex-col items-center text-center">
+            <div
+              className="w-[88px] h-[88px] border flex flex-col items-center justify-center mb-5"
+              style={{
+                borderColor: 'var(--color-accent-gold)',
+                backgroundColor: 'rgba(255, 255, 255, 0.04)',
+              }}
+            >
+              <span
+                className="text-[30px] leading-none tracking-[0.14em] text-white"
+                style={{ fontFamily: 'var(--font-ad-hero)' }}
+              >
+                MP
+              </span>
+            </div>
+            <p
+              className="text-[26px] leading-[32px] tracking-[0.06em] text-white"
+              style={{ fontFamily: 'var(--font-ad-hero)' }}
+            >
+              Market Place
+            </p>
+            <div
+              className="w-[36px] h-[1px] my-3"
+              style={{ backgroundColor: 'var(--color-accent-gold)' }}
             />
+            <p
+              className="text-[11px] leading-[16px] tracking-[0.18em] uppercase"
+              style={{ color: 'var(--color-accent-gold)' }}
+            >
+              {isTc ? '環球精品超市' : 'FINE FOOD & CURATED LIVING'}
+            </p>
           </div>
-        </div>
+        ) : (
+          <div
+            className="bg-brand relative rounded-[16px] overflow-hidden shrink-0 size-[96px] active:scale-95 transition-transform"
+            data-node-id="I3330:73917;17127:66107"
+          >
+            <div className="-translate-x-1/2 -translate-y-1/2 absolute h-[64px] left-[calc(50%+0.21px)] top-1/2 w-[62.419px]">
+              <img
+                src={AUTH_ASSETS.splashWellcomeLogo}
+                alt="Wellcome 惠康"
+                className="block size-full object-contain"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Bottom yuu ID circular badge (Figma: 6240:119384, bottom-[38px]) */}
-      <div className="pb-[max(38px,calc(env(safe-area-inset-bottom)+24px))] flex flex-col items-center">
+      {/* Bottom yuu ID circular badge (yuu brand color preserved per exemption) */}
+      <div className="pb-[max(38px,calc(env(safe-area-inset-bottom)+24px))] flex flex-col items-center gap-3">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             enterApp(
               authUser ? 'home' : 'login',
-              authUser ? 'yuu ID linked' : 'Sign in to link your yuu ID'
+              authUser ? t('yuu ID linked') : t('Sign in to link your yuu ID')
             );
           }}
           aria-label="yuu ID"

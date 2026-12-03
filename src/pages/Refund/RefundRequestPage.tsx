@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
+import { BrandIcon } from '../../components/shared/BrandIcon';
 import { useAppStore } from '../../store/useAppStore';
-import { REFUND_ASSETS } from './refundAssets';
+import { useI18n } from '../../i18n';
 import {
   PHOTO_SWATCHES,
   REFUND_REASON_OPTIONS,
@@ -15,6 +16,7 @@ function splitPrice(price: number) {
 }
 
 export const RefundRequestPage: React.FC = () => {
+  const { isTc, t } = useI18n();
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const showToast = useAppStore((s) => s.showToast);
@@ -28,21 +30,33 @@ export const RefundRequestPage: React.FC = () => {
     orders[0] ??
     null;
 
-  const [items, setItems] = useState<RefundItemDraft[]>(() =>
-    targetOrder ? buildRefundDraftsFromOrder(targetOrder) : []
-  );
+  const buildLocalizedDrafts = () =>
+    targetOrder
+      ? buildRefundDraftsFromOrder(targetOrder).map((draft) => ({
+          ...draft,
+          issueDetails: t(draft.issueDetails),
+        }))
+      : [];
+
+  const [items, setItems] = useState<RefundItemDraft[]>(buildLocalizedDrafts);
   const [reasonPickerItemId, setReasonPickerItemId] = useState<string | null>(null);
 
   useEffect(() => {
-    setItems(targetOrder ? buildRefundDraftsFromOrder(targetOrder) : []);
-  }, [targetOrder?.id]);
+    setItems(buildLocalizedDrafts());
+  }, [targetOrder?.id, isTc]);
 
   const selectedItems = items.filter((i) => i.selected);
   const allSelected = items.length > 0 && selectedItems.length === items.length;
-  const totalRefundAmount = Number(
+  const rawItemSubtotal = Number(
     selectedItems.reduce((sum, item) => sum + item.unitPrice * item.qty, 0).toFixed(2)
   );
-  const totalFormatted = splitPrice(totalRefundAmount);
+  const packagingFee = selectedItems.length > 0 ? (targetOrder?.packagingFee ?? 2) : 0;
+  const uncappedRefundTotal = Number((rawItemSubtotal + packagingFee).toFixed(2));
+  const cappedRefundTotal = targetOrder
+    ? Math.min(targetOrder.total, uncappedRefundTotal)
+    : uncappedRefundTotal;
+  const isRefundCapped = Boolean(targetOrder && uncappedRefundTotal > targetOrder.total);
+  const totalFormatted = splitPrice(cappedRefundTotal);
 
   const toggleItemSelected = (id: string) => {
     setItems((prev) =>
@@ -81,7 +95,7 @@ export const RefundRequestPage: React.FC = () => {
       prev.map((item) => {
         if (item.id !== id) return item;
         if (item.photos.length >= 6) {
-          showToast('Maximum 6 proof photos per item');
+          showToast(t('Maximum 6 proof photos per item'));
           return item;
         }
         const nextIndex = item.photos.length + 1;
@@ -112,21 +126,29 @@ export const RefundRequestPage: React.FC = () => {
 
   const handleSubmit = () => {
     if (!targetOrder) {
-      showToast('No eligible order found');
+      showToast(t('No eligible order found'));
       return;
     }
     if (selectedItems.length === 0) {
-      showToast('Please select at least 1 item to refund');
+      showToast(t('Please select at least 1 item to refund'));
       return;
     }
     const missingDetails = selectedItems.find((i) => !i.issueDetails.trim());
     if (missingDetails) {
-      showToast(`Please enter issue details for ${missingDetails.name}`);
+      showToast(
+        isTc
+          ? `請填寫「${t(missingDetails.name)}」的問題詳情`
+          : `Please enter issue details for ${missingDetails.name}`
+      );
       return;
     }
 
-    const packagingFee = targetOrder.packagingFee ?? 2;
+    const appliedPackagingFee = targetOrder.packagingFee ?? 2;
     const pickupServiceFee = 0;
+    const totalRefund = Math.min(
+      targetOrder.total,
+      Number((rawItemSubtotal + appliedPackagingFee).toFixed(2))
+    );
 
     submitRefundRequest(targetOrder.id, {
       reasonSummary: selectedItems[0].reason,
@@ -144,73 +166,73 @@ export const RefundRequestPage: React.FC = () => {
         issueDetails: item.issueDetails.trim(),
         photos: item.photos,
       })),
-      itemSubtotal: totalRefundAmount,
-      packagingFee,
+      itemSubtotal: rawItemSubtotal,
+      packagingFee: appliedPackagingFee,
       pickupServiceFee,
-      totalRefund: Number((totalRefundAmount + packagingFee).toFixed(2)),
+      totalRefund,
     });
     navigate('refund-success');
   };
 
   const activeReasonItem = items.find((i) => i.id === reasonPickerItemId) ?? null;
 
-  const fulfillmentLabel = targetOrder
-    ? targetOrder.channel === 'instore'
-      ? 'In-Store Purchase'
-      : targetOrder.fulfillmentMode === 'click_and_collect'
-        ? 'Click & Collect'
-        : 'Home Delivery'
-    : 'Home Delivery';
+  const fulfillmentLabel = t(
+    targetOrder
+      ? targetOrder.channel === 'instore'
+        ? 'In-Store Purchase'
+        : targetOrder.fulfillmentMode === 'click_and_collect'
+          ? 'Click & Collect'
+          : 'Home Delivery'
+      : 'Home Delivery'
+  );
 
   return (
-    <div className="min-h-dvh bg-[#F5F5F5] pb-[118px] flex flex-col">
-      {/* Top White Navigation Bar (Figma 2258:50045 -> 2258:50046) */}
-      <header className="sticky top-0 z-20 bg-white pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
+    <div className="min-h-dvh bg-canvas pb-[128px] flex flex-col">
+      {/* Top White Navigation Bar */}
+      <header className="sticky top-0 z-20 bg-card pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
         <div className="h-[48px] px-[12px] flex items-center">
           <button
             type="button"
             aria-label="Go back"
             onClick={goBack}
-            className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-[#F5F5F5] shrink-0"
+            className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-subtle shrink-0"
           >
-            <img
-              src={REFUND_ASSETS.chevronLeft}
-              alt=""
-              className="w-[26px] h-[26px] object-contain"
-            />
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-            Request Refund
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading">
+            {t('Request Refund')}
           </h1>
           <div className="w-[36px] h-[36px] shrink-0" />
         </div>
       </header>
 
       {/* Section Title: Fulfillment & Order No */}
-      <div className="bg-white border-b border-[#E6E6E6] px-[16px] py-[12px] flex items-center justify-between gap-[8px]">
-        <h2 className="text-[16px] leading-[24px] font-bold text-black">
+      <div className="bg-card border-b border-[#E6E6E6] px-[16px] py-[12px] flex items-center justify-between gap-[8px]">
+        <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
           {fulfillmentLabel}
         </h2>
         {targetOrder && (
           <span className="text-[12px] leading-[16px] text-[#666666] tabular-nums">
-            Order #{targetOrder.id}
+            {t(`Order #${targetOrder.id}`)}
           </span>
         )}
       </div>
 
       {items.length === 0 ? (
-        <div className="m-[12px] bg-white rounded-[12px] p-[24px] text-center space-y-[12px]">
+        <div className="m-[12px] bg-card rounded-lg-token p-[24px] text-center space-y-[12px]">
           <p className="text-[14px] font-semibold text-[#1A1A1A]">
-            {targetOrder
-              ? 'All items in this order have already been submitted for refund.'
-              : 'No orders available for refund.'}
+            {t(
+              targetOrder
+                ? 'All items in this order have already been submitted for refund.'
+                : 'No orders available for refund.'
+            )}
           </p>
           <button
             type="button"
             onClick={() => navigate('order-list')}
-            className="h-[38px] px-[20px] rounded-[8px] bg-[#E40032] text-white text-[13px] font-semibold"
+            className="h-[38px] px-[20px] rounded-btn bg-brand text-on-brand text-[13px] font-semibold"
           >
-            View My Orders
+            {t('View My Orders')}
           </button>
         </div>
       ) : (
@@ -223,7 +245,7 @@ export const RefundRequestPage: React.FC = () => {
             return (
               <div key={item.id} className="flex flex-col gap-[8px]">
                 {/* Product Row Card */}
-                <div className="bg-white px-[20px] py-[8px]">
+                <div className="bg-card px-[20px] py-[8px]">
                   <div className="flex items-start gap-[8px] py-[4px]">
                     {/* Checkbox */}
                     <button
@@ -232,22 +254,18 @@ export const RefundRequestPage: React.FC = () => {
                       onClick={() => toggleItemSelected(item.id)}
                       className="self-stretch flex items-center shrink-0"
                     >
-                      <img
-                        src={
-                          item.selected
-                            ? REFUND_ASSETS.radioChecked
-                            : REFUND_ASSETS.radioBlank
-                        }
-                        alt=""
-                        className="w-[24px] h-[24px] object-contain"
+                      <BrandIcon
+                        name={item.selected ? 'radio-checked' : 'radio-blank'}
+                        size={22}
+                        color={item.selected ? 'var(--color-brand-primary)' : '#C7C7C7'}
                       />
                     </button>
 
                     {/* Product Thumbnail 76x76 */}
-                    <div className="w-[76px] h-[76px] rounded-[4px] bg-white overflow-hidden shrink-0">
+                    <div className="w-[76px] h-[76px] rounded-sm-token bg-white overflow-hidden shrink-0">
                       <img
                         src={item.image}
-                        alt={item.name}
+                        alt={t(item.name)}
                         className="w-full h-full object-contain"
                       />
                     </div>
@@ -256,11 +274,11 @@ export const RefundRequestPage: React.FC = () => {
                     <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
                       <div className="flex flex-col gap-[2px]">
                         <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
-                          {item.name}
+                          {t(item.name)}
                         </p>
                         {item.subtitle && (
                           <p className="text-[12px] leading-[16px] text-[#969696]">
-                            {item.subtitle}
+                            {t(item.subtitle)}
                           </p>
                         )}
                       </div>
@@ -268,7 +286,7 @@ export const RefundRequestPage: React.FC = () => {
                       <div className="flex items-end justify-between gap-[8px]">
                         <div className="flex flex-col items-start gap-[2px]">
                           <div className="flex items-end gap-[4px]">
-                            <div className="flex items-start font-bold text-[#E40032] leading-none">
+                            <div className="flex items-start font-bold font-price text-price leading-none">
                               <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
                               <span className="text-[16px] leading-[16px]">{priceParts.intPart}</span>
                               <span className="text-[10px] leading-[12px] mt-[1px]">{priceParts.decPart}</span>
@@ -280,8 +298,8 @@ export const RefundRequestPage: React.FC = () => {
                             )}
                           </div>
                           {item.savedText && (
-                            <span className="bg-[#FFF6F5] text-[#E40032] text-[10px] leading-[14px] px-[4px] py-[2px] rounded-[4px]">
-                              {item.savedText}
+                            <span className="bg-brand-50 text-brand text-[10px] leading-[14px] px-[4px] py-[2px] rounded-xs-token">
+                              {t(item.savedText)}
                             </span>
                           )}
                         </div>
@@ -293,13 +311,9 @@ export const RefundRequestPage: React.FC = () => {
                             aria-label="Decrease refund quantity"
                             disabled={item.qty <= 1}
                             onClick={() => updateItemQty(item.id, -1)}
-                            className="w-[24px] h-[24px] rounded-[4px] bg-[#F7F7F7] flex items-center justify-center disabled:opacity-40 active:bg-[#E5E5E5]"
+                            className="w-[24px] h-[24px] rounded-xs-token bg-subtle flex items-center justify-center disabled:opacity-40 active:bg-[#E5E5E5]"
                           >
-                            <img
-                              src={REFUND_ASSETS.minus}
-                              alt=""
-                              className="w-[24px] h-[24px] object-contain"
-                            />
+                            <BrandIcon name="minus" size={14} color="#1A1A1A" />
                           </button>
                           <span className="w-[32px] text-center text-[16px] leading-[20px] text-[#1A1A1A] tabular-nums">
                             {item.qty}
@@ -309,13 +323,9 @@ export const RefundRequestPage: React.FC = () => {
                             aria-label="Increase refund quantity"
                             disabled={item.qty >= item.maxQty}
                             onClick={() => updateItemQty(item.id, 1)}
-                            className="w-[24px] h-[24px] rounded-[4px] bg-[#F7F7F7] flex items-center justify-center disabled:opacity-40 active:bg-[#E5E5E5]"
+                            className="w-[24px] h-[24px] rounded-xs-token bg-subtle flex items-center justify-center disabled:opacity-40 active:bg-[#E5E5E5]"
                           >
-                            <img
-                              src={REFUND_ASSETS.plus}
-                              alt=""
-                              className="w-[24px] h-[24px] object-contain"
-                            />
+                            <BrandIcon name="plus" size={14} color="#1A1A1A" />
                           </button>
                         </div>
                       </div>
@@ -325,24 +335,24 @@ export const RefundRequestPage: React.FC = () => {
                   {/* Gift sub-row if present */}
                   {item.gift && (
                     <div className="mt-[8px] pt-[8px] pl-[32px] flex items-center gap-[8px]">
-                      <div className="w-[48px] h-[48px] rounded-[4px] bg-white overflow-hidden shrink-0">
+                      <div className="w-[48px] h-[48px] rounded-xs-token bg-white overflow-hidden shrink-0">
                         <img
                           src={item.gift.image}
-                          alt={item.gift.name}
+                          alt={t(item.gift.name)}
                           className="w-full h-full object-contain"
                         />
                       </div>
                       <div className="flex-1 min-w-0 flex flex-col gap-[6px]">
                         <div className="flex items-center gap-[4px]">
-                          <span className="border border-[#E40032] text-[#E40032] text-[10px] leading-[12px] px-[4px] py-[1px] rounded-[3px] shrink-0">
-                            Gift
+                          <span className="border border-brand text-brand text-[10px] leading-[12px] px-[4px] py-[1px] rounded-xs-token shrink-0">
+                            {t('Gift')}
                           </span>
                           <span className="text-[13px] leading-[18px] text-[#3D3D3D] truncate">
-                            {item.gift.name}
+                            {t(item.gift.name)}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <div className="flex items-start font-bold text-[#E40032] leading-none">
+                          <div className="flex items-start font-bold font-price text-price leading-none">
                             <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
                             <span className="text-[14px] leading-[14px]">0</span>
                             <span className="text-[10px] leading-[12px] mt-[1px]">.00</span>
@@ -360,25 +370,21 @@ export const RefundRequestPage: React.FC = () => {
                 {item.selected && (
                   <>
                     {/* Card 1: Reason, Refund Amount, Refund Method */}
-                    <div className="mx-[8px] bg-white rounded-[12px] p-[12px] flex flex-col gap-[14px]">
+                    <div className="mx-[8px] bg-card rounded-lg-token p-[12px] flex flex-col gap-[14px]">
                       {/* Reason row */}
                       <div className="flex items-center justify-between gap-[8px]">
                         <span className="text-[14px] leading-[20px] text-[#1A1A1A] shrink-0 w-[96px]">
-                          Reason <span className="text-[#E40032]">*</span>
+                          {t('Reason')} <span className="text-brand">*</span>
                         </span>
                         <button
                           type="button"
                           onClick={() => setReasonPickerItemId(item.id)}
-                          className="flex-1 min-w-0 bg-white border border-[#D9D9D9] rounded-[8px] px-[12px] py-[8px] flex items-center justify-between gap-[8px] active:bg-[#FAFAFA]"
+                          className="flex-1 min-w-0 bg-card border border-[#D9D9D9] rounded-input px-[12px] py-[8px] flex items-center justify-between gap-[8px] active:bg-subtle"
                         >
                           <span className="text-[14px] leading-[20px] text-[#1A1A1A] truncate">
-                            {item.reason}
+                            {t(item.reason)}
                           </span>
-                          <img
-                            src={REFUND_ASSETS.chevronRight}
-                            alt=""
-                            className="w-[18px] h-[18px] object-contain shrink-0 -scale-y-100"
-                          />
+                          <BrandIcon name="chevron-right" size={16} color="#858585" className="shrink-0" />
                         </button>
                       </div>
 
@@ -387,7 +393,7 @@ export const RefundRequestPage: React.FC = () => {
                       {/* Refund amount row */}
                       <div className="flex items-center text-[14px] leading-[20px]">
                         <span className="text-[#6B6B6B] w-[118px] shrink-0">
-                          Refund amount
+                          {t('Refund amount')}
                         </span>
                         <span className="text-[#1A1A1A] font-normal tabular-nums">
                           HK${itemRefundTotal}
@@ -399,26 +405,26 @@ export const RefundRequestPage: React.FC = () => {
                       {/* Refund method row */}
                       <div className="flex items-start text-[14px] leading-[20px]">
                         <span className="text-[#6B6B6B] w-[118px] shrink-0">
-                          Refund method
+                          {t('Refund method')}
                         </span>
                         <span className="text-[#1A1A1A] flex-1">
-                          Refunded to original payment method
+                          {t('Refunded to original payment method')}
                         </span>
                       </div>
                     </div>
 
                     {/* Card 2: Issue Details & Upload Proof */}
-                    <div className="mx-[8px] bg-white rounded-[12px] p-[12px] flex flex-col gap-[12px]">
+                    <div className="mx-[8px] bg-card rounded-lg-token p-[12px] flex flex-col gap-[12px]">
                       <div className="flex flex-col gap-[6px]">
                         <label className="text-[14px] leading-[20px] text-[#1A1A1A]">
-                          Issue details <span className="text-[#E40032]">*</span>
+                          {t('Issue details')} <span className="text-brand">*</span>
                         </label>
                         <textarea
                           value={item.issueDetails}
                           onChange={(e) => updateItemDetails(item.id, e.target.value)}
                           rows={3}
-                          placeholder="Describe the issue with this item..."
-                          className="w-full h-[76px] bg-[#FAFAFA] border border-[#D9D9D9] rounded-[8px] px-[12px] py-[8px] text-[14px] leading-[20px] text-[#1A1A1A] resize-none outline-none focus:border-[#E40032]"
+                          placeholder={t('Describe the issue with this item...')}
+                          className="w-full h-[76px] bg-subtle border border-[#D9D9D9] rounded-input px-[12px] py-[8px] text-[14px] leading-[20px] text-[#1A1A1A] resize-none outline-none focus:border-brand"
                         />
                         <div className="text-right text-[12px] leading-[16px] font-semibold text-[#6B6B6B] tabular-nums">
                           {item.issueDetails.length} / 1000
@@ -427,7 +433,7 @@ export const RefundRequestPage: React.FC = () => {
 
                       <div className="flex flex-col gap-[8px]">
                         <span className="text-[14px] leading-[20px] text-[#1A1A1A]">
-                          Upload proof <span className="text-[#E40032]">*</span>
+                          {t('Upload proof')} <span className="text-brand">*</span>
                         </span>
                         <div className="flex flex-wrap gap-[8px]">
                           {item.photos.map((photo) => (
@@ -437,9 +443,9 @@ export const RefundRequestPage: React.FC = () => {
                               onClick={() => handleRemovePhoto(item.id, photo.id)}
                               title="Tap to remove photo"
                               style={{ backgroundColor: photo.bg }}
-                              className="w-[75px] h-[67px] rounded-[8px] border border-[#D9D9D9] flex items-center justify-center text-[12px] text-[#6B6B6B] relative group active:opacity-80"
+                              className="w-[75px] h-[67px] rounded-card border border-[#D9D9D9] flex items-center justify-center text-[12px] text-[#6B6B6B] relative group active:opacity-80"
                             >
-                              <span>{photo.label}</span>
+                              <span>{t(photo.label)}</span>
                               <span className="absolute -top-1.5 -right-1.5 w-[16px] h-[16px] rounded-full bg-[#1A1A1A]/75 text-white text-[10px] flex items-center justify-center">
                                 ×
                               </span>
@@ -449,19 +455,17 @@ export const RefundRequestPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleAddPhoto(item.id)}
-                              className="w-[75px] h-[67px] rounded-[8px] border border-dashed border-[#D9D9D9] bg-white flex flex-col items-center justify-center gap-[2px] active:bg-[#FAFAFA]"
+                              className="w-[75px] h-[67px] rounded-card border border-dashed border-[#D9D9D9] bg-card flex flex-col items-center justify-center gap-[2px] active:bg-subtle"
                             >
-                              <span className="text-[22px] leading-[22px] text-[#A0A0A0]">
-                                ＋
-                              </span>
+                              <BrandIcon name="plus" size={18} color="#858585" />
                               <span className="text-[12px] leading-[16px] text-[#6B6B6B]">
-                                Add
+                                {t('Add')}
                               </span>
                             </button>
                           )}
                         </div>
                         <p className="text-[12px] leading-[16px] text-[#6B6B6B]">
-                          Up to 6 photos, 10 MB each
+                          {t('Up to 6 photos, 10 MB each')}
                         </p>
                       </div>
                     </div>
@@ -475,41 +479,44 @@ export const RefundRequestPage: React.FC = () => {
 
       {/* Fixed Bottom Submit Bar */}
       {items.length > 0 && (
-        <div className="app-fixed-bar bottom-0 z-30 bg-white shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-[12px]">
+        <div className="app-fixed-bar bottom-0 z-30 bg-card shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-[12px]">
           <div className="flex items-center justify-between gap-[8px]">
             <button
               type="button"
               onClick={toggleSelectAll}
-              className="flex items-center gap-[4px] shrink-0 active:opacity-75"
+              className="flex items-center gap-[6px] shrink-0 active:opacity-75"
             >
-              <img
-                src={
-                  allSelected
-                    ? REFUND_ASSETS.radioCheckedBlue
-                    : REFUND_ASSETS.radioBlank
-                }
-                alt=""
-                className="w-[24px] h-[24px] object-contain"
+              <BrandIcon
+                name={allSelected ? 'radio-checked' : 'radio-blank'}
+                size={22}
+                color={allSelected ? 'var(--color-brand-primary)' : '#C7C7C7'}
               />
-              <span className="text-[14px] leading-[20px] text-[#969696]">All</span>
+              <span className="text-[14px] leading-[20px] text-[#666666]">{t('All')}</span>
             </button>
 
             <div className="flex flex-col items-end gap-[2px]">
               <div className="flex items-center gap-[4px]">
                 <span className="text-[12px] leading-[16px] text-[#6B6B6B] mr-[4px]">
-                  Total refund
+                  {t('Total refund')}
                 </span>
                 <span className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-                  Total:
+                  {t('Total:')}
                 </span>
-                <div className="flex items-start font-bold text-[#E40032] leading-none tabular-nums">
+                <div className="flex items-start font-bold font-price text-price leading-none tabular-nums">
                   <span className="text-[14px] leading-[18px]">$</span>
                   <span className="text-[18px] leading-[20px]">{totalFormatted.intPart}</span>
                   <span className="text-[12px] leading-[16px]">{totalFormatted.decPart}</span>
                 </div>
               </div>
-              <span className="text-[12px] leading-[16px] text-[#6B6B6B]">
-                {selectedItems.length} {selectedItems.length === 1 ? 'item' : 'items'}
+              <span className="text-[11px] leading-[15px] text-[#6B6B6B]">
+                {isTc
+                  ? `已選 ${selectedItems.length} 件貨品`
+                  : `${selectedItems.length} ${selectedItems.length === 1 ? 'item' : 'items'}`}
+                {isRefundCapped && targetOrder
+                  ? isTc
+                    ? ` · 上限為訂單實付 $${targetOrder.total.toFixed(2)}`
+                    : ` · capped at paid $${targetOrder.total.toFixed(2)}`
+                  : ''}
               </span>
             </div>
           </div>
@@ -517,9 +524,9 @@ export const RefundRequestPage: React.FC = () => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full h-[36px] rounded-[4px] bg-[#E40032] text-white text-[13px] leading-[18px] font-semibold flex items-center justify-center active:opacity-90 transition-opacity"
+            className="w-full h-[38px] rounded-btn bg-brand text-on-brand text-[13px] leading-[18px] font-semibold flex items-center justify-center active:opacity-90 transition-opacity"
           >
-            Submit
+            {t('Submit')}
           </button>
         </div>
       )}
@@ -528,7 +535,7 @@ export const RefundRequestPage: React.FC = () => {
       <BottomSheetDrawer
         open={Boolean(activeReasonItem)}
         onClose={() => setReasonPickerItemId(null)}
-        title="Select Refund Reason"
+        title={t('Select Refund Reason')}
       >
         <div className="p-[16px] flex flex-col gap-[8px]">
           {REFUND_REASON_OPTIONS.map((option) => {
@@ -548,14 +555,14 @@ export const RefundRequestPage: React.FC = () => {
                   );
                   setReasonPickerItemId(null);
                 }}
-                className={`w-full text-left px-[14px] py-[12px] rounded-[8px] border text-[14px] flex items-center justify-between ${
+                className={`w-full text-left px-[14px] py-[12px] rounded-card border text-[14px] flex items-center justify-between ${
                   active
-                    ? 'border-[#E40032] bg-[#FFF6F5] text-[#E40032] font-semibold'
-                    : 'border-[#E6E6E6] bg-white text-[#1A1A1A]'
+                    ? 'border-brand bg-brand-50 text-brand font-semibold'
+                    : 'border-[#E6E6E6] bg-card text-[#1A1A1A]'
                 }`}
               >
-                <span>{option}</span>
-                {active && <span>✓</span>}
+                <span>{t(option)}</span>
+                {active && <BrandIcon name="check" size={16} color="var(--color-brand-primary)" />}
               </button>
             );
           })}

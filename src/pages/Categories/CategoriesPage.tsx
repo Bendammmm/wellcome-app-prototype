@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ICONS, PRODUCTS, getRealisticSoldText } from '../../data/catalog';
+import { PRODUCTS, getRealisticSoldText } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
-import { tc } from '../../i18n/mpTc';
+import { tc, useI18n } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 import { AppTabBar } from '../../components/shared/AppTabBar';
+import { BrandIcon } from '../../components/shared/BrandIcon';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { PromoTag } from '../../components/shared/PromoTag';
@@ -167,6 +168,7 @@ export const CategoriesPage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const appTheme = useAppStore((s) => s.appTheme);
   const t = getThemeTokens(appTheme);
+  const { isTc } = useI18n();
 
   const mpCatImages: Record<string, string> = {
     fresh: '/assets/figma/mp/cat-meat.png',
@@ -245,33 +247,23 @@ export const CategoriesPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('search')}
-            className={`h-[36px] w-full bg-white flex items-center pl-[12px] pr-[4px] gap-[8px] text-left ${
-              t.isMp ? 'rounded-none' : 'rounded-[8px] border border-[#E0E0E0]'
+            className={`h-[36px] w-full bg-white flex items-center pl-[12px] pr-[4px] gap-[8px] text-left rounded-input ${
+              t.isMp ? '' : 'border border-default'
             }`}
           >
-            <img
-              src={t.isMp ? t.icons.search : ICONS.search}
-              alt=""
-              className="w-[16px] h-[16px] object-contain shrink-0"
-            />
+            <BrandIcon name="search" size={16} color="#1A1A1A" />
             <span className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#858585] truncate">
-              {t.isMp ? tc('Beef', t.isTc) : 'Search products'}
+              {t.isMp ? tc('Beef', isTc) : tc('Search products', isTc)}
             </span>
-            {t.isMp && (
-              <img
-                src={t.icons.qrScan}
-                alt=""
-                className="w-[18px] h-[18px] object-contain shrink-0"
-              />
-            )}
+            {t.isMp && <BrandIcon name="qr-scan" size={18} color="#1A1A1A" />}
             <span
-              className={`h-[28px] px-[12px] text-[12px] leading-[16px] font-semibold shrink-0 inline-flex items-center ${
+              className={`h-[28px] px-[12px] text-[12px] leading-[16px] font-semibold shrink-0 inline-flex items-center rounded-sm-token ${
                 t.isMp
-                  ? 'rounded-none bg-[#F2F4F3] text-[#1A1A1A]'
-                  : 'rounded-[4px] bg-[#FFF6F5] text-[#E40032]'
+                  ? 'bg-[#F2F4F3] text-[#1A1A1A]'
+                  : 'bg-brand-50 text-brand'
               }`}
             >
-              {tc('Search', t.isTc)}
+              {tc('Search', isTc)}
             </span>
           </button>
         </div>
@@ -294,7 +286,7 @@ export const CategoriesPage: React.FC = () => {
               >
                 <div
                   className={`w-[54px] h-[54px] rounded-full flex items-center justify-center overflow-hidden transition-all ${
-                    !t.isMp && active ? 'ring-2 ring-[#E40032]/25' : ''
+                    !t.isMp && active ? 'ring-2 ring-[var(--color-brand-primary)]/25' : ''
                   }`}
                   style={{ backgroundColor: t.isMp ? '#1A1A1A' : cat.bg }}
                 >
@@ -311,7 +303,7 @@ export const CategoriesPage: React.FC = () => {
                       : 'font-normal text-[#3D3D3D]'
                   }`}
                 >
-                  {tc(cat.label, t.isTc)}
+                  {tc(cat.label, isTc)}
                 </span>
               </button>
             );
@@ -321,36 +313,33 @@ export const CategoriesPage: React.FC = () => {
         {/* Pinned View all button */}
         <button
           type="button"
-          onClick={() => {
-            if (t.isMp) {
-              useAppStore.getState().showToast('该功能暂未实现');
-              return;
-            }
-            setExpandOpen((o) => !o);
-          }}
+          onClick={() => setExpandOpen((o) => !o)}
           className="absolute right-0 inset-y-0 w-[62px] shadow-[-6px_0_10px_-2px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-[2px] px-[6px]"
           style={{ backgroundColor: t.isMpOpt1 ? t.canvasBg : '#FFFFFF' }}
         >
           <span className="text-[12px] leading-[16px] font-semibold text-[#666666] whitespace-nowrap">
-            {tc('View all', t.isTc)}
+            {tc('View all', isTc)}
           </span>
-          <img
-            src={ICONS.chevronDown}
-            alt=""
-            className={`w-[16px] h-[16px] object-contain transition-transform ${
-              expandOpen ? 'rotate-180' : ''
-            }`}
+          <BrandIcon
+            name="chevron-down"
+            size={16}
+            color="#666666"
+            className={`transition-transform ${expandOpen ? 'rotate-180' : ''}`}
           />
         </button>
 
-        {/* Expanded Categories Grid Overlay (Figma 7554:211107) */}
+        {/* Expanded Categories Grid Overlay */}
         {expandOpen && (
           <>
             <div
               onClick={() => setExpandOpen(false)}
               className="fixed inset-0 top-[54px] bg-black/40 z-30"
             />
-            <div className="absolute left-0 right-0 top-0 bg-white z-40 rounded-b-[16px] shadow-lg overflow-hidden">
+            <div
+              className={`absolute left-0 right-0 top-0 bg-card z-40 shadow-lg overflow-hidden ${
+                t.isMp ? 'rounded-none' : 'rounded-b-[16px]'
+              }`}
+            >
               <div className="grid grid-cols-5 gap-y-[14px] gap-x-[4px] px-[8px] pt-[12px] pb-[14px]">
                 {EXPANDED_GRID_CATEGORIES.map((item, idx) => (
                   <button
@@ -359,7 +348,7 @@ export const CategoriesPage: React.FC = () => {
                     onClick={() => handleSelectTopCat(item.id)}
                     className="flex flex-col items-center gap-[4px]"
                   >
-                    <div className="w-[52px] h-[52px] rounded-full bg-[#F7F7F7] flex items-center justify-center overflow-hidden p-1">
+                    <div className="w-[52px] h-[52px] rounded-full bg-subtle flex items-center justify-center overflow-hidden p-1">
                       <img src={item.image} alt={item.label} className="w-full h-full object-contain" />
                     </div>
                     <span
@@ -367,7 +356,7 @@ export const CategoriesPage: React.FC = () => {
                         idx === 0 ? 'font-bold text-[#1A1A1A]' : 'text-[#3D3D3D]'
                       }`}
                     >
-                      {item.label}
+                      {tc(item.label, isTc)}
                     </span>
                   </button>
                 ))}
@@ -376,12 +365,13 @@ export const CategoriesPage: React.FC = () => {
                 type="button"
                 onClick={() => setExpandOpen(false)}
                 aria-label="Collapse categories"
-                className="w-full h-[36px] border-t border-[#EFEFEF] flex items-center justify-center active:bg-[#FAFAFA]"
+                className="w-full h-[36px] border-t border-subtle flex items-center justify-center active:bg-[#FAFAFA]"
               >
-                <img
-                  src={ICONS.chevronRightRed}
-                  alt=""
-                  className="w-[18px] h-[18px] object-contain -rotate-90"
+                <BrandIcon
+                  name="chevron-right"
+                  size={18}
+                  color="var(--color-brand-primary)"
+                  className="-rotate-90"
                 />
               </button>
             </div>
@@ -411,12 +401,12 @@ export const CategoriesPage: React.FC = () => {
                     active
                       ? {
                           borderLeftColor: t.primary,
-                          color: t.isMp ? '#1A1A1A' : '#E40032',
+                          color: t.isMp ? '#1A1A1A' : 'var(--color-brand-primary)',
                         }
                       : undefined
                   }
                 >
-                  <span className="line-clamp-2">{tc(sub, t.isTc)}</span>
+                  <span className="line-clamp-2">{tc(sub, isTc)}</span>
                 </button>
               );
             })}
@@ -459,7 +449,7 @@ export const CategoriesPage: React.FC = () => {
                     onClick={() => setActiveChip(chip)}
                     className={`h-[28px] px-[10px] rounded-full text-[12px] leading-[16px] shrink-0 whitespace-nowrap transition-colors ${
                       !t.isMp && active
-                        ? 'border border-[#E40032] text-[#E40032] bg-white font-medium'
+                        ? 'border border-brand text-brand bg-white font-medium'
                         : !t.isMp
                           ? 'border border-transparent text-[#1A1A1A] bg-[#F7F7F7] font-normal'
                           : active
@@ -477,46 +467,43 @@ export const CategoriesPage: React.FC = () => {
                         : undefined
                     }
                   >
-                    {tc(chip, t.isTc)}
+                    {tc(chip, isTc)}
                   </button>
                 );
               })}
             </div>
             <button
               type="button"
-              onClick={() => {
-                if (t.isMp) {
-                  useAppStore.getState().showToast('该功能暂未实现');
-                  return;
-                }
-                setFilterDrawerOpen(true);
-              }}
+              onClick={() => setFilterDrawerOpen(true)}
               className={`inline-flex items-center gap-[4px] pl-[6px] bg-white text-[12px] leading-[16px] font-medium shrink-0 ${
-                activeDrawerFilterCount > 0 && !t.isMp ? 'text-[#E40032]' : 'text-[#1A1A1A]'
+                activeDrawerFilterCount > 0 ? 'text-brand' : 'text-[#1A1A1A]'
               }`}
             >
-              <span>{tc('Filter', t.isTc)}</span>
-              {activeDrawerFilterCount > 0 && !t.isMp && (
-                <span className="min-w-[14px] h-[14px] px-[2px] rounded-full bg-[#FFCF00] text-[8px] leading-[12px] font-semibold text-[#1A1A1A] inline-flex items-center justify-center">
+              <span>{tc('Filter', isTc)}</span>
+              {activeDrawerFilterCount > 0 && (
+                <span
+                  className="min-w-[14px] h-[14px] px-[2px] rounded-full text-[8px] leading-[12px] font-semibold text-[#1A1A1A] inline-flex items-center justify-center"
+                  style={{ backgroundColor: 'var(--color-accent-gold)' }}
+                >
                   {activeDrawerFilterCount}
                 </span>
               )}
-              <img
-                src={CAT_ASSETS.filterHorizontal}
-                alt=""
-                className="w-[16px] h-[16px] object-contain"
+              <BrandIcon
+                name="filter"
+                size={16}
+                color={activeDrawerFilterCount > 0 ? 'var(--color-brand-primary)' : '#1A1A1A'}
               />
             </button>
           </div>
 
-          {/* Product Rows — 1:1 Figma Product list (452:18816): 80x80 image, min-h-[84px] info aligned to image bottom when short, compact 4px gap when tall, price optically centered with Add button */}
+          {/* Product Rows */}
           <div className="px-[10px] divide-y divide-[#EFEFEF]">
             {rows.map((item) => (
               <div key={item.id} className="pt-[8px] pb-[6px] flex items-start gap-[8px]">
                 <button
                   type="button"
                   onClick={() => navigate('pdp', item.catalogProductId)}
-                  className="relative w-[80px] h-[80px] rounded-[6px] bg-white flex items-center justify-center shrink-0 overflow-hidden"
+                  className="relative w-[80px] h-[80px] rounded-sm-token bg-white flex items-center justify-center shrink-0 overflow-hidden"
                 >
                   <img
                     src={item.image}
@@ -533,11 +520,11 @@ export const CategoriesPage: React.FC = () => {
                       className="text-left block w-full"
                     >
                       <p className="text-[13px] leading-[18px] font-normal text-[#1A1A1A] line-clamp-2">
-                        {tc(item.name, t.isTc)}
+                        {tc(item.name, isTc)}
                       </p>
                     </button>
                     <p className="text-[11px] leading-[16px] text-[#666666]">
-                      {tc(getRealisticSoldText(item.id), t.isTc)}
+                      {tc(getRealisticSoldText(item.id), isTc)}
                     </p>
                     {item.promoTag && (
                       <div className="mt-[2px]">
@@ -562,7 +549,7 @@ export const CategoriesPage: React.FC = () => {
 
             {rows.length === 0 && (
               <div className="py-12 text-center text-[13px] text-[#858585]">
-                No matching products.
+                {tc('No matching products.', isTc)}
               </div>
             )}
           </div>

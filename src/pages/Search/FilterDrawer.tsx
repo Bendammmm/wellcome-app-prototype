@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { SEARCH_ASSETS } from '../../data/catalog';
+import { BrandIcon } from '../../components/shared/BrandIcon';
+import { useI18n } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 
 export interface FilterGroup {
@@ -86,6 +87,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
   onClose,
   onApply,
 }) => {
+  const { t } = useI18n();
   const [activeGroupId, setActiveGroupId] = useState<string>(FILTER_GROUPS[0].id);
   const [draft, setDraft] = useState<Record<string, string[]>>(selectedFilters);
   const [mounted, setMounted] = useState(open);
@@ -135,9 +137,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
     });
   };
 
-  const handleClear = () => {
-    setDraft({});
-  };
+  const handleClear = () => setDraft({});
 
   const handleContinue = () => {
     onApply(draft);
@@ -146,38 +146,32 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-center items-end">
-      {/* Blanket scrim (Figma 7556:211243) */}
       <div
         onClick={onClose}
         className={`absolute inset-0 bg-black/40 ${closing ? 'animate-scrim-out' : 'animate-scrim-in'}`}
       />
 
-      {/* Drawer sheet (Figma 7578:45007 / 7583:80592) */}
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Filter"
-        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full h-[88dvh] max-h-[793px] bg-[#F7F7F7] rounded-t-[12px] flex flex-col overflow-hidden shadow-2xl ${
+        aria-label={t('Filter')}
+        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full h-[88dvh] max-h-[793px] bg-canvas rounded-sheet flex flex-col overflow-hidden shadow-2xl ${
           closing ? 'animate-drawer-down' : 'animate-drawer-up'
         }`}
       >
-        {/* Top NavigationBar (h-[48px]) */}
-        <div className="bg-white h-[48px] px-[12px] flex items-center gap-[8px] shrink-0 border-b border-[#F0F0F0]">
+        {/* Top NavigationBar */}
+        <div className="bg-card h-[48px] px-[12px] flex items-center gap-[8px] shrink-0 border-b border-subtle">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close filter"
+            aria-label={t('Close')}
             className="w-[36px] h-[36px] flex items-center justify-center shrink-0"
           >
-            <img
-              src={SEARCH_ASSETS.close}
-              alt=""
-              className="w-[28px] h-[28px] object-contain"
-            />
+            <BrandIcon name="close" size={24} color="var(--color-icon-primary)" />
           </button>
 
-          <h2 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate">
-            Filter
+          <h2 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-heading font-heading truncate">
+            {t('Filter')}
           </h2>
 
           <button
@@ -185,14 +179,13 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             onClick={handleClear}
             className="h-[40px] px-[4px] text-[14px] leading-[20px] font-semibold text-[#666666] active:text-[#1A1A1A] shrink-0"
           >
-            Clear
+            {t('Clear')}
           </button>
         </div>
 
         {/* Two-column Category Content */}
         <div className="flex-1 flex min-h-0 overflow-hidden">
-          {/* Left Side Navigation (104px, #F7F7F7) */}
-          <nav className="w-[104px] bg-[#F7F7F7] overflow-y-auto no-scrollbar shrink-0">
+          <nav className="w-[104px] bg-canvas overflow-y-auto no-scrollbar shrink-0">
             {FILTER_GROUPS.map((group) => {
               const isActive = group.id === activeGroup.id;
               const selectedCount = draft[group.id]?.length ?? 0;
@@ -203,15 +196,18 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
                   onClick={() => setActiveGroupId(group.id)}
                   className={`relative w-full text-left p-[8px] min-h-[48px] flex items-center justify-between transition-colors ${
                     isActive
-                      ? 'bg-white border-l-4 border-[#E40032] text-[#E40032] font-semibold'
+                      ? 'bg-card border-l-4 border-brand text-brand font-semibold'
                       : 'bg-transparent border-l-4 border-transparent text-[#3D3D3D] font-normal'
                   }`}
                 >
                   <span className="text-[12px] leading-[16px] pr-[4px] break-words">
-                    {group.label}
+                    {t(group.label)}
                   </span>
                   {selectedCount > 0 && (
-                    <span className="shrink-0 min-w-[14px] h-[14px] px-[3px] rounded-full bg-[#FFCF00] border border-white text-[10px] leading-[12px] font-medium text-[#1A1A1A] inline-flex items-center justify-center">
+                    <span
+                      className="shrink-0 min-w-[14px] h-[14px] px-[3px] rounded-full border border-white text-[10px] leading-[12px] font-medium text-[#1A1A1A] inline-flex items-center justify-center"
+                      style={{ backgroundColor: 'var(--color-accent-gold)' }}
+                    >
                       {selectedCount}
                     </span>
                   )}
@@ -220,8 +216,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             })}
           </nav>
 
-          {/* Right Options List (white surface) */}
-          <div className="flex-1 bg-white overflow-y-auto py-[8px]">
+          <div className="flex-1 bg-card overflow-y-auto py-[8px]">
             {activeGroup.options.map((option) => {
               const checked = (draft[activeGroup.id] ?? []).includes(option);
               const matchCount = baseProducts.filter((p) =>
@@ -233,19 +228,19 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
                   key={option}
                   type="button"
                   onClick={() => toggleOption(activeGroup.id, option)}
-                  className="w-full px-[16px] py-[12px] flex items-center gap-[4px] text-left active:bg-[#FAFAFA] transition-colors"
+                  className="w-full px-[16px] py-[12px] flex items-center gap-[6px] text-left active:bg-[#FAFAFA] transition-colors"
                 >
-                  <img
-                    src={checked ? SEARCH_ASSETS.radioChecked : SEARCH_ASSETS.radioBlank}
-                    alt=""
-                    className="w-[24px] h-[24px] shrink-0 object-contain"
+                  <BrandIcon
+                    name={checked ? 'radio-checked' : 'radio-blank'}
+                    size={22}
+                    color={checked ? 'var(--color-brand-primary)' : '#858585'}
                   />
                   <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">
-                    {option}
+                    {t(option)}
                     {checked && matchCount > 0 && (
                       <>
                         {' ('}
-                        <span className="text-[#E40032]">{matchCount}</span>
+                        <span className="text-brand">{matchCount}</span>
                         {')'}
                       </>
                     )}
@@ -256,14 +251,14 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
           </div>
         </div>
 
-        {/* Sticky Footer (Figma I7578:45007;436:4832) */}
-        <div className="bg-white p-[12px] pb-[max(12px,env(safe-area-inset-bottom))] shrink-0 border-t border-[#F0F0F0]">
+        {/* Sticky Footer */}
+        <div className="bg-card p-[12px] pb-[max(12px,env(safe-area-inset-bottom))] shrink-0 border-t border-subtle">
           <button
             type="button"
             onClick={handleContinue}
-            className="w-full h-[48px] rounded-[8px] bg-[#E40032] text-white text-[16px] leading-[24px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
+            className="w-full h-[48px] rounded-btn bg-brand text-on-brand text-[16px] leading-[24px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
           >
-            Continue
+            {t('Continue')}
           </button>
         </div>
       </div>

@@ -12,12 +12,14 @@ import {
 } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { AppTabBar } from '../../components/shared/AppTabBar';
+import { BrandIcon } from '../../components/shared/BrandIcon';
 import { CountdownTimer } from '../../components/shared/CountdownTimer';
 import { DeliveryTickerButton } from '../../components/shared/DeliveryTickerButton';
 import { FlashDealsMarquee } from '../../components/shared/FlashDealsMarquee';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
+import { useI18n } from '../../i18n/mpTc';
 
 const TOP_SALES_CATS = [
   'All',
@@ -87,6 +89,7 @@ export const HomePage: React.FC = () => {
   const claimCoupon = useAppStore((s) => s.claimCoupon);
   const userProfile = useAppStore((s) => s.userProfile);
   const showToast = useAppStore((s) => s.showToast);
+  const { isTc, t: i18n } = useI18n();
 
   const [scrolled, setScrolled] = useState(false);
   const [topSalesCat, setTopSalesCat] =
@@ -262,10 +265,10 @@ export const HomePage: React.FC = () => {
             aria-label="Switch delivery or pick-up"
             className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0"
           >
-            <img
-              src={isDelivery ? ICONS.truck : ICONS.cncBag}
-              alt=""
-              className="w-[16px] h-[16px] object-contain brightness-0 invert"
+            <BrandIcon
+              name={isDelivery ? 'truck' : 'cnc-bag'}
+              size={16}
+              color="#FFFFFF"
             />
           </button>
 
@@ -274,39 +277,37 @@ export const HomePage: React.FC = () => {
             onClick={() => navigate('search')}
             className="flex-1 h-[36px] bg-white rounded-[8px] pl-3 pr-1 flex items-center gap-1.5 text-left"
           >
-            <img src={ICONS.search} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
+            <BrandIcon name="search" size={16} color="#1A1A1A" />
             <span className="text-[14px] leading-[20px] text-[#858585] truncate flex-1">
-              Coca-Cola
+              {i18n('Coca-Cola')}
             </span>
-            <img src={ICONS.qrScan} alt="" className="w-[24px] h-[24px] object-contain shrink-0 mr-1" />
+            <BrandIcon name="qr-scan" size={24} color="#1A1A1A" className="mr-1" />
             <span className="h-[28px] px-3 rounded-[6px] bg-[#FFF0F2] text-[#E40032] text-[12px] leading-[16px] font-semibold inline-flex items-center">
-              Search
+              {i18n('Search')}
             </span>
           </button>
 
           <button
             type="button"
-            onClick={() => showToast('No new notifications')}
+            onClick={() => showToast(i18n('No new notifications'))}
             className="flex flex-col items-center text-white shrink-0"
           >
-            <img
-              src={ICONS.bellNotice}
-              alt="Notice"
-              className="w-[24px] h-[24px] object-contain brightness-0 invert"
-            />
-            <span className="text-[10px] leading-[12px] font-medium">Notice</span>
+            <span className="relative inline-flex">
+              <BrandIcon name="bell-notice" size={24} color="#FFFFFF" label={i18n('Notice')} />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[2.5px] right-[2.5px] w-[7.5px] h-[7.5px] rounded-full bg-[#CC2B1E] ring-[1.5px] ring-white"
+              />
+            </span>
+            <span className="text-[10px] leading-[12px] font-medium">{i18n('Notice')}</span>
           </button>
           <button
             type="button"
             onClick={() => navigate('in-store')}
             className="flex flex-col items-center text-white shrink-0"
           >
-            <img
-              src={ICONS.store}
-              alt="Store"
-              className="w-[24px] h-[24px] object-contain brightness-0 invert"
-            />
-            <span className="text-[10px] leading-[12px] font-medium">Store</span>
+            <BrandIcon name="store" size={24} color="#FFFFFF" label={i18n('Store')} />
+            <span className="text-[10px] leading-[12px] font-medium">{i18n('Store')}</span>
           </button>
         </header>
       )}
@@ -323,22 +324,26 @@ export const HomePage: React.FC = () => {
         <div className="relative z-10 px-3 pt-[max(14px,env(safe-area-inset-top))] space-y-2">
           <div className="flex items-start justify-between">
             <div className="space-y-1 min-w-0 flex-1 pr-2">
-              <div className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-[#1A1A1A]">
+              <button
+                type="button"
+                onClick={() => navigate('yuu-id')}
+                className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-[#1A1A1A] active:opacity-80"
+              >
                 <span className="font-semibold tabular-nums">{userProfile.yuuPoints.toLocaleString()}</span>
                 <img src={ASSETS.yuuCoin} alt="yuu" className="w-[16px] h-[16px] object-contain" />
                 <span className="tabular-nums">= &#36;{(userProfile.yuuPoints / 200).toFixed(2)}</span>
-              </div>
+              </button>
 
               <DeliveryTickerButton
                 onClick={openFulfillmentSheet}
                 isDelivery={isDelivery}
-                iconSrc={isDelivery ? ICONS.truck : ICONS.cncBag}
+                iconName={isDelivery ? 'truck' : 'cnc-bag'}
                 iconColor="#1A1A1A"
-                modeLabel={isDelivery ? 'Delivery' : 'Click & Collect'}
-                locationLabel={navLocation}
-                earliestPrefix="Earliest"
-                earliestVerb={isDelivery ? 'delivery time' : 'pick-up time'}
-                earliestTime="15 Jun 18:00"
+                modeLabel={isDelivery ? i18n('Delivery') : i18n('Click & Collect')}
+                locationLabel={i18n(navLocation)}
+                earliestPrefix={isTc ? '最快' : 'Earliest'}
+                earliestVerb={isDelivery ? i18n('delivery time') : i18n('pick-up time')}
+                earliestTime={i18n('15 Jun 18:00')}
                 className="max-w-full"
               />
             </div>
@@ -346,19 +351,19 @@ export const HomePage: React.FC = () => {
             <div className="flex items-center gap-3 shrink-0 pt-0.5">
               <button
                 type="button"
-                onClick={() => showToast('No new notifications')}
+                onClick={() => showToast(i18n('No new notifications'))}
                 className="flex flex-col items-center text-[#1A1A1A]"
               >
-                <img src={ICONS.bellNotice} alt="Notice" className="w-[24px] h-[24px] object-contain" />
-                <span className="text-[10px] leading-[14px] font-medium">Notice</span>
+                <BrandIcon name="bell-notice" size={24} color="#1A1A1A" label={i18n('Notice')} />
+                <span className="text-[10px] leading-[14px] font-medium">{i18n('Notice')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => navigate('in-store')}
                 className="flex flex-col items-center text-[#1A1A1A]"
               >
-                <img src={ICONS.store} alt="Store" className="w-[24px] h-[24px] object-contain" />
-                <span className="text-[10px] leading-[14px] font-medium">Store</span>
+                <BrandIcon name="store" size={24} color="#1A1A1A" label={i18n('Store')} />
+                <span className="text-[10px] leading-[14px] font-medium">{i18n('Store')}</span>
               </button>
             </div>
           </div>
@@ -368,15 +373,15 @@ export const HomePage: React.FC = () => {
             onClick={() => navigate('search')}
             className="w-full h-[40px] bg-white rounded-[10px] pl-3 pr-1 flex items-center gap-2 shadow-sm"
           >
-            <img src={ICONS.search} alt="" className="w-[16px] h-[16px] object-contain shrink-0" />
-            <span className="text-[14px] leading-[20px] text-[#858585]">Coca-Cola</span>
+            <BrandIcon name="search" size={16} color="#1A1A1A" />
+            <span className="text-[14px] leading-[20px] text-[#858585]">{i18n('Coca-Cola')}</span>
             <span className="bg-[#FFEC99] text-[#1A1A1A] text-[12px] leading-[16px] font-normal px-1.5 py-[1px] rounded-[4px]">
-              20% Off
+              {i18n('20% Off')}
             </span>
             <div className="flex-1" />
-            <img src={ICONS.qrScan} alt="" className="w-[24px] h-[24px] object-contain shrink-0 mr-1" />
+            <BrandIcon name="qr-scan" size={24} color="#1A1A1A" className="mr-1" />
             <span className="h-[32px] w-[68px] rounded-[8px] bg-[#FFF0F2] text-[#E40032] text-[12px] leading-[16px] font-semibold inline-flex items-center justify-center">
-              Search
+              {i18n('Search')}
             </span>
           </button>
         </div>
@@ -387,7 +392,7 @@ export const HomePage: React.FC = () => {
         {/* 1. Pick up where you left off — ALL 4 modules from Figma 6634:49944 */}
         <section className="bg-white rounded-[12px] py-3 overflow-hidden">
           <h2 className="px-3 text-[16px] leading-[24px] font-bold text-[#1A1A1A] mb-2.5">
-            Pick up where you left off
+            {i18n('Pick up where you left off')}
           </h2>
           <div className="flex gap-2 overflow-x-auto no-scrollbar px-3">
             {pickupGroups.map((group) => (
@@ -397,13 +402,9 @@ export const HomePage: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-2 px-0.5">
                   <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">
-                    {group.title}
+                    {i18n(group.title)}
                   </span>
-                  <img
-                    src={ICONS.chevronRight}
-                    alt=""
-                    className="w-[14px] h-[14px] object-contain"
-                  />
+                  <BrandIcon name="chevron-right" size={14} color="#666666" />
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {group.items.map((item, idx) => (
@@ -529,7 +530,7 @@ export const HomePage: React.FC = () => {
               className="inline-flex items-center gap-1 text-[16px] leading-[22px] font-bold text-black"
             >
               <span aria-hidden="true">🔥</span>
-              <span>Flash Deals</span>
+              <span>{i18n('Flash Deals')}</span>
               <img
                 src={ICONS.flashSpark}
                 alt=""
@@ -558,7 +559,7 @@ export const HomePage: React.FC = () => {
             }}
           >
             <div className="h-[38px] px-[8px] flex items-center">
-              <span className="text-[14px] font-bold text-black">Pre-Order</span>
+              <span className="text-[14px] font-bold text-black">{i18n('Pre-Order')}</span>
             </div>
             <div className="grid grid-cols-2 gap-[4px] px-[4px] pb-[4px] flex-1">
               <div className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden">
@@ -578,7 +579,7 @@ export const HomePage: React.FC = () => {
                     <img src={pre1.img} alt="" className="w-[86%] h-[86%] object-contain" />
                   </div>
                   <span className="absolute bottom-[2px] left-1/2 -translate-x-1/2 z-10 h-[16px] px-[4px] rounded-[2px] bg-[#FFEC99] text-[#444444] text-[11px] leading-[16px] whitespace-nowrap">
-                    {pre1.badge}
+                    {i18n(pre1.badge)}
                   </span>
                 </div>
                 <div key={`pre1-p-${tick3s}`} className={`${tick3s > 0 ? 'apple-swap-in' : ''} text-[#E40032] font-bold leading-[20px] flex items-baseline`}>
@@ -626,7 +627,7 @@ export const HomePage: React.FC = () => {
             }}
           >
             <div className="h-[38px] px-[8px] flex items-center">
-              <span className="text-[14px] font-bold text-black">New</span>
+              <span className="text-[14px] font-bold text-black">{i18n('New')}</span>
             </div>
             <div className="px-[4px] pb-[4px] flex-1 flex">
               <button
@@ -672,7 +673,7 @@ export const HomePage: React.FC = () => {
             }}
           >
             <div className="h-[38px] px-[8px] flex items-center">
-              <span className="text-[14px] font-bold text-black">Signature</span>
+              <span className="text-[14px] font-bold text-black">{i18n('Signature')}</span>
             </div>
             <div className="px-[4px] pb-[4px] flex-1 flex">
               <button
@@ -714,13 +715,13 @@ export const HomePage: React.FC = () => {
         {/* 5. Top Sales — Exact Figma Pills (min-w-[64px], white active, borderless inactive) & Borderless Cards */}
         <section className="bg-white rounded-[12px] py-3 overflow-hidden">
           <div className="px-3 flex items-center justify-between mb-2">
-            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">Top Sales</h2>
+            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">{i18n('Top Sales')}</h2>
             <button
               type="button"
               onClick={() => navigate('smart-tips')}
               className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-semibold text-[#666666]"
             >
-              See all <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain" />
+              {i18n('See all')} <BrandIcon name="chevron-right" size={16} color="#666666" />
             </button>
           </div>
 
@@ -738,7 +739,7 @@ export const HomePage: React.FC = () => {
                       : 'bg-[#F7F7F7] border-0 text-[#3D3D3D] font-normal'
                   }`}
                 >
-                  {cat}
+                  {i18n(cat)}
                 </button>
               );
             })}
@@ -758,7 +759,7 @@ export const HomePage: React.FC = () => {
 
         {/* 6. Hang Seng enJoy Card Exclusive Offer — 3x Figma Banner */}
         <section
-          onClick={() => showToast('Hang Seng enJoy Card 8% off on enJoy Day')}
+          onClick={() => showToast(i18n('Hang Seng enJoy Card 8% off on enJoy Day'))}
           className="rounded-[12px] overflow-hidden cursor-pointer active:opacity-95"
         >
           <img
@@ -771,9 +772,9 @@ export const HomePage: React.FC = () => {
         {/* 7. Savings — Exact Figma 106x182 Ticket Coupon Cards with Edge-Bleed Scroll */}
         <section className="bg-white rounded-[12px] py-3 overflow-hidden">
           <div className="px-3 flex items-center justify-between mb-2">
-            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">Savings</h2>
+            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">{i18n('Savings')}</h2>
             <span className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-semibold text-[#3D3D3D]">
-              See all <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain" />
+              {i18n('See all')} <BrandIcon name="chevron-right" size={16} color="#3D3D3D" />
             </span>
           </div>
 
@@ -826,10 +827,10 @@ export const HomePage: React.FC = () => {
                       &#36;{cp.amount}
                     </p>
                     <p className="text-[14px] leading-[20px] font-normal text-[#3D3D3D] whitespace-nowrap">
-                      off on &#36;{cp.minSpend}
+                      {isTc ? `滿 $${cp.minSpend} 適用` : `off on $${cp.minSpend}`}
                     </p>
                     <p className="text-[12px] leading-[16px] font-normal text-[#666666] mt-0.5 line-clamp-2">
-                      {cp.condition}
+                      {i18n(cp.condition)}
                     </p>
                   </div>
 
@@ -847,7 +848,7 @@ export const HomePage: React.FC = () => {
                           : 'border border-[#E40032] bg-[#FFF6F5] text-[#E40032]'
                       }`}
                     >
-                      {cp.claimed ? 'Use' : 'Get'}
+                      {cp.claimed ? i18n('Use') : i18n('Get')}
                     </button>
                   </div>
                 </div>
@@ -859,13 +860,13 @@ export const HomePage: React.FC = () => {
         {/* 8. Offers — Exact Figma 6634:77655 (206×96, #A0A7F3 / #F4E777, 80×80 badge + 3-layer shaded deck) */}
         <section className="bg-white rounded-[12px] overflow-hidden">
           <div className="p-[12px] flex items-center justify-between">
-            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">Offers</h2>
+            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">{i18n('Offers')}</h2>
             <button
               type="button"
               onClick={() => navigate('smart-tips')}
               className="inline-flex items-center gap-1 h-[24px] text-[12px] leading-[16px] font-semibold text-[#666666]"
             >
-              See all <img src={ICONS.chevronRight} alt="" className="w-[16px] h-[16px] object-contain" />
+              {i18n('See all')} <BrandIcon name="chevron-right" size={16} color="#666666" />
             </button>
           </div>
 
@@ -989,7 +990,7 @@ export const HomePage: React.FC = () => {
                   : 'border-transparent text-[#3D3D3D] font-medium'
               }`}
             >
-              Recommend
+              {i18n('Recommend')}
             </button>
             <button
               type="button"
@@ -1013,7 +1014,7 @@ export const HomePage: React.FC = () => {
                   : 'border-transparent text-[#3D3D3D] font-medium'
               }`}
             >
-              Chinese New Year
+              {i18n('Chinese New Year')}
             </button>
           </div>
 
@@ -1056,7 +1057,7 @@ export const HomePage: React.FC = () => {
                         background: 'linear-gradient(180deg, #FFFCEB 0%, #FFFFFF 38%)',
                       }}
                     >
-                      <div className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">Top Fruits</div>
+                      <div className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">{i18n('Top Fruits')}</div>
                       <div className="space-y-[12px]">
                         {topFruits.map(({ rank, product }) => {
                           const [pInt, pDec] = product.price.toFixed(2).split('.');
@@ -1086,7 +1087,7 @@ export const HomePage: React.FC = () => {
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-[12px] leading-[16px] text-[#1A1A1A] line-clamp-2 font-normal">
-                                {product.name}
+                                {i18n(product.name)}
                               </p>
                               <div className="flex items-center justify-between mt-[4px]">
                                 <span className="inline-flex items-baseline font-bold text-[#E40032]">
@@ -1109,7 +1110,7 @@ export const HomePage: React.FC = () => {
                   </div>
                 </div>
                 <div ref={feedSentinelRef} className="py-4 text-center text-[11px] text-[#858585]">
-                  Loading more products…
+                  {i18n('Loading more products…')}
                 </div>
               </>
             );
