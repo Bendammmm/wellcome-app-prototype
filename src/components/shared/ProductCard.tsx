@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Product } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
 import { PriceBlock } from './PriceBlock';
 import { PromoTag } from './PromoTag';
 import { ProductAddControl } from './ProductAddControl';
@@ -18,13 +17,8 @@ interface ProductCardProps {
 }
 
 /**
- * 1:1 implementation of Wellcome Component Library `product card` (486:55467) & `price info` (490:55771):
- * - Standard floor cards (`grid` / `compact`): width-driven square image (`aspect-square`) + FIXED-height
- *   text/info block (`h-[88px]` grid / `h-[80px]` compact) + FIXED-height price footer (`h-[48px]` / `h-[50px]`),
- *   so every card in a standard floor shares an exact uniform height.
- * - Waterfall cards (`waterfall`): width-driven square image + CONTENT-ADAPTIVE text/info block (no fixed height),
- *   so 2-column masonry feeds flow naturally without empty vertical voids.
- * - AddButton pinned at `absolute bottom-[4px] right-[4px]`.
+ * 1:1 implementation of Wellcome Component Library `product card` (486:55467) & `price info` (490:55771),
+ * tokenized across WE (rounded 8px + compact bottom-right red `+`) and MP (0px architectural sharp + stacked `+ Add`).
  */
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
@@ -35,8 +29,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onCardClick,
 }) => {
   const navigate = useAppStore((s) => s.navigate);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const brand = useAppStore((s) => s.brand);
+  const lang = useAppStore((s) => s.lang);
+  const isMp = brand === 'mp';
+  const isTc = lang === 'tc';
 
   const handleOpen = () => {
     if (onCardClick) {
@@ -50,9 +46,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     return (
       <div
         onClick={handleOpen}
-        className={`flex items-center gap-2.5 py-2 px-2.5 bg-white rounded-[8px] cursor-pointer active:bg-[#FAFAFA] transition-colors ${className}`}
+        className={`flex items-center gap-2.5 py-2 px-2.5 bg-card rounded-card cursor-pointer active:bg-[#FAFAFA] transition-colors ${className}`}
       >
-        <div className="w-[40px] h-[40px] rounded-[6px] bg-white flex items-center justify-center shrink-0 overflow-hidden">
+        <div className="w-[40px] h-[40px] rounded-sm-token bg-card flex items-center justify-center shrink-0 overflow-hidden">
           <img
             src={product.image}
             alt={product.name}
@@ -61,8 +57,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[12px] leading-[16px] font-medium text-[#1A1A1A] line-clamp-2">
-            {tc(product.name, t.isTc)}
+          <p className="text-[12px] leading-[16px] font-medium text-[var(--color-text-primary)] line-clamp-2">
+            {tc(product.name, isTc)}
           </p>
         </div>
         <div className="relative flex items-center gap-1.5 shrink-0">
@@ -84,12 +80,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <div
       onClick={handleOpen}
-      className={`bg-white rounded-[8px] flex flex-col overflow-hidden relative cursor-pointer ${
+      className={`bg-card rounded-card flex flex-col overflow-hidden relative cursor-pointer ${
         isCompact ? '' : 'shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
       } active:scale-[0.99] transition-transform ${className}`}
     >
-      {/* Square Product Image (full-bleed edge-to-edge, zero extra inner padding) */}
-      <div className="w-full aspect-square relative rounded-[4px] bg-white flex items-center justify-center overflow-hidden shrink-0">
+      {/* Square Product Image (full-bleed edge-to-edge) */}
+      <div className="w-full aspect-square relative rounded-sm-token bg-card flex items-center justify-center overflow-hidden shrink-0">
         <img
           src={product.image}
           alt={product.name}
@@ -103,9 +99,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
       </div>
 
-      {/* Product Info Container (Figma 486:54670) */}
+      {/* Product Info Container */}
       <div className="flex flex-col flex-1 w-full">
-        {/* Basic Info: content-adaptive on waterfall (Figma 486:55503); strictly fixed height on standard floor cards (Figma 486:55467) */}
         <div
           className={`flex flex-col gap-[4px] px-[8px] pt-[4px] pb-[4px] w-full shrink-0 ${
             isWaterfall
@@ -117,17 +112,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         >
           <div className="flex flex-col gap-[2px] w-full">
             <p
-              className={`font-normal text-[#1A1A1A] line-clamp-2 ${
+              className={`font-normal text-[var(--color-text-primary)] line-clamp-2 ${
                 isCompact
                   ? 'text-[12px] leading-[16px]'
                   : 'text-[14px] leading-[20px]'
               }`}
             >
-              {tc(product.name, t.isTc)}
+              {tc(product.name, isTc)}
             </p>
             {product.soldText && (
-              <span className="text-[12px] leading-[16px] text-[#666666] whitespace-nowrap">
-                {tc(getRealisticSoldText(product.id), t.isTc)}
+              <span className="text-[12px] leading-[16px] text-[var(--color-text-muted)] whitespace-nowrap">
+                {tc(getRealisticSoldText(product.id), isTc)}
               </span>
             )}
           </div>
@@ -142,7 +137,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Price Footer: MP uses stacked Price + full-width "+ Add" button; WE uses bottom-right red "+" */}
-        {t.isMp ? (
+        {isMp ? (
           <div
             className={`flex flex-col justify-end gap-[6px] pt-[8px] pb-[8px] px-[8px] w-full shrink-0 ${
               isWaterfall ? '' : 'mt-auto'
@@ -163,11 +158,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         ) : (
           <div
             className={`relative flex items-end pb-[4px] pl-[8px] pr-[4px] w-full shrink-0 ${
-              isWaterfall
-                ? 'min-h-[36px]'
-                : isCompact
-                  ? 'mt-auto h-[46px]'
-                  : 'mt-auto h-[46px]'
+              isWaterfall ? 'min-h-[36px]' : 'mt-auto h-[46px]'
             }`}
           >
             <div className="flex flex-col items-start justify-end py-[4px] pr-[36px] min-w-0">
@@ -179,7 +170,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               />
             </div>
 
-            {/* Bottom-right action: custom actionSlot (e.g. InStore heart) or default AddButton pinned at bottom-[4px] right-[4px] */}
             {actionSlot ? (
               <div className="absolute bottom-[4px] right-[4px] z-10">{actionSlot}</div>
             ) : (

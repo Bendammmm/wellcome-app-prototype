@@ -1,8 +1,7 @@
 import React from 'react';
-import { Check, Clock } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
 import { tc } from '../../i18n/mpTc';
+import { BrandIcon } from './BrandIcon';
 
 interface PromoTagProps {
   label: string;
@@ -17,16 +16,21 @@ export const PromoTag: React.FC<PromoTagProps> = ({
   variant = 'yellow',
   className = '',
 }) => {
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
-  const displayLabel = tc(label, t.isTc);
+  const brand = useAppStore((s) => s.brand);
+  const lang = useAppStore((s) => s.lang);
+  const isMp = brand === 'mp';
+  const isTc = lang === 'tc';
+  const displayLabel = tc(label, isTc);
 
   if (variant === 'new') {
     return (
       <span
-        className={`inline-flex items-center justify-center h-[16px] text-white text-[11px] font-medium leading-[16px] px-[5px] ${
-          t.isMp ? 'bg-[#9E0E11] rounded-none' : 'bg-[#E40032] rounded-[4px] text-[12px] font-normal px-[4px]'
+        className={`inline-flex items-center justify-center h-[16px] rounded-sm-token text-white leading-[16px] ${
+          isMp
+            ? 'text-[11px] font-medium px-[5px]'
+            : 'text-[12px] font-normal px-[4px]'
         } ${className}`}
+        style={{ backgroundColor: 'var(--color-badge-new-bg)' }}
       >
         {displayLabel}
       </span>
@@ -36,7 +40,9 @@ export const PromoTag: React.FC<PromoTagProps> = ({
   if (variant === 'coming-soon') {
     return (
       <span
-        className={`inline-flex items-center justify-center bg-[#666666]/85 text-white text-[10px] font-medium leading-[14px] px-2 py-[2px] rounded-full ${className}`}
+        className={`inline-flex items-center justify-center bg-[#666666]/85 text-white text-[10px] font-medium leading-[14px] px-2 py-[2px] ${
+          isMp ? 'rounded-none' : 'rounded-full'
+        } ${className}`}
       >
         {displayLabel}
       </span>
@@ -46,11 +52,11 @@ export const PromoTag: React.FC<PromoTagProps> = ({
   if (variant === 'gift') {
     return (
       <span
-        className={`inline-flex items-center justify-center border text-[10px] font-semibold leading-[12px] px-1.5 py-[1px] rounded-[3px] ${className}`}
+        className={`inline-flex items-center justify-center border rounded-xs-token text-[10px] font-semibold leading-[12px] px-1.5 py-[1px] ${className}`}
         style={{
-          borderColor: t.primary,
-          color: t.primary,
-          backgroundColor: t.brand50,
+          borderColor: 'var(--color-brand-primary)',
+          color: 'var(--color-brand-primary)',
+          backgroundColor: 'var(--color-brand-50)',
         }}
       >
         {displayLabel}
@@ -61,32 +67,9 @@ export const PromoTag: React.FC<PromoTagProps> = ({
   if (variant === 'leadtime') {
     return (
       <span
-        className={`inline-flex items-center gap-1 bg-[#FFF5CC] text-[#3D3D3D] text-[10px] font-medium leading-[14px] px-1.5 py-[2px] rounded-[4px] ${className}`}
+        className={`inline-flex items-center gap-1 rounded-sm-token bg-[var(--color-banner-yellow)] text-[var(--color-text-secondary)] text-[10px] font-medium leading-[14px] px-1.5 py-[2px] ${className}`}
       >
-        <Clock className="w-2.5 h-2.5 text-[#3D3D3D]" strokeWidth={2.2} />
-        {displayLabel}
-      </span>
-    );
-  }
-
-  // MP uses subtle sage-tinted promo pills instead of WE's bright yellow
-  if (t.isMp) {
-    return (
-      <span
-        className={`inline-flex items-center gap-1 h-[18px] text-[11px] font-medium leading-[16px] px-[6px] rounded-[2px] whitespace-nowrap ${className}`}
-        style={{
-          backgroundColor: t.primarySoftBg,
-          color: t.primary,
-        }}
-      >
-        {applied && (
-          <span
-            className="inline-flex items-center justify-center w-3 h-3 rounded-full text-white shrink-0"
-            style={{ backgroundColor: t.primary }}
-          >
-            <Check className="w-2 h-2" strokeWidth={3} />
-          </span>
-        )}
+        <BrandIcon name="time-outline" size={11} color="var(--color-text-secondary)" />
         {displayLabel}
       </span>
     );
@@ -94,14 +77,29 @@ export const PromoTag: React.FC<PromoTagProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 h-[16px] bg-[#FFEC99] text-[#1A1A1A] text-[12px] font-normal leading-[16px] px-[4px] rounded-[4px] whitespace-nowrap ${className}`}
+      className={`inline-flex items-center gap-1 rounded-sm-token whitespace-nowrap ${
+        isMp
+          ? 'h-[18px] text-[11px] font-medium leading-[16px] px-[6px]'
+          : 'h-[16px] text-[12px] font-normal leading-[16px] px-[4px]'
+      } ${className}`}
+      style={{
+        backgroundColor: 'var(--color-promo-bg)',
+        color: 'var(--color-promo-fg)',
+      }}
     >
       {applied && (
-        <span className="inline-flex items-center justify-center w-3 h-3 rounded-full bg-[#2C8232] text-white shrink-0">
-          <Check className="w-2 h-2" strokeWidth={3} />
+        <span
+          className="inline-flex items-center justify-center w-3 h-3 rounded-full text-white shrink-0"
+          style={{
+            backgroundColor: isMp
+              ? 'var(--color-brand-primary)'
+              : 'var(--color-status-success)',
+          }}
+        >
+          <BrandIcon name="check" size={8} color="#FFFFFF" />
         </span>
       )}
-      {label}
+      {displayLabel}
     </span>
   );
 };

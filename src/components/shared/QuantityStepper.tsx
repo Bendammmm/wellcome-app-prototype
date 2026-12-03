@@ -1,7 +1,6 @@
 import React from 'react';
-import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { BrandIcon } from './BrandIcon';
 
 interface QuantityStepperProps {
   value: number;
@@ -12,9 +11,8 @@ interface QuantityStepperProps {
 }
 
 /**
- * 1:1 implementation of Wellcome Component Library `_Cart Quantity Stepper` (1328:547):
- * - size="sm" (Cart row): 24x24 #F7F7F7 rounded-[4px] buttons, 16x16 icons, 32x24 qty text (16px/24px regular), gap 4px -> total 88x24
- * - size="md" (PDP footer): 36x36 #F7F7F7 rounded-[6px] buttons, 18x18 icons, 36px qty text
+ * 1:1 implementation of Wellcome Component Library `_Cart Quantity Stepper` (1328:547),
+ * tokenized with --radius-sm (WE 4px / MP 0px) and <BrandIcon /> (WE 2px round vs MP 1.5px square).
  */
 export const QuantityStepper: React.FC<QuantityStepperProps> = ({
   value,
@@ -23,24 +21,22 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
   size = 'sm',
   showTrashOnOne = false,
 }) => {
-  const appTheme = useAppStore((s) => s.appTheme);
+  const brand = useAppStore((s) => s.brand);
+  const variant = useAppStore((s) => s.variant);
   const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
-  const t = getThemeTokens(appTheme);
 
-  const btnCls =
-    size === 'md'
-      ? t.isMp
-        ? 'w-[36px] h-[36px] rounded-[2px]'
-        : 'w-[36px] h-[36px] rounded-[6px]'
-      : t.isMp
-        ? 'w-[24px] h-[24px] rounded-[2px]'
-        : 'w-[24px] h-[24px] rounded-[4px]';
+  const isMpOpt1 = brand === 'mp' && variant === 'proposal';
+  const btnSizeCls = size === 'md' ? 'w-[36px] h-[36px]' : 'w-[24px] h-[24px]';
   const numCls =
     size === 'md'
       ? 'w-[36px] h-[36px] text-[16px] leading-[36px]'
       : 'w-[32px] h-[24px] text-[16px] leading-[24px]';
-  const iconCls = size === 'md' ? 'w-[18px] h-[18px]' : 'w-[16px] h-[16px]';
-  const textColor = t.isMpOpt1 ? (mpAddBtnBlue ? '#487D9F' : t.accentBlue) : '#1A1A1A';
+  const iconSize = size === 'md' ? 18 : 15;
+  const textColor = isMpOpt1
+    ? mpAddBtnBlue
+      ? '#487D9F'
+      : 'var(--color-accent-secondary)'
+    : 'var(--color-text-primary)';
 
   const canDecrease = value > min;
 
@@ -54,13 +50,13 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           e.stopPropagation();
           if (canDecrease) onChange(value - 1);
         }}
-        className={`${btnCls} bg-[#F7F7F7] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5] disabled:opacity-35`}
+        className={`${btnSizeCls} rounded-sm-token bg-[var(--color-surface-subtle)] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5] disabled:opacity-35`}
         style={{ color: textColor }}
       >
         {showTrashOnOne && value === 1 ? (
-          <Trash2 className={iconCls} strokeWidth={1.8} />
+          <BrandIcon name="trash" size={iconSize} color={textColor} />
         ) : (
-          <Minus className={iconCls} strokeWidth={2} />
+          <BrandIcon name="minus" size={iconSize} color={textColor} />
         )}
       </button>
       <span
@@ -76,10 +72,10 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           e.stopPropagation();
           onChange(value + 1);
         }}
-        className={`${btnCls} bg-[#F7F7F7] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5]`}
+        className={`${btnSizeCls} rounded-sm-token bg-[var(--color-surface-subtle)] inline-flex items-center justify-center transition-colors active:bg-[#E5E5E5]`}
         style={{ color: textColor }}
       >
-        <Plus className={iconCls} strokeWidth={2} />
+        <BrandIcon name="plus" size={iconSize} color={textColor} />
       </button>
     </div>
   );

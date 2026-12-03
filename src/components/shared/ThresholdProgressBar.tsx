@@ -1,8 +1,6 @@
 import React from 'react';
-import { Check } from 'lucide-react';
-import { ICONS } from '../../data/catalog';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
+import { BrandIcon } from './BrandIcon';
 
 interface ThresholdProgressBarProps {
   variant?: 'compact' | 'expanded';
@@ -12,7 +10,7 @@ interface ThresholdProgressBarProps {
 
 /**
  * Matches Figma 5207:218568 (凑单栏升级方案 4 states), 7406:228212 (Smart Tips),
- * and MP Option 1 Annotation #13 (#FFF2EB orange-red -> #F7F5F0 + MP Green #28443C).
+ * and MP Option 1 Annotation #13 — fully driven by CSS semantic tokens & <BrandIcon />.
  */
 export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   variant = 'compact',
@@ -22,8 +20,11 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   const cartItems = useAppStore((s) => s.cartItems);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const promoCodeDiscount = useAppStore((s) => s.promoCodeDiscount);
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const brand = useAppStore((s) => s.brand);
+  const lang = useAppStore((s) => s.lang);
+
+  const isMp = brand === 'mp';
+  const isTc = lang === 'tc';
 
   const pricing = computePricingSummary(cartItems, fulfillmentMode, promoCodeDiscount);
   const { config, subtotalAfterPromo, meetsMinimum, hasFreeDelivery, hasMaxReward, progressPercent } = pricing;
@@ -37,13 +38,14 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   const toFree = Math.max(0, Math.ceil(config.freeFeeAt - subtotalAfterPromo));
   const toMax = Math.max(0, Math.ceil(config.bonusRewardAt - subtotalAfterPromo));
 
-  const accentTextColor = t.isMpOpt1 ? '#28443C' : t.isMpBefore ? '#155D2D' : '#E40032';
-  const barColor = t.isMpOpt1 ? '#28443C' : t.isMpBefore ? '#155D2D' : '#FF5800';
-  const bgColor = t.isMp ? '#FFFFFF' : '#FFF2EB';
-  const borderColor = t.isMp ? '#EAEAEA' : '#FFE4D6';
+  const accentTextColor = 'var(--color-threshold-accent)';
+  const barColor = 'var(--color-threshold-bar)';
+  const bgColor = 'var(--color-threshold-bg)';
+  const borderColor = 'var(--color-threshold-border)';
+  const iconColor = 'var(--color-threshold-icon)';
 
   const renderMessage = () => {
-    if (t.isTc) {
+    if (isTc) {
       const tcMode = isDelivery ? '送貨' : '自取';
       if (!meetsMinimum) {
         return (
@@ -99,7 +101,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   if (variant === 'expanded') {
     return (
       <div
-        className={`rounded-[12px] p-3.5 border ${className}`}
+        className={`rounded-lg-token p-3.5 border ${className}`}
         style={{ backgroundColor: bgColor, borderColor }}
       >
         <div className="flex items-center gap-2.5">
@@ -107,13 +109,9 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
             className="w-8 h-8 rounded-full p-1.5 flex items-center justify-center shrink-0 shadow-xs"
             style={{ backgroundColor: barColor }}
           >
-            <img
-              src={t.icons.addmoreCart}
-              alt=""
-              className="w-full h-full object-contain"
-            />
+            <BrandIcon name="addmore-cart" size={18} color={iconColor} />
           </div>
-          <p className="text-[13px] leading-[18px] text-[#444444] font-medium flex-1">
+          <p className="text-[13px] leading-[18px] text-[var(--color-addmore-message)] font-medium flex-1">
             {renderMessage()}
           </p>
         </div>
@@ -121,7 +119,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
         <div className="h-[1px] my-3" style={{ backgroundColor: borderColor }} />
 
         {/* Dollar amounts above milestones */}
-        <div className="relative flex justify-between text-[11px] font-semibold text-[#3D3D3D] mb-1.5">
+        <div className="relative flex justify-between text-[11px] font-semibold text-[var(--color-text-secondary)] mb-1.5">
           <span className="w-1/4 text-right pr-1">&#36;{config.minOrder}</span>
           <span className="w-3/8 text-right pr-1">&#36;{config.freeFeeAt}</span>
           <span className="w-3/8 text-right">&#36;{config.bonusRewardAt}</span>
@@ -149,7 +147,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
                 node.reached ? 'text-white' : ''
               }`}
             >
-              {node.reached && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
+              {node.reached && <BrandIcon name="check" size={9} color="#FFFFFF" />}
             </span>
           ))}
         </div>
@@ -157,19 +155,25 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
         {/* Milestone names below */}
         <div className="relative flex justify-between text-[11px] mt-2">
           <span
-            className={`w-1/3 text-center ${meetsMinimum ? 'font-semibold' : 'text-[#666666]'}`}
+            className={`w-1/3 text-center ${
+              meetsMinimum ? 'font-semibold' : 'text-[var(--color-text-muted)]'
+            }`}
             style={meetsMinimum ? { color: accentTextColor } : undefined}
           >
             {startLabel}
           </span>
           <span
-            className={`w-1/3 text-center ${hasFreeDelivery ? 'font-semibold' : 'text-[#666666]'}`}
+            className={`w-1/3 text-center ${
+              hasFreeDelivery ? 'font-semibold' : 'text-[var(--color-text-muted)]'
+            }`}
             style={hasFreeDelivery ? { color: accentTextColor } : undefined}
           >
             {freeLabel}
           </span>
           <span
-            className={`w-1/3 text-right ${hasMaxReward ? 'font-semibold' : 'text-[#666666]'}`}
+            className={`w-1/3 text-right ${
+              hasMaxReward ? 'font-semibold' : 'text-[var(--color-text-muted)]'
+            }`}
             style={hasMaxReward ? { color: accentTextColor } : undefined}
           >
             12% off
@@ -186,22 +190,18 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
       className={`w-full px-3 py-2 flex items-center gap-2 text-left transition-colors ${className}`}
       style={{
         backgroundColor: bgColor,
-        borderTop: t.isMp ? '1px solid #EAEAEA' : undefined,
+        borderTop: isMp ? `1px solid ${borderColor}` : undefined,
       }}
     >
       <div
         className="w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0"
         style={{ backgroundColor: barColor }}
       >
-        <img
-          src={t.icons.addmoreCart}
-          alt=""
-          className="w-[15px] h-[15px] object-contain"
-        />
+        <BrandIcon name="addmore-cart" size={14} color={iconColor} />
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-[12px] leading-[16px] text-[#444444] truncate">
+        <p className="text-[12px] leading-[16px] text-[var(--color-addmore-message)] truncate">
           {renderMessage()}
         </p>
         {/* Slim 3-node bar */}
@@ -228,7 +228,11 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
         </div>
       </div>
 
-      <img src={ICONS.chevronRight} alt="" className="w-4 h-4 object-contain shrink-0" />
+      <BrandIcon
+        name="chevron-right"
+        size={16}
+        className="text-[var(--color-icon-secondary)]"
+      />
     </button>
   );
 };

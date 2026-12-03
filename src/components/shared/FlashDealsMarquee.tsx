@@ -137,7 +137,7 @@ export const FlashDealsMarquee: React.FC<FlashDealsMarqueeProps> = ({
         pauseAutoScroll();
       }}
       style={{ height: `${heightPx}px` }}
-      className="bg-white rounded-[10px] overflow-y-auto no-scrollbar overscroll-contain touch-pan-y"
+      className="bg-card rounded-lg-token overflow-y-auto no-scrollbar overscroll-contain touch-pan-y"
     >
       {[0, 1, 2].map((copyIdx) => (
         <div

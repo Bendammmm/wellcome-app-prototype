@@ -42,7 +42,8 @@
   width: 100%;
   max-width: 393px;
   min-height: 100dvh;
-  background: var(--color-surface-page);
+  font-family: var(--font-sans);
+  background: var(--color-surface-canvas);
   position: relative;
   overflow-x: clip;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.14);
@@ -58,7 +59,7 @@
 
 @media (max-width: 480px) {
   .app-viewport-outer {
-    background: var(--color-surface-page);
+    background: var(--color-surface-canvas);
   }
   .app-viewport-shell {
     max-width: 100%;
@@ -73,175 +74,23 @@
 }
 
 /* ==========================================================================
-   Market Place Multi-Theme Overrides (Before vs Option 1: Heritage Branding)
-   Applies cleanly across PDP, Cart, Checkout & shared flows without altering WE.
+   Token-Driven Typography & Layout Rules (Clean Cascade — Zero !important)
    ========================================================================== */
-[data-theme='mp-before'],
-[data-theme='mp-before-tc'] {
-  --mp-primary: #155d2d;
-  --mp-primary-soft: #ebf3ed;
-  --mp-canvas: #f7f5f0;
+[data-brand='mp'] h1,
+[data-brand='mp'] h2,
+[data-brand='mp'] h3 {
+  font-family: var(--font-heading);
 }
 
-[data-theme='mp-opt1'],
-[data-theme='mp-opt1-tc'] {
-  --mp-primary: #28443c;
-  --mp-brand-50: #f3f8f5;
-  --mp-brand-100: #e3efe8;
-  --mp-brand-200: #c5dcd0;
-  --mp-brand-300: #a0c4b3;
-  --mp-brand-400: #426d5e;
-  --mp-brand-700: #192d26;
-  --mp-primary-soft: #e3efe8;
-  --mp-canvas: #f7f5f0;
+[data-brand='mp'][data-variant='proposal'] section h2:not(.text-white),
+[data-brand='mp'][data-variant='proposal'] header h1 {
+  color: var(--color-heading);
 }
 
-[data-theme='mp-opt1-tc'] {
-  font-family: 'Noto Sans TC', 'Noto Sans', sans-serif;
-}
-
-[data-theme='mp-before'] .bg-\[\#E40032\],
-[data-theme='mp-before-tc'] .bg-\[\#E40032\],
-[data-theme='mp-opt1'] .bg-\[\#E40032\],
-[data-theme='mp-opt1-tc'] .bg-\[\#E40032\] {
-  background-color: var(--mp-primary) !important;
-}
-
-[data-theme='mp-before'] .text-\[\#E40032\],
-[data-theme='mp-before-tc'] .text-\[\#E40032\],
-[data-theme='mp-opt1'] .text-\[\#E40032\],
-[data-theme='mp-opt1-tc'] .text-\[\#E40032\] {
-  color: var(--mp-primary) !important;
-}
-
-[data-theme='mp-before'] .border-\[\#E40032\],
-[data-theme='mp-before-tc'] .border-\[\#E40032\],
-[data-theme='mp-opt1'] .border-\[\#E40032\],
-[data-theme='mp-opt1-tc'] .border-\[\#E40032\] {
-  border-color: var(--mp-primary) !important;
-}
-
-[data-theme='mp-before'] .fill-\[\#E40032\],
-[data-theme='mp-before-tc'] .fill-\[\#E40032\],
-[data-theme='mp-opt1'] .fill-\[\#E40032\],
-[data-theme='mp-opt1-tc'] .fill-\[\#E40032\] {
-  fill: var(--mp-primary) !important;
-}
-
-[data-theme='mp-before'] .bg-\[\#FFF6F5\],
-[data-theme='mp-before-tc'] .bg-\[\#FFF6F5\] {
-  background-color: var(--mp-primary-soft) !important;
-  color: #1a1a1a !important;
-}
-
-[data-theme='mp-before'] .bg-\[\#FFF0F2\],
-[data-theme='mp-before-tc'] .bg-\[\#FFF0F2\],
-[data-theme='mp-before'] .bg-\[\#FFEC99\],
-[data-theme='mp-before-tc'] .bg-\[\#FFEC99\] {
-  background-color: var(--mp-primary-soft) !important;
-  color: var(--mp-primary) !important;
-}
-
-[data-theme='mp-opt1'] .bg-\[\#FFF6F5\],
-[data-theme='mp-opt1-tc'] .bg-\[\#FFF6F5\] {
-  background-color: var(--mp-brand-50) !important;
-  color: #1a1a1a !important;
-}
-
-[data-theme='mp-opt1'] .bg-\[\#FFF0F2\],
-[data-theme='mp-opt1'] .bg-\[\#FFEC99\],
-[data-theme='mp-opt1-tc'] .bg-\[\#FFF0F2\],
-[data-theme='mp-opt1-tc'] .bg-\[\#FFEC99\] {
-  background-color: var(--mp-brand-100) !important;
-  color: var(--mp-primary) !important;
-}
-
-/* Warm heritage canvas background in MP themes */
-[data-theme='mp-before'] .bg-\[\#F7F7F7\],
-[data-theme='mp-before'] .bg-\[\#F7F7F7\]\/95,
-[data-theme='mp-before-tc'] .bg-\[\#F7F7F7\],
-[data-theme='mp-before-tc'] .bg-\[\#F7F7F7\]\/95,
-[data-theme='mp-opt1'] .bg-\[\#F7F7F7\],
-[data-theme='mp-opt1'] .bg-\[\#F7F7F7\]\/95,
-[data-theme='mp-opt1-tc'] .bg-\[\#F7F7F7\],
-[data-theme='mp-opt1-tc'] .bg-\[\#F7F7F7\]\/95 {
-  background-color: #f7f5f0 !important;
-}
-
-/* Before & Before TC keep Noto Serif HK; New uses Lora; New TC uses Noto Sans TC (except ad banners) */
-[data-theme='mp-before'] h1,
-[data-theme='mp-before'] h2,
-[data-theme='mp-before'] h3,
-[data-theme='mp-before-tc'] h1,
-[data-theme='mp-before-tc'] h2,
-[data-theme='mp-before-tc'] h3 {
-  font-family: 'Noto Serif HK', Georgia, serif;
-}
-
-[data-theme='mp-opt1'] h1,
-[data-theme='mp-opt1'] h2,
-[data-theme='mp-opt1'] h3 {
-  font-family: 'Lora', Georgia, serif;
-}
-
-[data-theme='mp-opt1-tc'] h1,
-[data-theme='mp-opt1-tc'] h2,
-[data-theme='mp-opt1-tc'] h3 {
-  font-family: 'Noto Sans TC', 'Noto Sans', sans-serif;
-}
-
-[data-theme='mp-opt1'] section h2:not(.text-white),
-[data-theme='mp-opt1'] header h1,
-[data-theme='mp-opt1-tc'] section h2:not(.text-white),
-[data-theme='mp-opt1-tc'] header h1 {
-  color: #28443c;
-}
-
-/* MP sharp architectural 0px radius (Figma Theme: radius/sm..xl = radius-0) */
-[data-theme='mp-before'] .rounded-\[2px\],
-[data-theme='mp-before'] .rounded-\[3px\],
-[data-theme='mp-before'] .rounded-\[4px\],
-[data-theme='mp-before'] .rounded-\[6px\],
-[data-theme='mp-before'] .rounded-\[8px\],
-[data-theme='mp-before'] .rounded-\[10px\],
-[data-theme='mp-before'] .rounded-\[12px\],
-[data-theme='mp-before-tc'] .rounded-\[2px\],
-[data-theme='mp-before-tc'] .rounded-\[3px\],
-[data-theme='mp-before-tc'] .rounded-\[4px\],
-[data-theme='mp-before-tc'] .rounded-\[6px\],
-[data-theme='mp-before-tc'] .rounded-\[8px\],
-[data-theme='mp-before-tc'] .rounded-\[10px\],
-[data-theme='mp-before-tc'] .rounded-\[12px\],
-[data-theme='mp-opt1'] .rounded-\[2px\],
-[data-theme='mp-opt1'] .rounded-\[3px\],
-[data-theme='mp-opt1'] .rounded-\[4px\],
-[data-theme='mp-opt1'] .rounded-\[6px\],
-[data-theme='mp-opt1'] .rounded-\[8px\],
-[data-theme='mp-opt1'] .rounded-\[10px\],
-[data-theme='mp-opt1'] .rounded-\[12px\],
-[data-theme='mp-opt1-tc'] .rounded-\[2px\],
-[data-theme='mp-opt1-tc'] .rounded-\[3px\],
-[data-theme='mp-opt1-tc'] .rounded-\[4px\],
-[data-theme='mp-opt1-tc'] .rounded-\[6px\],
-[data-theme='mp-opt1-tc'] .rounded-\[8px\],
-[data-theme='mp-opt1-tc'] .rounded-\[10px\],
-[data-theme='mp-opt1-tc'] .rounded-\[12px\] {
-  border-radius: 0px !important;
-}
-
-/* MP full-bleed content inset (space/content/inset = 0px, space/section/gap = 12px) */
-[data-theme='mp-before'] .mp-edge-stack,
-[data-theme='mp-before-tc'] .mp-edge-stack,
-[data-theme='mp-opt1'] .mp-edge-stack,
-[data-theme='mp-opt1-tc'] .mp-edge-stack {
-  padding-left: 0px !important;
-  padding-right: 0px !important;
-  gap: 12px !important;
-}
-
-/* MP serif headings: Noto Serif HK in Before -> Lora in Option 1 */
-[data-theme='mp-before'] header h1 {
-  font-family: 'Noto Serif HK', Georgia, serif;
+[data-brand='mp'] .mp-edge-stack {
+  padding-left: var(--space-page-inset);
+  padding-right: var(--space-page-inset);
+  gap: var(--space-section-gap);
 }
 
 /* ==========================================================================
@@ -506,7 +355,7 @@
   .animate-scrim-in,
   .animate-scrim-out,
   .ios-toast-in {
-    animation-duration: 1ms !important;
+    animation-duration: 1ms;
   }
 }
 

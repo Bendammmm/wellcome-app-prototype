@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
 import { getCartQtyForProduct, useAppStore } from '../../store/useAppStore';
 import { getProductById } from '../../data/catalog';
-import { getThemeTokens } from '../../theme/themeConfig';
 import { tc } from '../../i18n/mpTc';
+import { BrandIcon } from './BrandIcon';
 
 interface ProductAddControlProps {
   productId: string;
@@ -15,10 +14,11 @@ interface ProductAddControlProps {
 }
 
 /**
- * - WE: 1:1 Wellcome Component Library `add button` (452:19011) — red square `+` / qty badge / 92px stepper
- * - MP (`mp-before` / `mp-opt1`):
- *   - `fullWidth`: full-width rectangular outlined `+ Add` button (border `#155D2D` Before / `#28443C` Opt 1)
- *   - compact square: 28x28 white outlined `+` / qty badge in brand green
+ * Dual-brand Add-to-Cart Control (100% Semantic Tokens + <BrandIcon />):
+ * - WE: Wellcome Component Library `add button` (452:19011) — red rounded square `+` / qty badge / 92px stepper.
+ * - MP (Baseline & Proposal):
+ *   - `fullWidth`: sharp 0px full-width outlined `+ Add` button & inline stepper.
+ *   - compact square: 24x24 sharp 0px outlined `+` / solid or outlined qty badge.
  */
 export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   productId,
@@ -30,10 +30,21 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   const cartItems = useAppStore((s) => s.cartItems);
   const addToCart = useAppStore((s) => s.addToCart);
   const setCartItemQty = useAppStore((s) => s.setCartItemQty);
-  const appTheme = useAppStore((s) => s.appTheme);
+  const brand = useAppStore((s) => s.brand);
+  const variant = useAppStore((s) => s.variant);
+  const lang = useAppStore((s) => s.lang);
   const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
-  const t = getThemeTokens(appTheme);
-  const mpOpt1AddColor = mpAddBtnBlue ? '#487D9F' : t.accentBlue;
+
+  const isMp = brand === 'mp';
+  const isMpBefore = isMp && variant === 'baseline';
+  const isMpOpt1 = isMp && variant === 'proposal';
+  const isTc = lang === 'tc';
+
+  const mpAccentColor = isMpOpt1
+    ? mpAddBtnBlue
+      ? '#487D9F'
+      : 'var(--color-accent-secondary)'
+    : 'var(--color-brand-primary)';
 
   const product = getProductById(productId);
   const resolvedVariantId = variantId ?? product.variants?.[0]?.id;
@@ -57,17 +68,17 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
     };
   }, [qty]);
 
-  // MP Full-width outlined "+ Add" button / stepper (matches Figma MP cards)
-  if (t.isMp && fullWidth) {
+  // MP Full-width sharp 0px outlined "+ Add" button / stepper
+  if (isMp && fullWidth) {
     if (disabled) {
       return (
         <button
           type="button"
           disabled
           onClick={(e) => e.stopPropagation()}
-          className={`w-full h-[28px] rounded-[2px] border border-[#E0E0E0] bg-[#F5F5F5] text-[#B8B8B8] text-[12px] font-medium inline-flex items-center justify-center gap-1 cursor-not-allowed ${className}`}
+          className={`w-full h-[28px] rounded-btn border border-[var(--color-border-disabled)] bg-[var(--color-surface-disabled)] text-[#B8B8B8] text-[12px] font-medium inline-flex items-center justify-center gap-1 cursor-not-allowed ${className}`}
         >
-          {tc('Out of stock', t.isTc)}
+          {tc('Out of stock', isTc)}
         </button>
       );
     }
@@ -81,14 +92,14 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
             e.stopPropagation();
             addToCart(productId, 1, resolvedVariantId);
           }}
-          className={`w-full h-[28px] rounded-[2px] border bg-white text-[12px] font-medium inline-flex items-center justify-center gap-1 active:opacity-80 transition-colors ${className}`}
+          className={`w-full h-[28px] rounded-btn border bg-card text-[12px] font-medium inline-flex items-center justify-center gap-1 active:opacity-80 transition-colors ${className}`}
           style={{
-            borderColor: t.isMpOpt1 ? mpOpt1AddColor : t.primary,
-            color: t.isMpOpt1 ? mpOpt1AddColor : t.primary,
+            borderColor: mpAccentColor,
+            color: mpAccentColor,
           }}
         >
-          <Plus className="w-[13px] h-[13px]" strokeWidth={2} />
-          <span>{tc('Add', t.isTc)}</span>
+          <BrandIcon name="plus" size={13} color={mpAccentColor} />
+          <span>{tc('Add', isTc)}</span>
         </button>
       );
     }
@@ -96,21 +107,21 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
     return (
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full h-[28px] rounded-[2px] border bg-white inline-flex items-center justify-between px-1 ${className}`}
-        style={{ borderColor: t.isMpOpt1 ? mpOpt1AddColor : t.primary }}
+        className={`w-full h-[28px] rounded-btn border bg-card inline-flex items-center justify-between px-1 ${className}`}
+        style={{ borderColor: mpAccentColor }}
       >
         <button
           type="button"
           aria-label="Decrease quantity"
           onClick={() => setCartItemQty(itemKey, qty - 1)}
           className="w-[24px] h-[22px] inline-flex items-center justify-center active:opacity-70"
-          style={{ color: t.isMpOpt1 ? mpOpt1AddColor : t.primary }}
+          style={{ color: mpAccentColor }}
         >
-          <Minus className="w-[13px] h-[13px]" strokeWidth={2.2} />
+          <BrandIcon name="minus" size={13} color={mpAccentColor} />
         </button>
         <span
           className="text-[12px] font-semibold tabular-nums"
-          style={{ color: t.isMpOpt1 ? mpOpt1AddColor : '#1A1A1A' }}
+          style={{ color: isMpOpt1 ? mpAccentColor : 'var(--color-text-primary)' }}
         >
           {qty}
         </span>
@@ -119,9 +130,9 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           aria-label="Increase quantity"
           onClick={() => setCartItemQty(itemKey, qty + 1)}
           className="w-[24px] h-[22px] inline-flex items-center justify-center active:opacity-70"
-          style={{ color: t.isMpOpt1 ? mpOpt1AddColor : t.primary }}
+          style={{ color: mpAccentColor }}
         >
-          <Plus className="w-[13px] h-[13px]" strokeWidth={2.2} />
+          <BrandIcon name="plus" size={13} color={mpAccentColor} />
         </button>
       </div>
     );
@@ -134,10 +145,10 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         disabled
         aria-label="Out of stock"
         onClick={(e) => e.stopPropagation()}
-        className={`w-[32px] h-[32px] rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-not-allowed ${className}`}
+        className={`w-[32px] h-[32px] rounded-btn inline-flex items-center justify-center shrink-0 cursor-not-allowed ${className}`}
       >
-        <span className="w-[24px] h-[24px] rounded-[4px] bg-[#EEEEEE] border border-[#EEEEEE] inline-flex items-center justify-center text-[#B8B8B8]">
-          <Plus className="w-[16px] h-[16px]" strokeWidth={2.2} />
+        <span className="w-[24px] h-[24px] rounded-sm-token bg-[var(--color-surface-disabled)] border border-[var(--color-border-disabled)] inline-flex items-center justify-center text-[#B8B8B8]">
+          <BrandIcon name="plus" size={14} color="#B8B8B8" />
         </span>
       </button>
     );
@@ -154,19 +165,28 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           setExpanded(true);
           scheduleCollapse();
         }}
-        className={`w-[32px] h-[32px] rounded-[8px] inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform ${className}`}
+        className={`w-[32px] h-[32px] rounded-btn inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform ${className}`}
       >
         <span
-          className="w-[24px] h-[24px] rounded-[4px] inline-flex items-center justify-center"
+          className="w-[24px] h-[24px] rounded-sm-token inline-flex items-center justify-center"
           style={
-            t.isMpOpt1
-              ? { backgroundColor: '#FFFFFF', border: `1px solid ${mpOpt1AddColor}`, color: mpOpt1AddColor, borderRadius: '2px' }
-              : t.isMpBefore
-                ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
-                : { backgroundColor: '#E40032', color: '#FFFFFF' }
+            isMp
+              ? {
+                  backgroundColor: 'var(--color-surface-card)',
+                  border: `1px solid ${mpAccentColor}`,
+                  color: mpAccentColor,
+                }
+              : {
+                  backgroundColor: 'var(--color-brand-primary)',
+                  color: 'var(--color-brand-on-primary)',
+                }
           }
         >
-          <Plus className="w-[15px] h-[15px]" strokeWidth={2.2} />
+          <BrandIcon
+            name="plus"
+            size={14}
+            color={isMp ? mpAccentColor : 'var(--color-brand-on-primary)'}
+          />
         </span>
       </button>
     );
@@ -182,28 +202,25 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           setExpanded(true);
           scheduleCollapse();
         }}
-        className={`w-[32px] h-[32px] min-w-[24px] min-h-[24px] rounded-[8px] inline-flex items-center justify-center shrink-0 active:scale-95 transition-transform ${className}`}
+        className={`w-[32px] h-[32px] min-w-[24px] min-h-[24px] rounded-btn inline-flex items-center justify-center shrink-0 active:scale-95 transition-transform ${className}`}
       >
         <span
-          className="min-w-[24px] h-[24px] px-1 inline-flex items-center justify-center text-[13px] leading-[20px] font-bold tabular-nums"
+          className="min-w-[24px] h-[24px] px-1 rounded-sm-token inline-flex items-center justify-center text-[13px] leading-[20px] font-bold tabular-nums"
           style={
-            t.isMpBefore
+            isMpBefore
               ? {
-                  backgroundColor: '#FFFFFF',
-                  border: `1px solid ${t.primary}`,
-                  color: t.primary,
-                  borderRadius: '2px',
+                  backgroundColor: 'var(--color-surface-card)',
+                  border: '1px solid var(--color-brand-primary)',
+                  color: 'var(--color-brand-primary)',
                 }
-              : t.isMpOpt1
+              : isMpOpt1
                 ? {
-                    backgroundColor: mpOpt1AddColor,
-                    color: mpAddBtnBlue ? '#FFFFFF' : t.gold,
-                    borderRadius: '2px',
+                    backgroundColor: mpAccentColor,
+                    color: mpAddBtnBlue ? '#FFFFFF' : 'var(--color-accent-gold)',
                   }
                 : {
-                    backgroundColor: t.primary,
-                    color: '#FFFFFF',
-                    borderRadius: '4px',
+                    backgroundColor: 'var(--color-brand-primary)',
+                    color: 'var(--color-brand-on-primary)',
                   }
           }
         >
@@ -213,12 +230,23 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
     );
   }
 
+  const stepperBtnStyle: React.CSSProperties = isMp
+    ? {
+        backgroundColor: 'var(--color-surface-card)',
+        border: `1px solid ${mpAccentColor}`,
+        color: mpAccentColor,
+      }
+    : {
+        backgroundColor: 'var(--color-brand-primary)',
+        color: 'var(--color-brand-on-primary)',
+      };
+
+  const stepperIconColor = isMp ? mpAccentColor : 'var(--color-brand-on-primary)';
+
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`h-[32px] w-[92px] bg-white border border-[#E0E0E0] p-[4px] inline-flex items-center justify-center gap-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.12)] shrink-0 ${
-        t.isMp ? 'rounded-[2px]' : 'rounded-[8px]'
-      } ${className}`}
+      className={`h-[32px] w-[92px] bg-card border border-[var(--color-border-default)] p-[4px] rounded-btn inline-flex items-center justify-center gap-[2px] shadow-[0_2px_8px_rgba(0,0,0,0.12)] shrink-0 ${className}`}
     >
       <button
         type="button"
@@ -227,18 +255,12 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           setCartItemQty(itemKey, qty - 1);
           scheduleCollapse();
         }}
-        className="w-[24px] h-[24px] inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
-        style={
-          t.isMpOpt1
-            ? { backgroundColor: '#FFFFFF', border: `1px solid ${mpOpt1AddColor}`, color: mpOpt1AddColor, borderRadius: '2px' }
-            : t.isMpBefore
-              ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
-              : { backgroundColor: t.primary, color: '#FFFFFF', borderRadius: '4px' }
-        }
+        className="w-[24px] h-[24px] rounded-sm-token inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+        style={stepperBtnStyle}
       >
-        <Minus className="w-[15px] h-[15px]" strokeWidth={2.2} />
+        <BrandIcon name="minus" size={14} color={stepperIconColor} />
       </button>
-      <span className="w-[32px] text-center text-[15px] leading-normal font-medium text-[#1A1A1A] tabular-nums shrink-0">
+      <span className="w-[32px] text-center text-[15px] leading-normal font-medium text-[var(--color-text-primary)] tabular-nums shrink-0">
         {qty}
       </span>
       <button
@@ -248,16 +270,10 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           setCartItemQty(itemKey, qty + 1);
           scheduleCollapse();
         }}
-        className="w-[24px] h-[24px] inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
-        style={
-          t.isMpOpt1
-            ? { backgroundColor: '#FFFFFF', border: `1px solid ${mpOpt1AddColor}`, color: mpOpt1AddColor, borderRadius: '2px' }
-            : t.isMpBefore
-              ? { backgroundColor: '#FFFFFF', border: `1px solid ${t.primary}`, color: t.primary, borderRadius: '2px' }
-              : { backgroundColor: t.primary, color: '#FFFFFF', borderRadius: '4px' }
-        }
+        className="w-[24px] h-[24px] rounded-sm-token inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+        style={stepperBtnStyle}
       >
-        <Plus className="w-[15px] h-[15px]" strokeWidth={2.2} />
+        <BrandIcon name="plus" size={14} color={stepperIconColor} />
       </button>
     </div>
   );

@@ -1,6 +1,5 @@
 import React from 'react';
 import { useAppStore } from '../../store/useAppStore';
-import { getThemeTokens } from '../../theme/themeConfig';
 import { tc } from '../../i18n/mpTc';
 
 interface PriceBlockProps {
@@ -24,8 +23,8 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
   alignColumns = false,
   className = '',
 }) => {
-  const appTheme = useAppStore((s) => s.appTheme);
-  const t = getThemeTokens(appTheme);
+  const lang = useAppStore((s) => s.lang);
+  const isTc = lang === 'tc';
 
   const fixed = price.toFixed(2);
   const [intPart, decPart] = fixed.split('.');
@@ -38,9 +37,9 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
     hero: { sym: 'text-[16px] leading-[1] mt-[3px]', main: 'text-[28px] leading-[1]', dec: 'text-[16px] leading-[1] mt-[3px]', sub: 'text-[13px] leading-[1]' },
   }[size];
 
-  const mainColor = inverse ? '#FFFFFF' : t.priceColor;
-  const unitColor = inverse ? 'text-white/80' : 'text-[#666666]';
-  const origColor = inverse ? 'text-white/75' : 'text-[#858585]';
+  const mainColor = inverse ? '#FFFFFF' : 'var(--color-price-current)';
+  const unitColor = inverse ? 'text-white/80' : 'text-[var(--color-price-unit)]';
+  const origColor = inverse ? 'text-white/75' : 'text-[var(--color-price-original)]';
 
   return (
     <div
@@ -49,13 +48,10 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
       } ${className}`}
     >
       <span
-        className={`inline-flex items-start font-bold tracking-tight tabular-nums ${
+        className={`inline-flex items-start font-bold font-price tracking-tight tabular-nums ${
           alignColumns ? 'w-[58px] justify-end shrink-0' : ''
         }`}
-        style={{
-          color: mainColor,
-          fontFamily: t.isMp ? t.heroFont : undefined,
-        }}
+        style={{ color: mainColor }}
       >
         <span className={`${sizeMap.sym} mr-[0.5px]`}>&#36;</span>
         <span className={sizeMap.main}>{intPart}</span>
@@ -63,7 +59,9 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
       </span>
 
       {unitPriceText ? (
-        <span className={`${sizeMap.sub} font-normal ${unitColor}`}>{tc(unitPriceText, t.isTc)}</span>
+        <span className={`${sizeMap.sub} font-normal ${unitColor}`}>
+          {tc(unitPriceText, isTc)}
+        </span>
       ) : originalPrice && originalPrice > price ? (
         <span
           className={`${sizeMap.sub} font-normal line-through pb-[1px] tabular-nums ${origColor} ${
@@ -78,13 +76,13 @@ export const PriceBlock: React.FC<PriceBlockProps> = ({
 
       {savedText && (
         <span
-          className="inline-flex items-center px-1.5 py-[1px] rounded-[4px] text-[10px] font-medium leading-[14px]"
+          className="inline-flex items-center px-1.5 py-[1px] rounded-sm-token text-[10px] font-medium leading-[14px]"
           style={{
-            backgroundColor: t.primarySoftBg,
-            color: t.primary,
+            backgroundColor: 'var(--color-brand-tint)',
+            color: 'var(--color-brand-primary)',
           }}
         >
-          {tc(savedText, t.isTc)}
+          {tc(savedText, isTc)}
         </span>
       )}
     </div>

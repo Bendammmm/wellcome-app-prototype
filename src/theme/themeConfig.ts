@@ -1,19 +1,22 @@
-import type { AppTheme } from '../types';
+import type { AppLang, AppTheme, BrandId, DesignVariant } from '../types';
 
 export interface BrandThemeTokens {
   theme: AppTheme;
+  brand: BrandId;
+  variant: DesignVariant;
+  lang: AppLang;
   isMp: boolean;
   isMpBefore: boolean;
   isMpOpt1: boolean;
   isTc: boolean;
   brandName: string;
-  /** Primary brand accent (#E40032 WE | #155D2D MP Before | #28443C MP Opt1 Brand 500) */
+  /** Primary brand accent (#E40032 WE | #155D2D MP Baseline | #28443C MP Proposal Brand 500) */
   primary: string;
-  /** Price text color (#E40032 WE | #155D2D MP Before | #426D5E MP Opt1 Brand 400) */
+  /** Price text color (#E40032 WE | #155D2D MP Baseline | #426D5E MP Proposal Brand 400) */
   priceColor: string;
-  /** Soft tint background for pills/badges/chips (#FFF0F2 WE | #EBF3ED Before | #E3EFE8 Opt1 Brand 100) */
+  /** Soft tint background for pills/badges/chips (#FFF0F2 WE | #EBF3ED Baseline | #E3EFE8 Proposal) */
   primarySoftBg: string;
-  /** Softest brand tint (#FFF6F5 WE | #F2F7F4 Before | #F3F8F5 Opt1 Brand 50) */
+  /** Softest brand tint (#FFF6F5 WE | #F2F7F4 Baseline | #F3F8F5 Proposal) */
   brand50: string;
   /** Brand scale 100–700 */
   brand100: string;
@@ -21,37 +24,40 @@ export interface BrandThemeTokens {
   brand300: string;
   brand400: string;
   brand700: string;
-  /** Secondary accent pill (e.g. Top Sales active pill: #155D2D Before | #0F3655 Opt1) */
+  /** Secondary accent pill (e.g. Top Sales active pill: #155D2D Baseline | #0F3655 Proposal) */
   accentBlue: string;
-  /** Gold accent (#E5C89C Before | #DDB97D Opt1) */
+  /** Gold accent (#FFCF00 WE | #E5C89C Baseline | #DDB97D Proposal) */
   gold: string;
-  /** Sage accent for Fresh pre-order tag (#155D2D Before | #9CAF88 Opt1) */
+  /** Sage accent for Fresh pre-order tag (#2C8232 WE | #155D2D Baseline | #9CAF88 Proposal) */
   sage: string;
-  /** Page canvas background (#F7F7F7 WE & Before | #F7F5F0 Opt1) */
+  /** Page canvas background (#F7F7F7 WE | #F7F5F0 MP) */
   canvasBg: string;
-  /** Section / floor heading color (#1A1A1A WE & Before | #28443C Opt1) */
+  /** Section / floor heading color (#1A1A1A WE & Baseline | #28443C Proposal) */
   headingColor: string;
   /** Section / floor heading font family */
   headingFont: string;
   /** Editorial hero / price display font family */
   heroFont: string;
-  /** Ad banner overlay headline font family (stays Lora on New even in TC) */
+  /** Ad banner overlay headline font family (stays Lora on MP Proposal even in TC) */
   adHeroFont: string;
-  /** Feed active tab color (#E40032 WE & MP Before | #28443C MP Opt1) */
+  /** Feed active tab color (#E40032 WE | #155D2D MP Baseline | #28443C MP Proposal) */
   feedTabActive: string;
-  /** Threshold bar bg (#FFF2EB WE & MP Before | #F7F5F0 MP Opt1) */
+  /** Threshold bar bg (#FFF2EB WE | #FFFFFF MP) */
   thresholdBg: string;
-  /** Threshold bar accent (#FF5800/#E40032 WE & MP Before | #28443C MP Opt1) */
+  /** Threshold bar accent (#FF5800 WE | #155D2D MP Baseline | #28443C MP Proposal) */
   thresholdAccent: string;
-  /** TabBar background (#FFFFFF WE | #000000 MP Before | #28443C MP Opt1) */
+  /** TabBar background (#FFFFFF WE | #000000 MP Baseline | #28443C MP Proposal) */
   tabBarBg: string;
-  /** TabBar active color (#E40032 WE | #FFFFFF MP Before | #DDB97D MP Opt1) */
+  /** TabBar active color (#E40032 WE | #FFFFFF MP Baseline | #DDB97D MP Proposal) */
   tabBarActive: string;
-  /** TabBar inactive color (#858585 WE | rgba(255,255,255,0.6) MP Before | rgba(255,255,255,0.68) MP Opt1) */
+  /** TabBar inactive color (#858585 WE | rgba(255,255,255,0.6) MP) */
   tabBarInactive: string;
-  /** CTA button border radius */
+  /** Shape & Spacing Tokens */
   ctaRadius: string;
-  /** Theme-specific SVG icon set (WE vs MP Before vs MP Option 1) */
+  cardRadius: string;
+  sheetRadius: string;
+  pageInset: string;
+  /** Theme-specific SVG icon set (WE vs MP Baseline vs MP Proposal) */
   icons: {
     tabHome: string;
     tabCategories: string;
@@ -69,11 +75,71 @@ export interface BrandThemeTokens {
   };
 }
 
-export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
-  if (theme === 'mp-before' || theme === 'mp-before-tc') {
-    const isTc = theme === 'mp-before-tc';
+function resolveTriplet(
+  themeOrBrand: AppTheme | BrandId,
+  variant?: DesignVariant,
+  lang?: AppLang
+): { brand: BrandId; variant: DesignVariant; lang: AppLang; theme: AppTheme } {
+  if (themeOrBrand === 'mp') {
+    const v: DesignVariant = variant ?? 'proposal';
+    const l: AppLang = lang ?? 'en';
+    const theme: AppTheme =
+      v === 'baseline'
+        ? l === 'tc'
+          ? 'mp-before-tc'
+          : 'mp-before'
+        : l === 'tc'
+          ? 'mp-opt1-tc'
+          : 'mp-opt1';
+    return { brand: 'mp', variant: v, lang: l, theme };
+  }
+
+  if (themeOrBrand === 'we') {
+    return {
+      brand: 'we',
+      variant: variant ?? 'proposal',
+      lang: lang ?? 'en',
+      theme: 'we',
+    };
+  }
+
+  switch (themeOrBrand) {
+    case 'mp-before':
+      return { brand: 'mp', variant: 'baseline', lang: 'en', theme: 'mp-before' };
+    case 'mp-before-tc':
+      return { brand: 'mp', variant: 'baseline', lang: 'tc', theme: 'mp-before-tc' };
+    case 'mp-opt1-tc':
+      return { brand: 'mp', variant: 'proposal', lang: 'tc', theme: 'mp-opt1-tc' };
+    case 'mp-opt1':
+    default:
+      return { brand: 'mp', variant: 'proposal', lang: 'en', theme: 'mp-opt1' };
+  }
+}
+
+export function getThemeTokens(theme: AppTheme): BrandThemeTokens;
+export function getThemeTokens(
+  brand: BrandId,
+  variant?: DesignVariant,
+  lang?: AppLang
+): BrandThemeTokens;
+export function getThemeTokens(
+  themeOrBrand: AppTheme | BrandId,
+  variantArg?: DesignVariant,
+  langArg?: AppLang
+): BrandThemeTokens {
+  const { brand, variant, lang, theme } = resolveTriplet(
+    themeOrBrand,
+    variantArg,
+    langArg
+  );
+  const isTc = lang === 'tc';
+
+  if (brand === 'mp' && variant === 'baseline') {
     return {
       theme,
+      brand,
+      variant,
+      lang,
       isMp: true,
       isMpBefore: true,
       isMpOpt1: false,
@@ -97,12 +163,15 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       heroFont: "'Noto Serif HK', Georgia, serif",
       adHeroFont: "'Noto Serif HK', Georgia, serif",
       feedTabActive: '#155D2D',
-      thresholdBg: '#FFF2EB',
-      thresholdAccent: '#FF5800',
+      thresholdBg: '#FFFFFF',
+      thresholdAccent: '#155D2D',
       tabBarBg: '#000000',
       tabBarActive: '#FFFFFF',
       tabBarInactive: 'rgba(255, 255, 255, 0.6)',
       ctaRadius: '0px',
+      cardRadius: '0px',
+      sheetRadius: '0px',
+      pageInset: '0px',
       icons: {
         tabHome: '/assets/figma/icons-mp-before/tab-home.svg',
         tabCategories: '/assets/figma/icons-mp-before/tab-categories.svg',
@@ -121,10 +190,12 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
     };
   }
 
-  if (theme === 'mp-opt1' || theme === 'mp-opt1-tc') {
-    const isTc = theme === 'mp-opt1-tc';
+  if (brand === 'mp') {
     return {
       theme,
+      brand,
+      variant,
+      lang,
       isMp: true,
       isMpBefore: false,
       isMpOpt1: true,
@@ -154,6 +225,9 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
       tabBarActive: '#DDB97D',
       tabBarInactive: 'rgba(255, 255, 255, 0.6)',
       ctaRadius: '0px',
+      cardRadius: '0px',
+      sheetRadius: '0px',
+      pageInset: '0px',
       icons: {
         tabHome: '/assets/figma/icons-mp-opt1/tab-home.svg',
         tabCategories: '/assets/figma/icons-mp-opt1/tab-categories.svg',
@@ -174,10 +248,13 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
 
   return {
     theme: 'we',
+    brand: 'we',
+    variant,
+    lang,
     isMp: false,
     isMpBefore: false,
     isMpOpt1: false,
-    isTc: false,
+    isTc,
     brandName: 'Wellcome',
     primary: '#E40032',
     priceColor: '#E40032',
@@ -193,7 +270,7 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
     sage: '#2C8232',
     canvasBg: '#F7F7F7',
     headingColor: '#1A1A1A',
-    headingFont: "'Noto Sans', sans-serif",
+    headingFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Noto Sans', sans-serif",
     heroFont: "'Noto Sans', sans-serif",
     adHeroFont: "'Noto Sans', sans-serif",
     feedTabActive: '#E40032',
@@ -203,6 +280,9 @@ export function getThemeTokens(theme: AppTheme): BrandThemeTokens {
     tabBarActive: '#E40032',
     tabBarInactive: '#858585',
     ctaRadius: '8px',
+    cardRadius: '8px',
+    sheetRadius: '16px',
+    pageInset: '12px',
     icons: {
       tabHome: '/assets/figma/icons/tab-home.svg',
       tabCategories: '/assets/figma/icons/tab-categories.svg',

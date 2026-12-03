@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SEARCH_ASSETS } from '../../data/catalog';
+import { BrandIcon } from './BrandIcon';
 
 interface BottomSheetDrawerProps {
   open: boolean;
@@ -23,7 +23,7 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
   hideHeader = false,
   hideHeaderBorder = false,
   headerVariant = 'white',
-  sheetBgClass = 'bg-white',
+  sheetBgClass = 'bg-card',
   maxHeightClass = 'max-h-[86dvh]',
   footer,
   children,
@@ -71,14 +71,13 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
   const handleTouchMove = (e: React.TouchEvent) => {
     if (touchStartY.current === null) return;
     const delta = e.touches[0].clientY - touchStartY.current;
-    // Allow downward drag 1:1; slight iOS rubber-band resistance upward
     setDragY(delta > 0 ? delta : delta * 0.15);
   };
 
   const handleTouchEnd = () => {
     if (touchStartY.current === null) return;
     const elapsed = Math.max(1, Date.now() - touchStartTime.current);
-    const velocity = dragY / elapsed; // px/ms
+    const velocity = dragY / elapsed;
     touchStartY.current = null;
     setIsDragging(false);
     if (dragY > 72 || velocity > 0.45) {
@@ -106,10 +105,14 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
         className={`fixed inset-0 bg-black/45 ${closing ? 'animate-scrim-out' : 'animate-scrim-in'}`}
       />
 
-      {/* Mobile full-width / Desktop 393px constrained iOS sheet */}
+      {/* Mobile full-width / Desktop 393px constrained sheet — radius driven by --radius-sheet (WE 16px / MP 0px) */}
       <div
-        style={dragStyle}
-        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full ${sheetBgClass} rounded-t-[16px] flex flex-col overflow-hidden shadow-2xl ${maxHeightClass} ${
+        style={{
+          ...dragStyle,
+          borderTopLeftRadius: 'var(--radius-sheet)',
+          borderTopRightRadius: 'var(--radius-sheet)',
+        }}
+        className={`relative z-10 w-full max-w-[393px] max-[480px]:max-w-full ${sheetBgClass} flex flex-col overflow-hidden shadow-2xl ${maxHeightClass} ${
           closing ? 'animate-drawer-down' : !isDragging && dragY === 0 ? 'animate-drawer-up' : ''
         }`}
       >
@@ -122,23 +125,19 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
               headerVariant === 'transparent'
                 ? 'bg-transparent'
                 : hideHeaderBorder
-                  ? 'bg-white'
-                  : 'bg-white border-b border-[#F2F2F2]'
+                  ? 'bg-card'
+                  : 'bg-card border-b border-[var(--color-border-subtle)]'
             }`}
           >
             <button
               type="button"
               aria-label="Close drawer"
               onClick={onClose}
-              className="w-[36px] h-[36px] flex items-center justify-center rounded-full shrink-0 active:bg-black/5"
+              className="w-[36px] h-[36px] flex items-center justify-center rounded-sm-token shrink-0 text-[var(--color-icon-primary)] active:bg-black/5"
             >
-              <img
-                src={SEARCH_ASSETS.close}
-                alt=""
-                className="w-[28px] h-[28px] object-contain"
-              />
+              <BrandIcon name="close" size={20} />
             </button>
-            <h3 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate">
+            <h3 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading truncate">
               {title}
             </h3>
             <div className="w-[36px] h-[36px] shrink-0" aria-hidden="true" />
@@ -148,7 +147,7 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
         <div className="flex-1 overflow-y-auto no-scrollbar">{children}</div>
 
         {footer && (
-          <div className="shrink-0 bg-white border-t border-[#F0F0F0] px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))]">
+          <div className="shrink-0 bg-card border-t border-[var(--color-border-subtle)] px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         )}

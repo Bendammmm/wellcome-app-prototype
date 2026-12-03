@@ -30,19 +30,19 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   return (
     <div className="inline-flex items-center gap-[3px] tabular-nums">
       <span
-        className={`${boxCls} rounded-[4px] bg-[#1A1A1A] text-white font-bold inline-flex items-center justify-center`}
+        className={`${boxCls} rounded-sm-token bg-[#1A1A1A] text-white font-bold inline-flex items-center justify-center`}
       >
         {hrs}
       </span>
       <span className="text-[#1A1A1A] font-bold text-[12px]">:</span>
       <span
-        className={`${boxCls} rounded-[4px] bg-[#1A1A1A] text-white font-bold inline-flex items-center justify-center`}
+        className={`${boxCls} rounded-sm-token bg-[#1A1A1A] text-white font-bold inline-flex items-center justify-center`}
       >
         {mins}
       </span>
       <span className="text-[#1A1A1A] font-bold text-[12px]">:</span>
       <span
-        className={`${boxCls} rounded-[4px] bg-[#1A1A1A] text-white font-bold inline-flex items-center justify-center`}
+        className={`${boxCls} rounded-sm-token bg-[#1A1A1A] text-white font-bold inline-flex items-center justify-center`}
       >
         {secs}
       </span>
