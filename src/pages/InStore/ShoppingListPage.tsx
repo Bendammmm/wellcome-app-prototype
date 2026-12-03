@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
+import { ProductCard } from '../../components/shared/ProductCard';
+import { PRODUCTS } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
+import type { Product } from '../../types';
 import { INSTORE_ASSETS } from './inStoreAssets';
 
 interface ShoppingListItem {
@@ -55,51 +58,13 @@ const INITIAL_SHOPPING_LIST: ShoppingListItem[] = [
   },
 ];
 
-const HISTORY_PRODUCTS = [
-  {
-    id: 'hist-1',
-    catalogId: 'belena-shiraz',
-    name: 'Belena barossa Shiraz Red Wine 750 ML',
-    image: INSTORE_ASSETS.prodBelena,
-    soldText: '2k sold',
-    promoTag: 'Free gift',
-    priceInt: '35',
-    priceDec: '.00',
-    originalPrice: '$45.00',
-  },
-  {
-    id: 'hist-2',
-    catalogId: 'bin-180-shiraz',
-    name: 'Bin 180 Cabernet Shiraz 750ML',
-    image: INSTORE_ASSETS.prodBin180,
-    soldText: '2k sold',
-    promoTag: 'Free gift',
-    priceInt: '35',
-    priceDec: '.00',
-    originalPrice: '$45.00',
-  },
-  {
-    id: 'hist-3',
-    catalogId: 'nissin-bowl',
-    name: 'Nissin Demae Iccho Sesame Oil Bowl Noodles',
-    image: INSTORE_ASSETS.prodNissinBowl,
-    soldText: '2k sold',
-    promoTag: 'Free gift',
-    priceInt: '35',
-    priceDec: '.00',
-    originalPrice: '$45.00',
-  },
-  {
-    id: 'hist-4',
-    catalogId: 'jumbo-blueberry',
-    name: 'Jumbo Blueberry Tube 200GM',
-    image: INSTORE_ASSETS.prodBlueberry,
-    soldText: '2k sold',
-    promoTag: 'Free gift',
-    priceInt: '35',
-    priceDec: '.00',
-    originalPrice: '$45.00',
-  },
+const HISTORY_PRODUCT_IDS = [
+  'belena-shiraz',
+  'bin-180-wine',
+  'nissin-bowl',
+  'jumbo-blueberry',
+  'fuji-apple',
+  'zespri-kiwi',
 ];
 
 export const ShoppingListPage: React.FC = () => {
@@ -109,6 +74,10 @@ export const ShoppingListPage: React.FC = () => {
 
   const [items, setItems] = useState<ShoppingListItem[]>(INITIAL_SHOPPING_LIST);
   const [likedIds, setLikedIds] = useState<string[]>([]);
+
+  const historyProducts = HISTORY_PRODUCT_IDS.map((id) =>
+    PRODUCTS.find((p) => p.id === id)
+  ).filter((p): p is Product => Boolean(p));
 
   const toggleChecked = (id: string) => {
     setItems((prev) =>
@@ -126,7 +95,8 @@ export const ShoppingListPage: React.FC = () => {
     );
   };
 
-  const handleAddFromHistory = (prod: (typeof HISTORY_PRODUCTS)[number]) => {
+  const handleAddFromHistory = (prod: Product) => {
+    const [priceInt, decRaw] = prod.price.toFixed(2).split('.');
     const existing = items.find((i) => i.name === prod.name);
     if (existing) {
       setItems((prev) =>
@@ -142,9 +112,9 @@ export const ShoppingListPage: React.FC = () => {
           id: `sl-${Date.now()}`,
           name: prod.name,
           image: prod.image,
-          priceInt: prod.priceInt,
-          priceDec: prod.priceDec,
-          originalPrice: prod.originalPrice,
+          priceInt,
+          priceDec: `.${decRaw}`,
+          originalPrice: prod.originalPrice ? `$${prod.originalPrice.toFixed(2)}` : undefined,
           qty: 1,
           checked: false,
         },
@@ -278,7 +248,7 @@ export const ShoppingListPage: React.FC = () => {
         })}
       </section>
 
-      {/* Shopping History 2-Column Section (Figma 6292:50325) */}
+      {/* Shopping History — Shared Adaptive 2-Column Waterfall (reuses ProductCard) */}
       <section className="px-[8px] flex flex-col gap-[8px]">
         <div className="px-[8px] py-[12px]">
           <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
@@ -286,85 +256,55 @@ export const ShoppingListPage: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-[8px]">
-          {HISTORY_PRODUCTS.map((prod) => {
-            const isLiked = likedIds.includes(prod.id);
-            return (
-              <article
-                key={prod.id}
-                onClick={() => handleAddFromHistory(prod)}
-                className="bg-white rounded-[8px] overflow-hidden flex flex-col cursor-pointer active:opacity-95"
-              >
-                <div className="aspect-square w-full bg-white p-[4px] flex items-center justify-center overflow-hidden">
-                  <img
-                    src={prod.image}
-                    alt={prod.name}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <div className="flex flex-col flex-1">
-                  <div className="h-[84px] px-[8px] py-[4px] flex flex-col gap-[4px]">
-                    <div className="flex flex-col gap-[2px]">
-                      <p className="text-[14px] leading-[20px] text-[#1A1A1A] line-clamp-2">
-                        {prod.name}
-                      </p>
-                      <p className="text-[12px] leading-[16px] text-[#666666]">
-                        {prod.soldText}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-[2px]">
-                      <span className="bg-[#FFEC99] text-[#3D3D3D] text-[12px] leading-[16px] px-[4px] h-[16px] rounded-[4px] inline-flex items-center">
-                        {prod.promoTag}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="h-[42px] pl-[8px] pr-[4px] pb-[4px] flex items-end justify-between">
-                    <div className="flex items-end gap-[2px] py-[4px]">
-                      <div className="flex items-start font-bold text-[#E40032] leading-none">
-                        <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
-                        <span className="text-[16px] leading-[16px]">{prod.priceInt}</span>
-                        <span className="text-[10px] leading-[12px] mt-[1px]">{prod.priceDec}</span>
-                      </div>
-                      <span className="text-[10px] leading-[14px] text-[#666666] line-through">
-                        {prod.originalPrice}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-label="Favourite product"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setLikedIds((prev) =>
-                          prev.includes(prod.id)
-                            ? prev.filter((id) => id !== prod.id)
-                            : [...prev, prod.id]
-                        );
-                      }}
-                      className={`w-[32px] h-[32px] flex items-center justify-center rounded-[4px] active:scale-90 ${
-                        isLiked ? 'bg-[#FFF0F2]' : ''
-                      }`}
-                    >
-                      <img
-                        src={INSTORE_ASSETS.heartOutline}
-                        alt=""
-                        className="w-[20px] h-[20px] object-contain"
-                        style={
-                          isLiked
-                            ? {
-                                filter:
-                                  'invert(15%) sepia(96%) saturate(5850%) hue-rotate(342deg) brightness(91%) contrast(106%)',
-                              }
-                            : undefined
-                        }
-                      />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="flex gap-[8px] items-start">
+          {[0, 1].map((col) => (
+            <div key={col} className="flex-1 min-w-0 flex flex-col gap-[8px]">
+              {historyProducts
+                .filter((_, idx) => idx % 2 === col)
+                .map((prod) => {
+                  const isLiked = likedIds.includes(prod.id);
+                  return (
+                    <ProductCard
+                      key={prod.id}
+                      product={prod}
+                      variant="waterfall"
+                      onCardClick={handleAddFromHistory}
+                      actionSlot={
+                        <button
+                          type="button"
+                          aria-label="Favourite product"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLikedIds((prev) =>
+                              prev.includes(prod.id)
+                                ? prev.filter((id) => id !== prod.id)
+                                : [...prev, prod.id]
+                            );
+                          }}
+                          className={`w-[32px] h-[32px] flex items-center justify-center rounded-[4px] active:scale-90 ${
+                            isLiked ? 'bg-[#FFF0F2]' : ''
+                          }`}
+                        >
+                          <img
+                            src={INSTORE_ASSETS.heartOutline}
+                            alt=""
+                            className="w-[20px] h-[20px] object-contain"
+                            style={
+                              isLiked
+                                ? {
+                                    filter:
+                                      'invert(15%) sepia(96%) saturate(5850%) hue-rotate(342deg) brightness(91%) contrast(106%)',
+                                  }
+                                : undefined
+                            }
+                          />
+                        </button>
+                      }
+                    />
+                  );
+                })}
+            </div>
+          ))}
         </div>
       </section>
 

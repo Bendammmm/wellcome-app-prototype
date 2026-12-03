@@ -12,6 +12,7 @@ interface ProductCardProps {
   product: Product;
   variant?: 'grid' | 'compact' | 'waterfall' | 'row';
   showNewBadge?: boolean;
+  actionSlot?: React.ReactNode;
   className?: string;
   onCardClick?: (product: Product) => void;
 }
@@ -29,6 +30,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   variant = 'grid',
   showNewBadge = false,
+  actionSlot,
   className = '',
   onCardClick,
 }) => {
@@ -177,12 +179,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               />
             </div>
 
-            {/* AddButton strictly pinned at bottom-[4px] right-[4px] (Figma 490:55663) */}
-            <ProductAddControl
-              productId={product.id}
-              disabled={product.isOutOfStock}
-              className="absolute bottom-[4px] right-[4px] z-10"
-            />
+            {/* Bottom-right action: custom actionSlot (e.g. InStore heart) or default AddButton pinned at bottom-[4px] right-[4px] */}
+            {actionSlot ? (
+              <div className="absolute bottom-[4px] right-[4px] z-10">{actionSlot}</div>
+            ) : (
+              <ProductAddControl
+                productId={product.id}
+                disabled={product.isOutOfStock}
+                className="absolute bottom-[4px] right-[4px] z-10"
+              />
+            )}
           </div>
         )}
       </div>
