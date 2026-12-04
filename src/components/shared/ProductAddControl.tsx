@@ -19,7 +19,7 @@ interface ProductAddControlProps {
  * - WE: Wellcome Component Library `add button` (452:19011) — red rounded square `+` / qty badge / 92px stepper.
  * - MP Baseline: sharp 0px outlined forest-green `#155D2D` 28px full-width & 24x24 compact buttons.
  * - MP Proposal (Blue 400 `#2B5979` + Gold `#DDB97D`):
- *   - `outlined`: `qty === 0` white fill + `#2B5979` 1px border & `#2B5979` icon/label; `qty > 0` solid `#2B5979` fill + `#DDB97D` gold icon/text.
+ *   - `outlined`: full-width card button stays white fill + `#2B5979` 1px border & `#2B5979` icon/text for both `qty === 0` and `qty > 0`; compact collapsible 24x24 button is outlined at `qty === 0` and fills solid `#2B5979` + `#DDB97D` gold at `qty > 0`.
  *   - `filled`: all states (`qty === 0` & `qty > 0`) solid `#2B5979` fill + `#DDB97D` gold icon/text.
  */
 export const ProductAddControl: React.FC<ProductAddControlProps> = ({
@@ -141,24 +141,34 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
     }
 
     if (isMpOpt1) {
+      const activeStepperStyle: React.CSSProperties = isMpFilled
+        ? {
+            backgroundColor: mpBlue,
+          }
+        : {
+            backgroundColor: 'var(--color-surface-card)',
+            border: `1px solid ${mpBlue}`,
+          };
+      const activeStepperFg = isMpFilled ? mpGold : mpBlue;
+
       return (
         <div
           onClick={(e) => e.stopPropagation()}
           className={`w-full h-[32px] rounded-btn inline-flex items-center justify-between px-1.5 ${className}`}
-          style={{ backgroundColor: mpBlue }}
+          style={activeStepperStyle}
         >
           <button
             type="button"
             aria-label="Decrease quantity"
             onClick={() => setCartItemQty(itemKey, qty - 1)}
             className="w-[24px] h-[24px] inline-flex items-center justify-center active:opacity-70"
-            style={{ color: mpGold }}
+            style={{ color: activeStepperFg }}
           >
-            <BrandIcon name="minus" size={14} color={mpGold} />
+            <BrandIcon name="minus" size={14} color={activeStepperFg} />
           </button>
           <span
             className="text-[16px] leading-[20px] font-normal tabular-nums"
-            style={{ color: mpGold }}
+            style={{ color: activeStepperFg }}
           >
             {qty}
           </span>
@@ -167,9 +177,9 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
             aria-label="Increase quantity"
             onClick={() => setCartItemQty(itemKey, qty + 1)}
             className="w-[24px] h-[24px] inline-flex items-center justify-center active:opacity-70"
-            style={{ color: mpGold }}
+            style={{ color: activeStepperFg }}
           >
-            <BrandIcon name="plus" size={14} color={mpGold} />
+            <BrandIcon name="plus" size={14} color={activeStepperFg} />
           </button>
         </div>
       );

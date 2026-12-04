@@ -96,7 +96,7 @@ export const SearchResultsPage: React.FC = () => {
   const { isTc } = useI18n();
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 
-  const activeColor = t.isMpOpt1 ? t.accentBlue : t.primary;
+  const activeColor = t.primary;
   const mpHeadingStyle = t.isMp
     ? { fontFamily: t.headingFont, color: t.headingColor, fontWeight: 600 }
     : undefined;

@@ -378,10 +378,10 @@ export const MpHomePage: React.FC = () => {
   };
 
   // Before: only section titles & prices use serif; sub-card titles & feed tabs use Noto Sans.
-  // Opt 1: broader Lora serif scope including sub-card titles & feed tabs.
+  // Opt 1: broader Lora serif scope including sub-card titles (Blue 500 #0F3655) & feed tabs.
   const subTitleStyle: React.CSSProperties = {
     fontFamily: t.isMpOpt1 ? t.headingFont : "'Noto Sans', sans-serif",
-    color: t.headingColor,
+    color: t.isMpOpt1 ? 'var(--color-blue-500)' : t.headingColor,
   };
 
   return (

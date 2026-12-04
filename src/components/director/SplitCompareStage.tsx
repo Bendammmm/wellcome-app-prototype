@@ -49,7 +49,7 @@ function buildPaneSpecs(
           isFramed: true,
         },
         title: 'Proposal · Outlined',
-        subtitle: '仅加购后填充',
+        subtitle: '长按钮描边 · 角标填充',
         dotColor: '#FFFFFF',
         dotBorder: '#2B5979',
         tokenBadge: '#2B5979 · Outline',
