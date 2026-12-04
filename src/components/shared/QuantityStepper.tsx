@@ -21,7 +21,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
   size = 'sm',
   showTrashOnOne = false,
 }) => {
-  const { brand, variant, mpAddBtnBlue } = useEffectiveViewport();
+  const { brand, variant } = useEffectiveViewport();
 
   const isMpOpt1 = brand === 'mp' && variant === 'proposal';
   const btnSizeCls = size === 'md' ? 'w-[36px] h-[36px]' : 'w-[24px] h-[24px]';
@@ -31,9 +31,7 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
       : 'w-[32px] h-[24px] text-[16px] leading-[24px]';
   const iconSize = size === 'md' ? 18 : 15;
   const textColor = isMpOpt1
-    ? mpAddBtnBlue
-      ? '#487D9F'
-      : 'var(--color-accent-secondary)'
+    ? 'var(--color-blue-400)'
     : 'var(--color-text-primary)';
 
   const canDecrease = value > min;

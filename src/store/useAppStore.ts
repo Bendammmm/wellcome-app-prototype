@@ -10,6 +10,7 @@ import type {
   DesignVariant,
   FeedbackRecord,
   FulfillmentMode,
+  MpAddButtonStyle,
   OrderLineItem,
   OrderRecord,
   RefundLineItem,
@@ -186,8 +187,8 @@ interface AppState {
     lang?: AppLang;
   }) => void;
   setAppTheme: (theme: AppTheme) => void;
-  mpAddBtnBlue: boolean;
-  setMpAddBtnBlue: (enabled: boolean) => void;
+  mpAddBtnStyle: MpAddButtonStyle;
+  setMpAddBtnStyle: (style: MpAddButtonStyle) => void;
 
   // Flow & Scenario Seeds
   activeFlowId: string | null;
@@ -467,6 +468,10 @@ function syncBrowserThemeMeta(theme: AppTheme) {
   window.history.replaceState({}, '', url.toString());
 }
 
+export function normalizeMpAddButtonStyle(raw: unknown): MpAddButtonStyle {
+  return raw === 'outlined' || raw === 'filled' ? raw : 'filled';
+}
+
 const INITIAL_APP_THEME = getInitialThemeFromUrl();
 const INITIAL_TRIPLET = parseAppTheme(INITIAL_APP_THEME);
 const INITIAL_SEED = cloneSeedSnapshot('default');
@@ -489,11 +494,9 @@ export const useAppStore = create<AppState>()(
       setBrand: (brand) => {
         const s = get();
         const nextTheme = computeAppTheme(brand, s.variant, s.lang);
-        const isNextOpt1 = nextTheme === 'mp-opt1' || nextTheme === 'mp-opt1-tc';
         set({
           brand,
           appTheme: nextTheme,
-          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
         });
         syncBrowserThemeMeta(nextTheme);
       },
@@ -501,11 +504,9 @@ export const useAppStore = create<AppState>()(
       setVariant: (variant) => {
         const s = get();
         const nextTheme = computeAppTheme(s.brand, variant, s.lang);
-        const isNextOpt1 = nextTheme === 'mp-opt1' || nextTheme === 'mp-opt1-tc';
         set({
           variant,
           appTheme: nextTheme,
-          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
         });
         syncBrowserThemeMeta(nextTheme);
       },
@@ -526,13 +527,11 @@ export const useAppStore = create<AppState>()(
         const variant = next.variant ?? s.variant;
         const lang = next.lang ?? s.lang;
         const nextTheme = computeAppTheme(brand, variant, lang);
-        const isNextOpt1 = nextTheme === 'mp-opt1' || nextTheme === 'mp-opt1-tc';
         set({
           brand,
           variant,
           lang,
           appTheme: nextTheme,
-          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
         });
         syncBrowserThemeMeta(nextTheme);
       },
@@ -542,19 +541,18 @@ export const useAppStore = create<AppState>()(
         const parsed = parseAppTheme(theme);
         const nextVariant = theme === 'we' ? s.variant : parsed.variant;
         const nextLang = theme === 'we' ? s.lang : parsed.lang;
-        const isNextOpt1 = theme === 'mp-opt1' || theme === 'mp-opt1-tc';
         set({
           brand: parsed.brand,
           variant: nextVariant,
           lang: nextLang,
           appTheme: theme,
-          mpAddBtnBlue: isNextOpt1 ? s.mpAddBtnBlue : false,
         });
         syncBrowserThemeMeta(theme);
       },
 
-      mpAddBtnBlue: false,
-      setMpAddBtnBlue: (enabled) => set({ mpAddBtnBlue: enabled }),
+      mpAddBtnStyle: 'filled',
+      setMpAddBtnStyle: (style) =>
+        set({ mpAddBtnStyle: normalizeMpAddButtonStyle(style) }),
 
       activeFlowId: null,
       setActiveFlowId: (flowId) => set({ activeFlowId: flowId }),
@@ -1223,8 +1221,16 @@ export const useAppStore = create<AppState>()(
         activeRefundCaseNumber: state.activeRefundCaseNumber,
         searchHistory: state.searchHistory,
         authUser: state.authUser,
-        mpAddBtnBlue: state.mpAddBtnBlue,
+        mpAddBtnStyle: state.mpAddBtnStyle,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<AppState>;
+        return {
+          ...currentState,
+          ...persisted,
+          mpAddBtnStyle: normalizeMpAddButtonStyle(persisted.mpAddBtnStyle),
+        };
+      },
     }
   )
 );

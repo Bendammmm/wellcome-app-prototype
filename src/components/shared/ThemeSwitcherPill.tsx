@@ -21,8 +21,8 @@ export const ThemeSwitcherPill: React.FC = () => {
   const setBrand = useAppStore((s) => s.setBrand);
   const setVariant = useAppStore((s) => s.setVariant);
   const setLang = useAppStore((s) => s.setLang);
-  const mpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
-  const setMpAddBtnBlue = useAppStore((s) => s.setMpAddBtnBlue);
+  const mpAddBtnStyle = useAppStore((s) => s.mpAddBtnStyle);
+  const setMpAddBtnStyle = useAppStore((s) => s.setMpAddBtnStyle);
   const activePage = useAppStore((s) => s.activePage);
 
   // Default collapsed on mobile to avoid obstructing bottom add-on/CTA bars
@@ -34,19 +34,18 @@ export const ThemeSwitcherPill: React.FC = () => {
   const isMp = brand === 'mp';
   const isBefore = variant === 'baseline';
   const isTc = lang === 'tc';
-  const isNewDefault = isMp && !isBefore && !mpAddBtnBlue;
-  const isNewBlueAdd = isMp && !isBefore && mpAddBtnBlue;
+  const isOutlined = isMp && !isBefore && mpAddBtnStyle === 'outlined';
+  const isFilled = isMp && !isBefore && mpAddBtnStyle === 'filled';
 
-  const selectMpDesign = (design: 'before' | 'new' | 'new-blue') => {
+  const selectMpDesign = (design: 'before' | 'outlined' | 'filled') => {
     if (design === 'before') {
-      setMpAddBtnBlue(false);
       setVariant('baseline');
-    } else if (design === 'new') {
-      setMpAddBtnBlue(false);
+    } else if (design === 'outlined') {
       setVariant('proposal');
+      setMpAddBtnStyle('outlined');
     } else {
       setVariant('proposal');
-      setMpAddBtnBlue(true);
+      setMpAddBtnStyle('filled');
     }
   };
 
@@ -61,16 +60,16 @@ export const ThemeSwitcherPill: React.FC = () => {
     ? 'WE'
     : isBefore
       ? 'MP · Before'
-      : isNewBlueAdd
-        ? 'MP · New 2'
-        : 'MP · New';
-  const currentDotColor = !isMp
-    ? '#E40032'
+      : isOutlined
+        ? 'MP · Outlined'
+        : 'MP · Filled';
+  const currentDotStyle: React.CSSProperties = !isMp
+    ? { backgroundColor: '#E40032' }
     : isBefore
-      ? '#155D2D'
-      : isNewBlueAdd
-        ? '#487D9F'
-        : '#28443C';
+      ? { backgroundColor: '#155D2D' }
+      : isOutlined
+        ? { backgroundColor: '#FFFFFF', border: '1.5px solid #2B5979' }
+        : { backgroundColor: '#2B5979', boxShadow: '0 0 0 1.5px #DDB97D' };
 
   if (collapsed) {
     return (
@@ -85,7 +84,7 @@ export const ThemeSwitcherPill: React.FC = () => {
         >
           <span
             className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: currentDotColor }}
+            style={currentDotStyle}
           />
           <span>
             {currentLabel} · {isTc ? '繁' : 'EN'}
@@ -98,16 +97,16 @@ export const ThemeSwitcherPill: React.FC = () => {
 
   return (
     <div
-      className={`lg:hidden app-fixed-bar ${bottomOffsetClass} z-50 pointer-events-none flex justify-center px-2`}
+      className={`lg:hidden app-fixed-bar ${bottomOffsetClass} z-50 pointer-events-none flex justify-center px-1.5`}
     >
-      <div className="pointer-events-auto inline-flex items-center gap-1 p-1 rounded-full bg-[#1A1A1A]/92 backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.28)] border border-white/15 max-w-full overflow-x-auto no-scrollbar">
+      <div className="pointer-events-auto inline-flex items-center gap-0.5 p-1 rounded-full bg-[#1A1A1A]/92 backdrop-blur-md shadow-[0_6px_22px_rgba(0,0,0,0.28)] border border-white/15 max-w-full overflow-x-auto no-scrollbar">
         {/* Brand Toggle (unless build-locked) */}
         {!isBrandLocked && (
           <>
             <button
               type="button"
               onClick={() => setBrand(isMp ? 'we' : 'mp')}
-              className="h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap bg-white/12 text-white active:scale-95"
+              className="h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap bg-white/12 text-white active:scale-95"
             >
               <span
                 className="w-2 h-2 rounded-full shrink-0"
@@ -125,7 +124,7 @@ export const ThemeSwitcherPill: React.FC = () => {
             <button
               type="button"
               onClick={() => selectMpDesign('before')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+              className={`h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap ${
                 isBefore
                   ? 'bg-white text-[#1A1A1A] shadow-xs'
                   : 'text-white/80 hover:text-white'
@@ -137,38 +136,38 @@ export const ThemeSwitcherPill: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => selectMpDesign('new')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                isNewDefault
+              onClick={() => selectMpDesign('outlined')}
+              className={`h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap ${
+                isOutlined
                   ? 'bg-white text-[#1A1A1A] shadow-xs'
                   : 'text-white/80 hover:text-white'
               }`}
             >
               <span
-                className="w-2 h-2 rounded-full shrink-0 bg-[#28443C]"
+                className="w-2 h-2 rounded-full shrink-0 bg-white"
                 style={{
-                  boxShadow: isNewDefault ? '0 0 0 1.5px #DDB97D' : undefined,
+                  border: '1.5px solid #2B5979',
                 }}
               />
-              <span>New</span>
+              <span>Outlined</span>
             </button>
 
             <button
               type="button"
-              onClick={() => selectMpDesign('new-blue')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                isNewBlueAdd
+              onClick={() => selectMpDesign('filled')}
+              className={`h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap ${
+                isFilled
                   ? 'bg-white text-[#1A1A1A] shadow-xs'
                   : 'text-white/80 hover:text-white'
               }`}
             >
               <span
-                className="w-2 h-2 rounded-full shrink-0 bg-[#487D9F]"
+                className="w-2 h-2 rounded-full shrink-0 bg-[#2B5979]"
                 style={{
-                  boxShadow: isNewBlueAdd ? '0 0 0 1.5px #DDB97D' : undefined,
+                  boxShadow: isFilled ? '0 0 0 1.5px #DDB97D' : undefined,
                 }}
               />
-              <span>New 2</span>
+              <span>Filled</span>
             </button>
           </>
         ) : (
@@ -176,7 +175,7 @@ export const ThemeSwitcherPill: React.FC = () => {
             <button
               type="button"
               onClick={() => setVariant('baseline')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold transition-all whitespace-nowrap ${
+              className={`h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold transition-all whitespace-nowrap ${
                 isBefore
                   ? 'bg-white text-[#1A1A1A] shadow-xs'
                   : 'text-white/80 hover:text-white'
@@ -187,7 +186,7 @@ export const ThemeSwitcherPill: React.FC = () => {
             <button
               type="button"
               onClick={() => setVariant('proposal')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold transition-all whitespace-nowrap ${
+              className={`h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold transition-all whitespace-nowrap ${
                 !isBefore
                   ? 'bg-white text-[#1A1A1A] shadow-xs'
                   : 'text-white/80 hover:text-white'
@@ -205,7 +204,7 @@ export const ThemeSwitcherPill: React.FC = () => {
           type="button"
           onClick={() => setLang(isTc ? 'en' : 'tc')}
           aria-label="Switch language between English and Traditional Chinese"
-          className="h-[28px] px-2 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap bg-white/12 text-white hover:bg-white/20 active:scale-95"
+          className="h-[28px] px-1.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-0.5 transition-all whitespace-nowrap bg-white/12 text-white hover:bg-white/20 active:scale-95"
         >
           <span className={!isTc ? 'text-[#DDB97D] font-bold' : 'text-white/55'}>
             EN

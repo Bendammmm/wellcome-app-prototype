@@ -28,6 +28,14 @@ export interface BrandThemeTokens {
   brand700: string;
   /** Secondary accent pill (e.g. Top Sales active pill: #155D2D Baseline | #0F3655 Proposal) */
   accentBlue: string;
+  /** Brand Blue scale 50–700 (MP Proposal blue scale; falls back to brand scale on WE / MP Baseline) */
+  blue50: string;
+  blue100: string;
+  blue200: string;
+  blue300: string;
+  blue400: string;
+  blue500: string;
+  blue700: string;
   /** Gold accent (#FFCF00 WE | #E5C89C Baseline | #DDB97D Proposal) */
   gold: string;
   /** Sage accent for Fresh pre-order tag (#2C8232 WE | #155D2D Baseline | #9CAF88 Proposal) */
@@ -157,6 +165,13 @@ export function getThemeTokens(
       brand400: '#1F7A3E',
       brand700: '#0E401F',
       accentBlue: '#155D2D',
+      blue50: '#F2F7F4',
+      blue100: '#EBF3ED',
+      blue200: '#CDE3D4',
+      blue300: '#9CC7AA',
+      blue400: '#155D2D',
+      blue500: '#155D2D',
+      blue700: '#0E401F',
       gold: '#E5C89C',
       sage: '#155D2D',
       canvasBg: '#F7F5F0',
@@ -213,6 +228,13 @@ export function getThemeTokens(
       brand400: '#426D5E',
       brand700: '#192D26',
       accentBlue: '#0F3655',
+      blue50: '#F3F8FC',
+      blue100: '#E4EFF7',
+      blue200: '#C5DCEB',
+      blue300: '#97BFD8',
+      blue400: '#2B5979',
+      blue500: '#0F3655',
+      blue700: '#08263D',
       gold: '#DDB97D',
       sage: '#9CAF88',
       canvasBg: '#F7F5F0',
@@ -268,6 +290,13 @@ export function getThemeTokens(
     brand400: '#E40032',
     brand700: '#A80024',
     accentBlue: '#E40032',
+    blue50: '#FFF6F5',
+    blue100: '#FFF0F2',
+    blue200: '#FFD6DC',
+    blue300: '#FFA8B5',
+    blue400: '#E40032',
+    blue500: '#E40032',
+    blue700: '#A80024',
     gold: '#FFCF00',
     sage: '#2C8232',
     canvasBg: '#F7F7F7',

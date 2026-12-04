@@ -3,10 +3,11 @@ import type {
   AppLang,
   BrandId,
   DesignVariant,
+  MpAddButtonStyle,
   RoutePage,
   SeedPresetId,
 } from '../types';
-import { computeAppTheme, useAppStore } from '../store/useAppStore';
+import { computeAppTheme, normalizeMpAddButtonStyle, useAppStore } from '../store/useAppStore';
 import { getFlowById } from '../flows/flowRegistry';
 
 export interface UrlViewFlags {
@@ -19,6 +20,7 @@ export interface ParsedUrlState {
   brand?: BrandId;
   variant?: DesignVariant;
   lang?: AppLang;
+  mpAddBtnStyle?: MpAddButtonStyle;
   page?: RoutePage;
   productId?: string;
   seed?: SeedPresetId;
@@ -32,6 +34,7 @@ export interface ShareUrlOverrides {
   brand?: BrandId;
   variant?: DesignVariant;
   lang?: AppLang;
+  mpAddBtnStyle?: MpAddButtonStyle;
   flowId?: string | null;
   page?: RoutePage;
   productId?: string;
@@ -154,6 +157,14 @@ function parseLangParam(raw: string | null): AppLang | undefined {
   return undefined;
 }
 
+function parseBtnStyleParam(raw: string | null): MpAddButtonStyle | undefined {
+  if (!raw) return undefined;
+  const v = raw.trim().toLowerCase();
+  if (v === 'outlined') return 'outlined';
+  if (v === 'filled') return 'filled';
+  return undefined;
+}
+
 function parseRoutePageParam(raw: string | null): RoutePage | undefined {
   if (!raw) return undefined;
   const v = raw.trim().toLowerCase() as RoutePage;
@@ -258,6 +269,7 @@ export function parseLocationToUrlState(locationLike?: {
   const explicitBrand = parseBrandParam(params.get('brand'));
   const explicitVariant = parseVariantParam(params.get('variant'));
   const explicitLang = parseLangParam(params.get('lang'));
+  const explicitBtnStyle = parseBtnStyleParam(params.get('btn'));
   const explicitPage = parseRoutePageParam(params.get('page'));
   const rawProduct = params.get('product')?.trim();
   const explicitProduct = rawProduct ? rawProduct : undefined;
@@ -271,6 +283,7 @@ export function parseLocationToUrlState(locationLike?: {
     brand: explicitBrand ?? pathBrand,
     variant: explicitVariant ?? pathVariant,
     lang: explicitLang ?? pathLang,
+    mpAddBtnStyle: explicitBtnStyle,
     page: explicitPage,
     productId: explicitProduct,
     seed: explicitSeed,
@@ -391,6 +404,8 @@ interface CanonicalUrlInput {
   brand: BrandId;
   variant: DesignVariant;
   lang: AppLang;
+  mpAddBtnStyle: MpAddButtonStyle;
+  includeDefaultBtn?: boolean;
   flowId: string | null;
   page: RoutePage;
   productId?: string;
@@ -407,6 +422,14 @@ function buildCanonicalPathAndSearch(input: CanonicalUrlInput): string {
   params.set('brand', input.brand);
   params.set('variant', input.variant);
   params.set('lang', input.lang);
+
+  if (input.brand === 'mp' && input.variant === 'proposal') {
+    if (input.mpAddBtnStyle === 'outlined') {
+      params.set('btn', 'outlined');
+    } else if (input.includeDefaultBtn) {
+      params.set('btn', 'filled');
+    }
+  }
 
   if (input.page !== 'home' || flow) {
     params.set('page', input.page);
@@ -451,6 +474,7 @@ export function buildShareUrl(overrides: ShareUrlOverrides = {}): string {
   const lang =
     overrides.lang ??
     (isSwitchingFlow && flow?.defaultLang ? flow.defaultLang : state.lang);
+  const mpAddBtnStyle = overrides.mpAddBtnStyle ?? state.mpAddBtnStyle;
   const page =
     overrides.page ?? (isSwitchingFlow && flow ? flow.entryPage : state.activePage);
   const productId =
@@ -470,6 +494,8 @@ export function buildShareUrl(overrides: ShareUrlOverrides = {}): string {
     brand,
     variant,
     lang,
+    mpAddBtnStyle,
+    includeDefaultBtn: true,
     flowId: flow ? flow.id : null,
     page,
     productId,
@@ -494,6 +520,7 @@ interface SyncedSnapshot {
   brand: BrandId;
   variant: DesignVariant;
   lang: AppLang;
+  mpAddBtnStyle: MpAddButtonStyle;
   activePage: RoutePage;
   activeProductId: string;
   activeFlowId: string | null;
@@ -512,6 +539,7 @@ function readStoreSnapshot(): SyncedSnapshot {
     brand: s.brand,
     variant: s.variant,
     lang: s.lang,
+    mpAddBtnStyle: s.mpAddBtnStyle,
     activePage: s.activePage,
     activeProductId: s.activeProductId,
     activeFlowId: s.activeFlowId,
@@ -528,6 +556,7 @@ function syncBrowserUrl(mode: 'push' | 'replace'): void {
     brand: snap.brand,
     variant: snap.variant,
     lang: snap.lang,
+    mpAddBtnStyle: snap.mpAddBtnStyle,
     flowId: snap.activeFlowId,
     page: snap.activePage,
     productId: snap.activeProductId,
@@ -626,6 +655,9 @@ export function hydrateStoreFromUrl(): void {
   );
   const isNextOpt1 =
     resolvedAppTheme === 'mp-opt1' || resolvedAppTheme === 'mp-opt1-tc';
+  const resolvedBtnStyle: MpAddButtonStyle = isNextOpt1
+    ? parsed.mpAddBtnStyle ?? normalizeMpAddButtonStyle(current.mpAddBtnStyle)
+    : normalizeMpAddButtonStyle(current.mpAddBtnStyle);
 
   // 4. Resolve landing page & product: explicit page > explicit step > flow entry > current page
   const matchedStep =
@@ -649,7 +681,7 @@ export function hydrateStoreFromUrl(): void {
     variant: resolvedVariant,
     lang: resolvedLang,
     appTheme: resolvedAppTheme,
-    mpAddBtnBlue: isNextOpt1 ? current.mpAddBtnBlue : false,
+    mpAddBtnStyle: resolvedBtnStyle,
     activeFlowId: flow ? flow.id : null,
     activePage: resolvedPage,
     activeProductId: resolvedProductId,
@@ -708,6 +740,9 @@ function handlePopState(event: PopStateEvent): void {
     );
     const isNextOpt1 =
       resolvedAppTheme === 'mp-opt1' || resolvedAppTheme === 'mp-opt1-tc';
+    const resolvedBtnStyle: MpAddButtonStyle = isNextOpt1
+      ? parsed.mpAddBtnStyle ?? normalizeMpAddButtonStyle(latest.mpAddBtnStyle)
+      : normalizeMpAddButtonStyle(latest.mpAddBtnStyle);
 
     const matchedStep =
       flow &&
@@ -737,7 +772,7 @@ function handlePopState(event: PopStateEvent): void {
       variant: resolvedVariant,
       lang: resolvedLang,
       appTheme: resolvedAppTheme,
-      mpAddBtnBlue: isNextOpt1 ? latest.mpAddBtnBlue : false,
+      mpAddBtnStyle: resolvedBtnStyle,
       activeFlowId: targetFlowId,
     });
 

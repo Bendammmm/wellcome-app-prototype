@@ -1,14 +1,20 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import type { AppLang, AppTheme, BrandId, DesignVariant } from '../../types';
+import type {
+  AppLang,
+  AppTheme,
+  BrandId,
+  DesignVariant,
+  MpAddButtonStyle,
+} from '../../types';
 import { computeAppTheme, useAppStore } from '../../store/useAppStore';
 
-export type CompareAxis = 'variant' | 'brand';
+export type CompareAxis = 'variant' | 'brand' | 'btn-style';
 
 export interface ViewportOverride {
   brand: BrandId;
   variant: DesignVariant;
   lang?: AppLang;
-  mpAddBtnBlue?: boolean;
+  mpAddBtnStyle?: MpAddButtonStyle;
   slot?: 'single' | 'left' | 'right';
   isFramed?: boolean;
 }
@@ -18,7 +24,7 @@ export interface EffectiveViewportState {
   variant: DesignVariant;
   lang: AppLang;
   appTheme: AppTheme;
-  mpAddBtnBlue: boolean;
+  mpAddBtnStyle: MpAddButtonStyle;
   slot: 'single' | 'left' | 'right';
   isSplitViewport: boolean;
   isFramed: boolean;
@@ -41,7 +47,7 @@ export const ViewportProvider: React.FC<ViewportProviderProps> = ({
       brand: value.brand,
       variant: value.variant,
       lang: value.lang,
-      mpAddBtnBlue: value.mpAddBtnBlue,
+      mpAddBtnStyle: value.mpAddBtnStyle,
       slot: value.slot,
       isFramed: value.isFramed,
     };
@@ -49,7 +55,7 @@ export const ViewportProvider: React.FC<ViewportProviderProps> = ({
     value?.brand,
     value?.variant,
     value?.lang,
-    value?.mpAddBtnBlue,
+    value?.mpAddBtnStyle,
     value?.slot,
     value?.isFramed,
   ]);
@@ -75,16 +81,16 @@ export function useEffectiveViewport(): EffectiveViewportState {
   const storeBrand = useAppStore((s) => s.brand);
   const storeVariant = useAppStore((s) => s.variant);
   const storeLang = useAppStore((s) => s.lang);
-  const storeMpAddBtnBlue = useAppStore((s) => s.mpAddBtnBlue);
+  const storeMpAddBtnStyle = useAppStore((s) => s.mpAddBtnStyle);
 
   const brand = override?.brand ?? storeBrand;
   const variant = override?.variant ?? storeVariant;
   const lang = override?.lang ?? storeLang;
   const appTheme = computeAppTheme(brand, variant, lang);
   const isOpt1 = brand === 'mp' && variant === 'proposal';
-  const mpAddBtnBlue = isOpt1
-    ? (override?.mpAddBtnBlue ?? storeMpAddBtnBlue)
-    : false;
+  const mpAddBtnStyle: MpAddButtonStyle = isOpt1
+    ? (override?.mpAddBtnStyle ?? storeMpAddBtnStyle)
+    : 'filled';
   const slot = override?.slot ?? 'single';
 
   return useMemo(
@@ -93,11 +99,11 @@ export function useEffectiveViewport(): EffectiveViewportState {
       variant,
       lang,
       appTheme,
-      mpAddBtnBlue,
+      mpAddBtnStyle,
       slot,
       isSplitViewport: slot === 'left' || slot === 'right',
       isFramed: Boolean(override?.isFramed),
     }),
-    [brand, variant, lang, appTheme, mpAddBtnBlue, slot, override?.isFramed]
+    [brand, variant, lang, appTheme, mpAddBtnStyle, slot, override?.isFramed]
   );
 }

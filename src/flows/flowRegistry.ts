@@ -377,7 +377,6 @@ export function activateFlow(
     options.lang ??
     (options.preserveTheme ? current.lang : flow.defaultLang ?? current.lang);
   const nextAppTheme = computeAppTheme(targetBrand, targetVariant, targetLang);
-  const isNextOpt1 = nextAppTheme === 'mp-opt1' || nextAppTheme === 'mp-opt1-tc';
 
   const targetSeed = options.seed ?? flow.seedPresetId;
   current.loadSeedPreset(targetSeed, options.silent ?? true);
@@ -401,7 +400,7 @@ export function activateFlow(
     variant: targetVariant,
     lang: targetLang,
     appTheme: nextAppTheme,
-    mpAddBtnBlue: isNextOpt1 ? current.mpAddBtnBlue : false,
+    mpAddBtnStyle: current.mpAddBtnStyle,
     activeFlowId: flow.id,
     activePage: targetPage,
     activeProductId: targetProductId,

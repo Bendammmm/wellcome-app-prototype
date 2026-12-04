@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ASSETS, ICONS, PRODUCTS, getProductById } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
-import { useEffectiveViewport } from '../../components/director/ViewportContext';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
@@ -31,11 +30,10 @@ export const PdpPage: React.FC = () => {
   const wishlistIds = useAppStore((s) => s.wishlistIds);
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
   const showToast = useAppStore((s) => s.showToast);
-  const { mpAddBtnBlue } = useEffectiveViewport();
   const t = useEffectiveTheme();
   const { isTc, t: i18n } = useI18n();
   const isMp = t.isMp;
-  const useBlueAddBtn = t.isMpOpt1 && mpAddBtnBlue;
+  const pdpStepperColor = t.isMpOpt1 ? 'var(--color-blue-400)' : '#1A1A1A';
   const totalCartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 
   const product = getProductById(activeProductId);
@@ -221,7 +219,11 @@ export const PdpPage: React.FC = () => {
               alt=""
               className="w-[32px] h-[32px] object-contain rounded-sm-token shrink-0"
             />
-            <span className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] font-price truncate">
+            <span
+              className={`text-[16px] leading-[24px] font-bold ${
+                isMp ? 'text-price' : 'text-[#1A1A1A]'
+              } font-price truncate`}
+            >
               &#36;{activePrice.toFixed(2)}
             </span>
           </div>
@@ -650,8 +652,7 @@ export const PdpPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddBundle}
-                  className={`h-[32px] px-[12px] rounded-sm-token ${useBlueAddBtn ? '' : 'bg-brand'} text-on-brand text-[12px] leading-[16px] font-semibold shrink-0 active:opacity-90`}
-                  style={useBlueAddBtn ? { backgroundColor: '#487D9F' } : undefined}
+                  className="h-[32px] px-[12px] rounded-sm-token bg-brand text-on-brand text-[12px] leading-[16px] font-semibold shrink-0 active:opacity-90"
                 >
                   {tc('Add to cart', isTc)}
                 </button>
@@ -929,10 +930,14 @@ export const PdpPage: React.FC = () => {
               onClick={() => setPendingQty((q) => Math.max(1, q - 1))}
               aria-label="Decrease quantity"
               className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
+              style={{ color: pdpStepperColor }}
             >
-              <BrandIcon name="minus" size={20} color="#1A1A1A" />
+              <BrandIcon name="minus" size={20} color={pdpStepperColor} />
             </button>
-            <span className="w-[40px] text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] tabular-nums">
+            <span
+              className="w-[40px] text-center text-[16px] leading-[24px] font-bold tabular-nums"
+              style={{ color: pdpStepperColor }}
+            >
               {pendingQty}
             </span>
             <button
@@ -940,16 +945,16 @@ export const PdpPage: React.FC = () => {
               onClick={() => setPendingQty((q) => q + 1)}
               aria-label="Increase quantity"
               className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
+              style={{ color: pdpStepperColor }}
             >
-              <BrandIcon name="plus" size={20} color="#1A1A1A" />
+              <BrandIcon name="plus" size={20} color={pdpStepperColor} />
             </button>
           </div>
 
           <button
             type="button"
             onClick={handlePrimaryAddToCart}
-            className={`h-[40px] px-[16px] rounded-btn ${useBlueAddBtn ? '' : 'bg-brand'} text-on-brand text-[14px] leading-[20px] font-semibold active:opacity-90 transition-opacity whitespace-nowrap`}
-            style={useBlueAddBtn ? { backgroundColor: '#487D9F' } : undefined}
+            className="h-[40px] px-[16px] rounded-btn bg-brand text-on-brand text-[14px] leading-[20px] font-semibold active:opacity-90 transition-opacity whitespace-nowrap"
           >
             {tc('Add to Cart', isTc)}
           </button>
@@ -986,26 +991,32 @@ export const PdpPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPendingQty((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
                   className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
+                  style={{ color: pdpStepperColor }}
                 >
-                  <BrandIcon name="minus" size={20} color="#1A1A1A" />
+                  <BrandIcon name="minus" size={20} color={pdpStepperColor} />
                 </button>
-                <span className="w-[40px] text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+                <span
+                  className="w-[40px] text-center text-[16px] leading-[24px] font-bold tabular-nums"
+                  style={{ color: pdpStepperColor }}
+                >
                   {pendingQty}
                 </span>
                 <button
                   type="button"
                   onClick={() => setPendingQty((q) => q + 1)}
+                  aria-label="Increase quantity"
                   className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
+                  style={{ color: pdpStepperColor }}
                 >
-                  <BrandIcon name="plus" size={20} color="#1A1A1A" />
+                  <BrandIcon name="plus" size={20} color={pdpStepperColor} />
                 </button>
               </div>
               <button
                 type="button"
                 onClick={handlePrimaryAddToCart}
-                className={`h-[40px] px-[16px] rounded-btn ${useBlueAddBtn ? '' : 'bg-brand'} text-on-brand text-[14px] leading-[20px] font-semibold whitespace-nowrap`}
-                style={useBlueAddBtn ? { backgroundColor: '#487D9F' } : undefined}
+                className="h-[40px] px-[16px] rounded-btn bg-brand text-on-brand text-[14px] leading-[20px] font-semibold whitespace-nowrap"
               >
                 {tc('Add to Cart', isTc)}
               </button>
