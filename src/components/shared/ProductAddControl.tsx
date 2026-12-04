@@ -19,7 +19,7 @@ interface ProductAddControlProps {
  * - WE: Wellcome Component Library `add button` (452:19011) — red rounded square `+` / qty badge / 92px stepper.
  * - MP Baseline: sharp 0px outlined forest-green `#155D2D` 28px full-width & 24x24 compact buttons.
  * - MP Proposal (Blue 400 `#2B5979` + Gold `#DDB97D`):
- *   - `outlined`: full-width card button stays white fill + `#2B5979` 1px border & `#2B5979` icon/text for both `qty === 0` and `qty > 0`; compact collapsible 24x24 button is outlined at `qty === 0` and fills solid `#2B5979` + `#DDB97D` gold at `qty > 0`.
+ *   - `outlined`: full-width (`qty === 0` & `qty > 0`), compact `+` (`qty === 0`), and compact expanded `-`/`+` buttons all stay white fill + `#2B5979` 1px border & `#2B5979` icon/text; ONLY the collapsed compact `24x24` qty badge fills solid `#2B5979` + `#DDB97D` gold.
  *   - `filled`: all states (`qty === 0` & `qty > 0`) solid `#2B5979` fill + `#DDB97D` gold icon/text.
  */
 export const ProductAddControl: React.FC<ProductAddControlProps> = ({
@@ -327,10 +327,16 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   }
 
   const stepperBtnStyle: React.CSSProperties = isMpOpt1
-    ? {
-        backgroundColor: mpBlue,
-        color: mpGold,
-      }
+    ? isMpFilled
+      ? {
+          backgroundColor: mpBlue,
+          color: mpGold,
+        }
+      : {
+          backgroundColor: 'var(--color-surface-card)',
+          border: `1px solid ${mpBlue}`,
+          color: mpBlue,
+        }
     : isMpBefore
       ? {
           backgroundColor: 'var(--color-surface-card)',
@@ -343,7 +349,9 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         };
 
   const stepperIconColor = isMpOpt1
-    ? mpGold
+    ? isMpFilled
+      ? mpGold
+      : mpBlue
     : isMpBefore
       ? mpBaselineColor
       : 'var(--color-brand-on-primary)';
