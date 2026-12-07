@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowUpDown, Columns2, Link2 } from 'lucide-react';
-import type { BrandId, DesignVariant, MpAddButtonStyle } from '../../types';
+import type { BrandId, DesignVariant } from '../../types';
 import { computeAppTheme, useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
 import { FulfillmentSheet } from '../shared/FulfillmentSheet';
@@ -26,7 +26,6 @@ interface ComparePaneSpec {
   title: string;
   subtitle: string;
   dotColor: string;
-  dotBorder?: string;
   dotRing?: string;
   tokenBadge: string;
 }
@@ -34,44 +33,8 @@ interface ComparePaneSpec {
 function buildPaneSpecs(
   compareAxis: CompareAxis,
   brand: BrandId,
-  variant: DesignVariant,
-  mpAddBtnStyle: MpAddButtonStyle
+  variant: DesignVariant
 ): [ComparePaneSpec, ComparePaneSpec] {
-  if (compareAxis === 'btn-style') {
-    return [
-      {
-        key: 'left',
-        override: {
-          brand: 'mp',
-          variant: 'proposal',
-          mpAddBtnStyle: 'outlined',
-          slot: 'left',
-          isFramed: true,
-        },
-        title: 'Proposal · Outlined',
-        subtitle: '长按钮描边 · 角标填充',
-        dotColor: '#FFFFFF',
-        dotBorder: '#2B5979',
-        tokenBadge: '#2B5979 · Outline',
-      },
-      {
-        key: 'right',
-        override: {
-          brand: 'mp',
-          variant: 'proposal',
-          mpAddBtnStyle: 'filled',
-          slot: 'right',
-          isFramed: true,
-        },
-        title: 'Proposal · Filled',
-        subtitle: '全状态填充',
-        dotColor: '#2B5979',
-        dotRing: '#DDB97D',
-        tokenBadge: '#2B5979 · Filled',
-      },
-    ];
-  }
-
   if (compareAxis === 'brand') {
     const mpDot = variant === 'baseline' ? '#155D2D' : '#28443C';
     const mpRing = variant === 'proposal' ? '#DDB97D' : undefined;
@@ -81,7 +44,6 @@ function buildPaneSpecs(
         override: {
           brand: 'we',
           variant,
-          mpAddBtnStyle: 'filled',
           slot: 'left',
           isFramed: true,
         },
@@ -95,7 +57,6 @@ function buildPaneSpecs(
         override: {
           brand: 'mp',
           variant,
-          mpAddBtnStyle: variant === 'proposal' ? mpAddBtnStyle : 'filled',
           slot: 'right',
           isFramed: true,
         },
@@ -103,9 +64,7 @@ function buildPaneSpecs(
         subtitle:
           variant === 'baseline'
             ? 'Baseline · 改版前绿黑'
-            : mpAddBtnStyle === 'outlined'
-              ? 'Proposal · Outlined 描边'
-              : 'Proposal · Filled 填充',
+            : 'Proposal · 新版规范',
         dotColor: mpDot,
         dotRing: mpRing,
         tokenBadge:
@@ -122,7 +81,6 @@ function buildPaneSpecs(
       override: {
         brand,
         variant: 'baseline',
-        mpAddBtnStyle: 'filled',
         slot: 'left',
         isFramed: true,
       },
@@ -136,16 +94,11 @@ function buildPaneSpecs(
       override: {
         brand,
         variant: 'proposal',
-        mpAddBtnStyle: isMp ? mpAddBtnStyle : 'filled',
         slot: 'right',
         isFramed: true,
       },
       title: 'Proposal · 本次方案',
-      subtitle: isMp
-        ? mpAddBtnStyle === 'outlined'
-          ? 'Market Place 新版 · Outlined'
-          : 'Market Place 新版 · Filled'
-        : 'Wellcome 升级方案',
+      subtitle: isMp ? 'Market Place 新版视觉' : 'Wellcome 升级方案',
       dotColor: isMp ? '#28443C' : '#E40032',
       dotRing: isMp ? '#DDB97D' : undefined,
       tokenBadge: isMp ? '#28443C · #DDB97D' : '#E40032 · New',
@@ -164,7 +117,6 @@ export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
   const brand = useAppStore((s) => s.brand);
   const variant = useAppStore((s) => s.variant);
   const lang = useAppStore((s) => s.lang);
-  const mpAddBtnStyle = useAppStore((s) => s.mpAddBtnStyle);
   const activePage = useAppStore((s) => s.activePage);
   const activeProductId = useAppStore((s) => s.activeProductId);
   const fulfillmentSheetOpen = useAppStore((s) => s.fulfillmentSheetOpen);
@@ -223,12 +175,7 @@ export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
     });
   };
 
-  const [leftPane, rightPane] = buildPaneSpecs(
-    compareAxis,
-    brand,
-    variant,
-    mpAddBtnStyle
-  );
+  const [leftPane, rightPane] = buildPaneSpecs(compareAxis, brand, variant);
 
   const panes = [
     { spec: leftPane, ref: leftScrollerRef },
@@ -248,9 +195,7 @@ export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
           <span>
             {compareAxis === 'brand'
               ? '双品牌换肤同屏对比'
-              : compareAxis === 'btn-style'
-                ? '加购按钮双态同屏对比'
-                : '新旧方案同屏对比'}
+              : '新旧方案同屏对比'}
           </span>
           <span className="text-black/25">·</span>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#666666]">
@@ -282,19 +227,6 @@ export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
           >
             WE vs MP
           </button>
-          {(brand === 'mp' || compareAxis === 'btn-style') && (
-            <button
-              type="button"
-              onClick={() => onChangeCompareAxis('btn-style')}
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                compareAxis === 'btn-style'
-                  ? 'bg-[#12141A] text-white'
-                  : 'text-[#666666] hover:text-[#1A1A1A]'
-              }`}
-            >
-              Outlined vs Filled
-            </button>
-          )}
         </div>
 
         <button
@@ -332,9 +264,6 @@ export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{
                         backgroundColor: spec.dotColor,
-                        border: spec.dotBorder
-                          ? `1.5px solid ${spec.dotBorder}`
-                          : undefined,
                         boxShadow: spec.dotRing
                           ? `0 0 0 2px ${spec.dotRing}`
                           : undefined,

@@ -10,7 +10,6 @@ import type {
   DesignVariant,
   FeedbackRecord,
   FulfillmentMode,
-  MpAddButtonStyle,
   OrderLineItem,
   OrderRecord,
   RefundLineItem,
@@ -187,8 +186,6 @@ interface AppState {
     lang?: AppLang;
   }) => void;
   setAppTheme: (theme: AppTheme) => void;
-  mpAddBtnStyle: MpAddButtonStyle;
-  setMpAddBtnStyle: (style: MpAddButtonStyle) => void;
 
   // Flow & Scenario Seeds
   activeFlowId: string | null;
@@ -468,10 +465,6 @@ function syncBrowserThemeMeta(theme: AppTheme) {
   window.history.replaceState({}, '', url.toString());
 }
 
-export function normalizeMpAddButtonStyle(raw: unknown): MpAddButtonStyle {
-  return raw === 'outlined' || raw === 'filled' ? raw : 'filled';
-}
-
 const INITIAL_APP_THEME = getInitialThemeFromUrl();
 const INITIAL_TRIPLET = parseAppTheme(INITIAL_APP_THEME);
 const INITIAL_SEED = cloneSeedSnapshot('default');
@@ -549,10 +542,6 @@ export const useAppStore = create<AppState>()(
         });
         syncBrowserThemeMeta(theme);
       },
-
-      mpAddBtnStyle: 'filled',
-      setMpAddBtnStyle: (style) =>
-        set({ mpAddBtnStyle: normalizeMpAddButtonStyle(style) }),
 
       activeFlowId: null,
       setActiveFlowId: (flowId) => set({ activeFlowId: flowId }),
@@ -1221,16 +1210,7 @@ export const useAppStore = create<AppState>()(
         activeRefundCaseNumber: state.activeRefundCaseNumber,
         searchHistory: state.searchHistory,
         authUser: state.authUser,
-        mpAddBtnStyle: state.mpAddBtnStyle,
       }),
-      merge: (persistedState, currentState) => {
-        const persisted = (persistedState ?? {}) as Partial<AppState>;
-        return {
-          ...currentState,
-          ...persisted,
-          mpAddBtnStyle: normalizeMpAddButtonStyle(persisted.mpAddBtnStyle),
-        };
-      },
     }
   )
 );

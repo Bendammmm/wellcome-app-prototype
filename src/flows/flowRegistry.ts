@@ -400,7 +400,6 @@ export function activateFlow(
     variant: targetVariant,
     lang: targetLang,
     appTheme: nextAppTheme,
-    mpAddBtnStyle: current.mpAddBtnStyle,
     activeFlowId: flow.id,
     activePage: targetPage,
     activeProductId: targetProductId,

@@ -18,9 +18,7 @@ interface ProductAddControlProps {
  * Dual-brand Add-to-Cart Control (100% Semantic Tokens + <BrandIcon />):
  * - WE: Wellcome Component Library `add button` (452:19011) — red rounded square `+` / qty badge / 92px stepper.
  * - MP Baseline: sharp 0px outlined forest-green `#155D2D` 28px full-width & 24x24 compact buttons.
- * - MP Proposal (Blue 400 `#2B5979` + Gold `#DDB97D`):
- *   - `outlined`: full-width (`qty === 0` & `qty > 0`), compact `+` (`qty === 0`), and compact expanded `-`/`+` buttons all stay white fill + `#2B5979` 1px border & `#2B5979` icon/text; ONLY the collapsed compact `24x24` qty badge fills solid `#2B5979` + `#DDB97D` gold.
- *   - `filled`: all states (`qty === 0` & `qty > 0`) solid `#2B5979` fill + `#DDB97D` gold icon/text.
+ * - MP Proposal: sharp 0px solid Blue 400 `#2B5979` fill + Gold `#DDB97D` icon/text across all states (`32px` full-width & `24x24` compact).
  */
 export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   productId,
@@ -32,12 +30,11 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   const cartItems = useAppStore((s) => s.cartItems);
   const addToCart = useAppStore((s) => s.addToCart);
   const setCartItemQty = useAppStore((s) => s.setCartItemQty);
-  const { brand, variant, lang, mpAddBtnStyle } = useEffectiveViewport();
+  const { brand, variant, lang } = useEffectiveViewport();
 
   const isMp = brand === 'mp';
   const isMpBefore = isMp && variant === 'baseline';
   const isMpOpt1 = isMp && variant === 'proposal';
-  const isMpFilled = isMpOpt1 && mpAddBtnStyle === 'filled';
   const isTc = lang === 'tc';
 
   const mpBlue = 'var(--color-blue-400)';
@@ -91,18 +88,6 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
 
     if (qty === 0) {
       if (isMpOpt1) {
-        const zeroStyle: React.CSSProperties = isMpFilled
-          ? {
-              backgroundColor: mpBlue,
-              color: mpGold,
-            }
-          : {
-              backgroundColor: 'var(--color-surface-card)',
-              border: `1px solid ${mpBlue}`,
-              color: mpBlue,
-            };
-        const zeroIconColor = isMpFilled ? mpGold : mpBlue;
-
         return (
           <button
             type="button"
@@ -112,9 +97,12 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
               addToCart(productId, 1, resolvedVariantId);
             }}
             className={`w-full h-[32px] rounded-btn text-[12px] font-semibold inline-flex items-center justify-center gap-1 active:opacity-80 transition-colors ${className}`}
-            style={zeroStyle}
+            style={{
+              backgroundColor: mpBlue,
+              color: mpGold,
+            }}
           >
-            <BrandIcon name="plus" size={14} color={zeroIconColor} />
+            <BrandIcon name="plus" size={14} color={mpGold} />
             <span>{tc('Add', isTc)}</span>
           </button>
         );
@@ -141,34 +129,24 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
     }
 
     if (isMpOpt1) {
-      const activeStepperStyle: React.CSSProperties = isMpFilled
-        ? {
-            backgroundColor: mpBlue,
-          }
-        : {
-            backgroundColor: 'var(--color-surface-card)',
-            border: `1px solid ${mpBlue}`,
-          };
-      const activeStepperFg = isMpFilled ? mpGold : mpBlue;
-
       return (
         <div
           onClick={(e) => e.stopPropagation()}
           className={`w-full h-[32px] rounded-btn inline-flex items-center justify-between px-1.5 ${className}`}
-          style={activeStepperStyle}
+          style={{ backgroundColor: mpBlue }}
         >
           <button
             type="button"
             aria-label="Decrease quantity"
             onClick={() => setCartItemQty(itemKey, qty - 1)}
             className="w-[24px] h-[24px] inline-flex items-center justify-center active:opacity-70"
-            style={{ color: activeStepperFg }}
+            style={{ color: mpGold }}
           >
-            <BrandIcon name="minus" size={14} color={activeStepperFg} />
+            <BrandIcon name="minus" size={14} color={mpGold} />
           </button>
           <span
             className="text-[16px] leading-[20px] font-normal tabular-nums"
-            style={{ color: activeStepperFg }}
+            style={{ color: mpGold }}
           >
             {qty}
           </span>
@@ -177,9 +155,9 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
             aria-label="Increase quantity"
             onClick={() => setCartItemQty(itemKey, qty + 1)}
             className="w-[24px] h-[24px] inline-flex items-center justify-center active:opacity-70"
-            style={{ color: activeStepperFg }}
+            style={{ color: mpGold }}
           >
-            <BrandIcon name="plus" size={14} color={activeStepperFg} />
+            <BrandIcon name="plus" size={14} color={mpGold} />
           </button>
         </div>
       );
@@ -237,16 +215,10 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
 
   if (qty === 0) {
     const compactZeroStyle: React.CSSProperties = isMpOpt1
-      ? isMpFilled
-        ? {
-            backgroundColor: mpBlue,
-            color: mpGold,
-          }
-        : {
-            backgroundColor: 'var(--color-surface-card)',
-            border: `1px solid ${mpBlue}`,
-            color: mpBlue,
-          }
+      ? {
+          backgroundColor: mpBlue,
+          color: mpGold,
+        }
       : isMpBefore
         ? {
             backgroundColor: 'var(--color-surface-card)',
@@ -259,9 +231,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           };
 
     const compactZeroIconColor = isMpOpt1
-      ? isMpFilled
-        ? mpGold
-        : mpBlue
+      ? mpGold
       : isMpBefore
         ? mpBaselineColor
         : 'var(--color-brand-on-primary)';
@@ -327,16 +297,10 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
   }
 
   const stepperBtnStyle: React.CSSProperties = isMpOpt1
-    ? isMpFilled
-      ? {
-          backgroundColor: mpBlue,
-          color: mpGold,
-        }
-      : {
-          backgroundColor: 'var(--color-surface-card)',
-          border: `1px solid ${mpBlue}`,
-          color: mpBlue,
-        }
+    ? {
+        backgroundColor: mpBlue,
+        color: mpGold,
+      }
     : isMpBefore
       ? {
           backgroundColor: 'var(--color-surface-card)',
@@ -349,9 +313,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         };
 
   const stepperIconColor = isMpOpt1
-    ? isMpFilled
-      ? mpGold
-      : mpBlue
+    ? mpGold
     : isMpBefore
       ? mpBaselineColor
       : 'var(--color-brand-on-primary)';

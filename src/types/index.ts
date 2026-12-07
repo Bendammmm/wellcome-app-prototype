@@ -1,7 +1,6 @@
 export type BrandId = 'we' | 'mp';
 export type DesignVariant = 'baseline' | 'proposal'; // MP: baseline=mp-before, proposal=mp-opt1
 export type AppLang = 'en' | 'tc';
-export type MpAddButtonStyle = 'outlined' | 'filled';
 export type SeedPresetId =
   | 'default'
   | 'fresh-guest'

@@ -181,8 +181,6 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   const setBrand = useAppStore((s) => s.setBrand);
   const setVariant = useAppStore((s) => s.setVariant);
   const setLang = useAppStore((s) => s.setLang);
-  const mpAddBtnStyle = useAppStore((s) => s.mpAddBtnStyle);
-  const setMpAddBtnStyle = useAppStore((s) => s.setMpAddBtnStyle);
 
   const activeFlowId = useAppStore((s) => s.activeFlowId);
   const activeSeedId = useAppStore((s) => s.activeSeedId);
@@ -267,9 +265,6 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   const handleBrandChange = (nextBrand: BrandId) => {
     if (isBrandLocked) return;
     setBrand(nextBrand);
-    if (nextBrand === 'we' && compareAxis === 'btn-style') {
-      onChangeCompareAxis('variant');
-    }
   };
 
   const handleVariantChange = (nextVariant: DesignVariant) => {
@@ -564,47 +559,6 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                 Proposal 新版
               </button>
             </div>
-
-            {brand === 'mp' && variant === 'proposal' && (
-              <div className="pt-1.5 space-y-1">
-                <span className="text-[10px] text-white/50">按钮样式 Add Button</span>
-                <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[9px] bg-[#0B0D11]/80 border border-white/[0.06]">
-                  <button
-                    type="button"
-                    onClick={() => setMpAddBtnStyle('outlined')}
-                    className={`h-7 rounded-[7px] text-[10.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      mpAddBtnStyle === 'outlined'
-                        ? 'bg-white text-[#12141A] shadow-xs'
-                        : 'text-white/65 hover:text-white'
-                    }`}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full bg-white shrink-0"
-                      style={{ border: '1.5px solid #2B5979' }}
-                    />
-                    Outlined 描边
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMpAddBtnStyle('filled')}
-                    className={`h-7 rounded-[7px] text-[10.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      mpAddBtnStyle === 'filled'
-                        ? 'bg-white text-[#12141A] shadow-xs'
-                        : 'text-white/65 hover:text-white'
-                    }`}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full bg-[#2B5979] shrink-0"
-                      style={{
-                        boxShadow:
-                          mpAddBtnStyle === 'filled' ? '0 0 0 1.5px #DDB97D' : undefined,
-                      }}
-                    />
-                    Filled 填充
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Language Segmented */}
@@ -688,19 +642,6 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                   >
                     WE vs MP（双品牌换肤对比）
                   </button>
-                  {brand === 'mp' && (
-                    <button
-                      type="button"
-                      onClick={() => onChangeCompareAxis('btn-style')}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[10.5px] font-medium border transition-colors cursor-pointer ${
-                        compareAxis === 'btn-style'
-                          ? 'bg-white/15 border-white/30 text-white'
-                          : 'bg-white/[0.03] border-white/[0.06] text-white/60 hover:text-white'
-                      }`}
-                    >
-                      Outlined vs Filled（加购按钮对比）
-                    </button>
-                  )}
                 </div>
 
                 <label className="flex items-center justify-between px-2 py-1 rounded-[7px] bg-white/[0.03] text-[10.5px] text-white/75 cursor-pointer">
