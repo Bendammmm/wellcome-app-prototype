@@ -6,20 +6,17 @@ import {
   getEffectiveItemMeta,
 } from '../../data/catalog';
 import {
-  PROMO_RULES,
-  getParticipatingProducts,
   getPromoRule,
 } from '../../data/promotions';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
-import type { CartItem, OrderRecord, PromoGroupId } from '../../types';
-import { AppTabBar } from '../../components/shared/AppTabBar';
+import type { CartItem, OrderRecord, EvaluatedPromoGroup } from '../../types';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { DeliveryTickerButton } from '../../components/shared/DeliveryTickerButton';
 import { FilterPill } from '../../components/shared/FilterPill';
-import { Module } from '../../components/shared/Module';
+import { Module, ModuleShelf } from '../../components/shared/Module';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductCard } from '../../components/shared/ProductCard';
@@ -35,7 +32,7 @@ import {
 } from './CartItemRows';
 import { CartPriceBreakdownPopover } from './CartPriceBreakdownPopover';
 
-type RecTabId = '2-for-20-off' | 'buy2-30' | 'like' | 'usuals';
+type RecTabId = 'like' | 'usuals';
 
 const YOU_MAY_LIKE_IDS = [
   'belena-shiraz',
@@ -77,7 +74,6 @@ export const CartPage: React.FC = () => {
   const toggleSelectAll = useAppStore((s) => s.toggleSelectAll);
   const removeSelectedItems = useAppStore((s) => s.removeSelectedItems);
   const deselectExtraLeadTimeItems = useAppStore((s) => s.deselectExtraLeadTimeItems);
-  const resetDemoCart = useAppStore((s) => s.resetDemoCart);
 
   const coupons = useAppStore((s) => s.coupons);
   const claimCoupon = useAppStore((s) => s.claimCoupon);
@@ -93,7 +89,7 @@ export const CartPage: React.FC = () => {
 
   const [isEditMode, setIsEditMode] = useState(false);
   const [promoInput, setPromoInput] = useState('');
-  const [userRecTab, setUserRecTab] = useState<RecTabId | null>(null);
+  const [recTab, setRecTab] = useState<RecTabId>('like');
   const [unavailableItems, setUnavailableItems] = useState<UnavailableDemoItem[]>(
     INITIAL_UNAVAILABLE_ITEMS
   );
@@ -271,26 +267,12 @@ export const CartPage: React.FC = () => {
     }
   };
 
-  // Recommended products tab: Empty cart highlights "2 for 20% off" deals first; Non-empty highlights "You May Like"
-  const effectiveRecTab: RecTabId =
-    userRecTab ?? (isEmptyCart ? '2-for-20-off' : 'like');
-
   const recProducts = useMemo(() => {
-    if (effectiveRecTab === '2-for-20-off') {
-      return getParticipatingProducts('2-for-20-off').slice(0, 8);
-    }
-    if (effectiveRecTab === 'buy2-30') {
-      return getParticipatingProducts('buy2-30').slice(0, 8);
-    }
-    if (effectiveRecTab === 'usuals') {
-      return YOUR_USUALS_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
-        (p): p is NonNullable<typeof p> => Boolean(p)
-      );
-    }
-    return YOU_MAY_LIKE_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
-      (p): p is NonNullable<typeof p> => Boolean(p)
-    );
-  }, [effectiveRecTab]);
+    const ids = recTab === 'usuals' ? YOUR_USUALS_IDS : YOU_MAY_LIKE_IDS;
+    return ids
+      .map((id) => PRODUCTS.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  }, [recTab]);
 
   const handleClearUnavailable = () => {
     const snapshot = unavailableItems;
@@ -339,6 +321,69 @@ export const CartPage: React.FC = () => {
   };
 
   /**
+   * Renders `_Cart Promo Bar` status copy with Figma `8942:297259` inline bold spans:
+   * - Unmet: bolds shortfall quantity (`1 more item` / `1 件`) in `#1A1A1A`
+   * - Met: bolds saved dollar amount (`$X.XX`) in `#1A1A1A`
+   */
+  const renderPromoBarStatus = (grp: EvaluatedPromoGroup) => {
+    if (grp.met) {
+      const raw = isTc ? grp.statusTextTc : grp.statusTextEn;
+      const savedToken = `$${grp.savedAmount.toFixed(2)}`;
+      const idx = raw.lastIndexOf(savedToken);
+      if (idx === -1) return raw;
+      return (
+        <>
+          {raw.slice(0, idx)}
+          <strong className="font-semibold text-[#1A1A1A] tabular-nums">
+            {savedToken}
+          </strong>
+          {raw.slice(idx + savedToken.length)}
+        </>
+      );
+    }
+
+    const qtyUnitEn = `${grp.shortfallQty} more ${
+      grp.shortfallQty === 1 ? 'item' : 'items'
+    }`;
+    const qtyUnitTc = `${grp.shortfallQty} 件`;
+
+    switch (grp.promoGroupId) {
+      case '2-for-20-off':
+        return isTc ? (
+          <>
+            再買 <strong className="font-bold text-[#1A1A1A]">{qtyUnitTc}</strong> 即享 8 折
+          </>
+        ) : (
+          <>
+            Add <strong className="font-bold text-[#1A1A1A]">{qtyUnitEn}</strong> to get 20% off
+          </>
+        );
+      case 'buy2-30':
+        return isTc ? (
+          <>
+            再買 <strong className="font-bold text-[#1A1A1A]">{qtyUnitTc}</strong> 即享 $30 優惠
+          </>
+        ) : (
+          <>
+            Add <strong className="font-bold text-[#1A1A1A]">{qtyUnitEn}</strong> for Buy 2 for $30
+          </>
+        );
+      case '3-for-25-off':
+        return isTc ? (
+          <>
+            再買 <strong className="font-bold text-[#1A1A1A]">{qtyUnitTc}</strong> 即享 75 折
+          </>
+        ) : (
+          <>
+            Add <strong className="font-bold text-[#1A1A1A]">{qtyUnitEn}</strong> to get 25% off
+          </>
+        );
+      default:
+        return isTc ? grp.statusTextTc : grp.statusTextEn;
+    }
+  };
+
+  /**
    * Renders active basket items grouped by `evaluateCartPromotions` (`_Cart Promo Bar` + line items).
    */
   const renderEvaluatedBasketCards = (
@@ -377,12 +422,8 @@ export const CartPage: React.FC = () => {
                       }
                       applied={grp.met}
                     />
-                    <span
-                      className={`text-[12px] leading-[16px] truncate ${
-                        grp.met ? 'font-medium text-[#1A1A1A]' : 'text-[#3D3D3D]'
-                      }`}
-                    >
-                      {isTc ? grp.statusTextTc : grp.statusTextEn}
+                    <span className="text-[12px] leading-[16px] text-[#3D3D3D] truncate">
+                      {renderPromoBarStatus(grp)}
                     </span>
                   </div>
 
@@ -440,14 +481,9 @@ export const CartPage: React.FC = () => {
     );
   };
 
-  const activePromoRuleHint =
-    effectiveRecTab === '2-for-20-off' || effectiveRecTab === 'buy2-30'
-      ? PROMO_RULES[effectiveRecTab as PromoGroupId]
-      : null;
-
   return (
     <div
-      className={`min-h-dvh ${isEmptyCart ? 'pb-[96px]' : 'pb-[212px]'}`}
+      className={`min-h-dvh ${isEmptyCart ? 'pb-[28px]' : 'pb-[168px]'}`}
       style={{ backgroundColor: t.isMp ? t.canvasBg : '#F7F7F7' }}
     >
       {/* Sticky Top NavigationBar */}
@@ -490,25 +526,23 @@ export const CartPage: React.FC = () => {
             />
           </div>
 
-          {!isEmptyCart ? (
-            <button
-              type="button"
-              onClick={() => {
-                setBreakdownOpen(false);
-                setIsEditMode((e) => !e);
-              }}
-              aria-label={isEditMode ? i18n('Done') : i18n('Edit')}
-              className="w-[36px] h-[36px] -mr-[4px] flex items-center justify-center shrink-0"
-            >
-              {isEditMode ? (
-                <BrandIcon name="check" size={20} color="#1A1A1A" />
-              ) : (
-                <BrandIcon name="edit" size={22} color="#1A1A1A" />
-              )}
-            </button>
-          ) : (
-            <div className="w-[32px] h-[36px] shrink-0" aria-hidden="true" />
-          )}
+          <button
+            type="button"
+            disabled={isEmptyCart}
+            onClick={() => {
+              if (isEmptyCart) return;
+              setBreakdownOpen(false);
+              setIsEditMode((e) => !e);
+            }}
+            aria-label={isEditMode ? i18n('Done') : i18n('Edit')}
+            className="w-[36px] h-[36px] -mr-[4px] flex items-center justify-center shrink-0 disabled:opacity-40"
+          >
+            {isEditMode && !isEmptyCart ? (
+              <BrandIcon name="check" size={20} color="#1A1A1A" />
+            ) : (
+              <BrandIcon name="edit" size={22} color="#1A1A1A" />
+            )}
+          </button>
         </div>
       </header>
 
@@ -517,90 +551,110 @@ export const CartPage: React.FC = () => {
           t.isMp ? 'px-0 pt-0' : 'px-[8px] pt-[8px]'
         } flex flex-col gap-[8px]`}
       >
-        {/* Hang Seng Promo Notice Strip (MP Proposal: #28443C circle + #DDB97D gold icon + 16px horizontal padding) */}
-        <div
-          className={`flex items-center gap-[8px] ${
-            t.isMp
-              ? 'px-[16px] py-[12px] rounded-none border-b border-[#EFECE6]'
-              : 'p-[12px] rounded-lg-token border-2 border-white'
-          }`}
-          style={{
-            background:
-              'linear-gradient(180deg, var(--color-brand-tint) 0%, #FFFFFF 100%)',
-          }}
-        >
-          <span className="w-[24px] h-[24px] rounded-full bg-brand flex items-center justify-center shrink-0">
-            <BrandIcon
-              name="promo-outline"
-              size={14}
-              color={t.isMpOpt1 ? '#DDB97D' : '#FFFFFF'}
-            />
-          </span>
-          <p className="text-[12px] leading-[16px] text-[#3D3D3D] font-normal truncate">
-            {tc('Hang Seng enJoy Card Day, Spend over $600 get 8% off', isTc)}
-          </p>
-        </div>
-
         {/* ================================================================
-            EMPTY CART EXPERIENCE (`cartItems.length === 0`)
+            EMPTY CART EXPERIENCE (`cartItems.length === 0`, Figma 11332:32420)
             ================================================================ */}
         {isEmptyCart ? (
-          <section
-            className={`bg-card flex flex-col items-center text-center ${
-              t.isMp
-                ? 'px-[16px] py-[28px] rounded-none'
-                : 'px-[20px] py-[28px] rounded-[12px]'
-            }`}
-          >
-            <div className="relative w-[64px] h-[64px] rounded-full bg-brand-50 border border-brand-tint flex items-center justify-center mb-[12px]">
-              <BrandIcon
-                name="tab-cart"
-                size={30}
-                color="var(--color-brand-primary)"
+          <section className="flex flex-col items-center justify-center text-center py-[40px] px-[20px]">
+            {/* Soft cool-grey magnifying glass empty state illustration (112x112) */}
+            <svg
+              width="112"
+              height="112"
+              viewBox="0 0 112 112"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              className="w-[112px] h-[112px] shrink-0"
+            >
+              {/* Soft ground oval shadow */}
+              <ellipse cx="56" cy="91" rx="34" ry="7" fill="#E6E8EF" />
+              {/* Decorative ambient dots & sparkles */}
+              <circle cx="24" cy="36" r="2.5" fill="#E1E4EC" />
+              <circle cx="88" cy="40" r="2.2" stroke="#DCE0E9" strokeWidth="1.4" />
+              <path
+                d="M48 16L49.1 18.9L52 20L49.1 21.1L48 24L46.9 21.1L44 20L46.9 18.9L48 16Z"
+                fill="#E2E5EE"
               />
-              <span
-                className="absolute -right-[2px] -bottom-[2px] w-[22px] h-[22px] rounded-full bg-brand flex items-center justify-center border-2 border-white"
-                aria-hidden="true"
-              >
-                <BrandIcon
-                  name="plus"
-                  size={12}
-                  color={t.isMpOpt1 ? '#DDB97D' : '#FFFFFF'}
-                />
-              </span>
-            </div>
+              <path
+                d="M29 58H33M31 56V60"
+                stroke="#D8DCE6"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <rect
+                x="82"
+                y="54"
+                width="4"
+                height="4"
+                rx="1"
+                transform="rotate(45 84 56)"
+                fill="#E2E5EE"
+              />
+              {/* Magnifying glass handle */}
+              <path
+                d="M66.5 64.5L83 81"
+                stroke="#D0D4E0"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+              {/* Magnifying glass outer ring & soft lens */}
+              <circle
+                cx="51"
+                cy="49"
+                r="21"
+                fill="#F0F2F7"
+                stroke="#D8DCE6"
+                strokeWidth="7"
+              />
+              {/* Inner lens subtle highlight */}
+              <path
+                d="M39 43C40.8 38.5 45 35.5 50 35"
+                stroke="#FFFFFF"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
 
-            <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
+            <h2 className="mt-[16px] text-[16px] leading-[24px] font-bold font-heading text-[#1A1A1A]">
               {isTc ? '購物車暫無商品' : 'Your cart is empty'}
             </h2>
-            <p className="text-[12px] leading-[18px] text-[#666666] mt-[4px] max-w-[264px]">
-              {isTc
-                ? '快去選購商品，或從下方任選 2 件享 8 折優惠'
-                : 'Add items or mix & match 2 for 20% off deals below'}
-            </p>
 
-            <div className="mt-[16px] flex items-center justify-center gap-[10px] flex-wrap">
-              <button
-                type="button"
-                onClick={() => navigate('home')}
-                className="h-[40px] px-[20px] rounded-btn bg-brand text-on-brand text-[14px] leading-[20px] font-bold active:opacity-90 transition-opacity"
-              >
-                {isTc ? '去逛逛' : 'Browse Products'}
-              </button>
-              <button
-                type="button"
-                onClick={resetDemoCart}
-                className="h-[40px] px-[16px] rounded-btn border border-default bg-card text-[#3D3D3D] text-[13px] leading-[20px] font-medium active:bg-subtle transition-colors"
-              >
-                {isTc ? '載入示範商品' : 'Load Demo Cart'}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigate('home')}
+              className="mt-[16px] h-[36px] px-[18px] rounded-btn bg-brand text-on-brand text-[13px] leading-[18px] font-semibold active:opacity-90 transition-opacity"
+            >
+              {isTc ? '去逛逛' : 'Start Shopping'}
+            </button>
           </section>
         ) : (
           /* ================================================================
              ACTIVE CART EXPERIENCE (`cartItems.length > 0`)
              ================================================================ */
           <>
+            {/* Hang Seng Promo Notice Strip (MP Proposal: #28443C circle + #DDB97D gold icon + 16px horizontal padding) */}
+            <div
+              className={`flex items-center gap-[8px] ${
+                t.isMp
+                  ? 'px-[16px] py-[12px] rounded-none border-b border-[#EFECE6]'
+                  : 'p-[12px] rounded-lg-token border-2 border-white'
+              }`}
+              style={{
+                background:
+                  'linear-gradient(180deg, var(--color-brand-tint) 0%, #FFFFFF 100%)',
+              }}
+            >
+              <span className="w-[24px] h-[24px] rounded-full bg-brand flex items-center justify-center shrink-0">
+                <BrandIcon
+                  name="promo-outline"
+                  size={14}
+                  color={t.isMpOpt1 ? '#DDB97D' : '#FFFFFF'}
+                />
+              </span>
+              <p className="text-[12px] leading-[16px] text-[#3D3D3D] font-normal truncate">
+                {tc('Hang Seng enJoy Card Day, Spend over $600 get 8% off', isTc)}
+              </p>
+            </div>
             {/* Main Fulfillment Cart Section */}
             {mainItems.length > 0 && (
               <section ref={mainBasketRef}>
@@ -866,140 +920,50 @@ export const CartPage: React.FC = () => {
         )}
 
         {/* ================================================================
-            RECOMMENDED PRODUCTS & MULTI-BUY DEALS (<Module /> + <FilterPill />)
+            RECOMMENDED PRODUCTS (<Module /> + 2 <FilterPill /> + <ModuleShelf />)
             ================================================================ */}
         <Module
           noInset
           title={isTc ? '推薦商品' : 'Recommended products'}
-          onSeeAll={() =>
-            openSmartTipsForPromo(
-              effectiveRecTab === '2-for-20-off' || effectiveRecTab === 'buy2-30'
-                ? effectiveRecTab
-                : null
-            )
-          }
+          onSeeAll={() => openSmartTipsForPromo(null)}
         >
-          {/* FilterPill tabs */}
-          <div className="flex items-center gap-[8px] overflow-x-auto no-scrollbar">
-            {isEmptyCart ? (
-              <>
-                <FilterPill
-                  selected={effectiveRecTab === '2-for-20-off'}
-                  onClick={() => setUserRecTab('2-for-20-off')}
-                >
-                  {isTc ? '買 2 件 8 折' : '2 for 20% off Deals'}
-                </FilterPill>
-                <FilterPill
-                  selected={effectiveRecTab === 'buy2-30'}
-                  onClick={() => setUserRecTab('buy2-30')}
-                >
-                  {isTc ? '任選 2 件 $30' : 'Buy 2 for $30'}
-                </FilterPill>
-                <FilterPill
-                  selected={effectiveRecTab === 'like'}
-                  onClick={() => setUserRecTab('like')}
-                >
-                  {tc('You May Like', isTc)}
-                </FilterPill>
-                <FilterPill
-                  selected={effectiveRecTab === 'usuals'}
-                  onClick={() => setUserRecTab('usuals')}
-                >
-                  {tc('Your Usuals', isTc)}
-                </FilterPill>
-              </>
-            ) : (
-              <>
-                <FilterPill
-                  selected={effectiveRecTab === 'like'}
-                  onClick={() => setUserRecTab('like')}
-                >
-                  {tc('You May Like', isTc)}
-                </FilterPill>
-                <FilterPill
-                  selected={effectiveRecTab === 'usuals'}
-                  onClick={() => setUserRecTab('usuals')}
-                >
-                  {tc('Your Usuals', isTc)}
-                </FilterPill>
-                <FilterPill
-                  selected={effectiveRecTab === '2-for-20-off'}
-                  onClick={() => setUserRecTab('2-for-20-off')}
-                >
-                  {isTc ? '買 2 件 8 折' : '2 for 20% off'}
-                </FilterPill>
-                <FilterPill
-                  selected={effectiveRecTab === 'buy2-30'}
-                  onClick={() => setUserRecTab('buy2-30')}
-                >
-                  {isTc ? '任選 2 件 $30' : 'Buy 2 for $30'}
-                </FilterPill>
-              </>
-            )}
+          {/* Strictly 2 FilterPill options across both empty & active cart */}
+          <div className="flex items-center gap-[8px]">
+            <FilterPill
+              selected={recTab === 'like'}
+              onClick={() => setRecTab('like')}
+            >
+              {isTc ? '猜你喜歡' : 'You May Like'}
+            </FilterPill>
+            <FilterPill
+              selected={recTab === 'usuals'}
+              onClick={() => setRecTab('usuals')}
+            >
+              {isTc ? '常買商品' : 'Your Usuals'}
+            </FilterPill>
           </div>
 
-          {/* Contextual Multi-Buy Mechanic Hint Strip */}
-          {activePromoRuleHint && (
-            <div className="rounded-card bg-[var(--color-surface-subtle)] px-[10px] py-[8px] flex items-center justify-between gap-[8px]">
-              <div className="flex items-center gap-[6px] min-w-0">
-                <PromoTag
-                  label={
-                    isTc
-                      ? activePromoRuleHint.tagLabelTc
-                      : activePromoRuleHint.tagLabel
-                  }
-                />
-                <span className="text-[12px] leading-[16px] text-[#3D3D3D] truncate">
-                  {isTc
-                    ? activePromoRuleHint.shortRuleTc
-                    : activePromoRuleHint.shortRuleEn}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => openSmartTipsForPromo(activePromoRuleHint.id)}
-                className="inline-flex items-center gap-[2px] text-[11px] leading-[15px] font-semibold shrink-0"
-                style={{ color: 'var(--color-brand-primary)' }}
-              >
-                <span>{isTc ? '專區' : 'Pool'}</span>
-                <BrandIcon
-                  name="chevron-right"
-                  size={13}
-                  color="var(--color-brand-primary)"
-                />
-              </button>
-            </div>
-          )}
-
-          {/* 2-Column Product Grid */}
-          <div className="grid grid-cols-2 gap-[8px]">
+          {/* Single-row horizontal product shelf */}
+          <ModuleShelf className="gap-[6px] pb-[2px]">
             {recProducts.map((item) => (
               <ProductCard
-                key={`cart-rec-${effectiveRecTab}-${item.id}`}
+                key={`cart-rec-${recTab}-${item.id}`}
                 product={item}
-                variant="grid"
-                className={
-                  t.isMp
-                    ? 'border border-[#EFECE6]'
-                    : 'border border-[#F2F2F2]'
-                }
+                variant="compact"
+                className="w-[124px] shrink-0"
               />
             ))}
-          </div>
+          </ModuleShelf>
         </Module>
       </div>
 
       {/* ================================================================
-          BOTTOM BAR:
-          - Empty Cart: keeps main <AppTabBar /> (hides Cart button checkout bar)
-          - Active Cart: renders phone-scoped backdrop (when breakdownOpen) +
+          BOTTOM BAR (Secondary page — NO <AppTabBar />):
+          - Empty Cart: no fixed footer
+          - Active Cart: phone-scoped backdrop (when breakdownOpen) +
             Sticky Checkout Footer with anchored Price Breakdown Popover above it
           ================================================================ */}
-      {isEmptyCart ? (
-        <div className="app-fixed-bar bottom-0 z-30">
-          <AppTabBar />
-        </div>
-      ) : (
+      {!isEmptyCart && (
         <>
           {/* Phone-scoped backdrop ONLY above the sticky Cart button bar */}
           {breakdownOpen && !isEditMode && (
