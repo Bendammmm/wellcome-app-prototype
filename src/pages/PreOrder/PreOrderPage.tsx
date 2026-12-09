@@ -428,7 +428,7 @@ export const PreOrderPage: React.FC = () => {
                 key={cat.id}
                 type="button"
                 onClick={() => handleSelectTopCircle(cat.id)}
-                className="flex flex-col items-center gap-[4px] active:scale-95 transition-transform"
+                className="flex flex-col items-center gap-[4px]"
               >
                 <div
                   className={`w-[56px] h-[56px] rounded-full p-[5px] flex items-center justify-center overflow-hidden transition-all ${
@@ -508,7 +508,7 @@ export const PreOrderPage: React.FC = () => {
                     alt={item.name}
                     className="w-full h-full object-contain"
                   />
-                  {item.badge && (
+                  {idx === 0 && item.badge && (
                     <span
                       className={`absolute z-10 ${
                         isMp ? 'top-0 right-0' : 'top-[4px] right-[4px]'
@@ -617,7 +617,7 @@ export const PreOrderPage: React.FC = () => {
           </div>
 
           <div className="px-[12px] py-[8px] flex flex-col gap-[4px]">
-            {deliProducts.map((item) => (
+            {deliProducts.map((item, idx) => (
               <div
                 key={item.id}
                 onClick={() => navigate('pdp', item.id)}
@@ -629,7 +629,7 @@ export const PreOrderPage: React.FC = () => {
                     alt={item.name}
                     className="w-full h-full object-contain"
                   />
-                  {item.badge && (
+                  {idx === 0 && item.badge && (
                     <span
                       className={`absolute z-10 ${
                         isMp ? 'top-0 right-0' : 'top-[4px] right-[4px]'
