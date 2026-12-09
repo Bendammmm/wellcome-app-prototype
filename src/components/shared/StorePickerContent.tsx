@@ -9,6 +9,7 @@ import { FilterPill } from './FilterPill';
 interface StorePickerContentProps {
   selectedStoreId: string;
   onSelectStore: (storeId: string) => void;
+  fillHeight?: boolean;
 }
 
 /**
@@ -21,6 +22,7 @@ interface StorePickerContentProps {
 export const StorePickerContent: React.FC<StorePickerContentProps> = ({
   selectedStoreId,
   onSelectStore,
+  fillHeight = false,
 }) => {
   const showToast = useAppStore((s) => s.showToast);
   const { brand, lang } = useEffectiveViewport();
@@ -86,10 +88,17 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
   };
 
   return (
-    <div ref={rootRef} className="p-4 pt-3 space-y-2.5">
+    <div
+      ref={rootRef}
+      className={
+        fillHeight
+          ? 'h-full flex flex-col overflow-hidden p-4 pt-3 gap-2.5'
+          : 'p-4 pt-3 space-y-2.5'
+      }
+    >
       {/* Interactive Expandable / Auto-Collapsible Map Preview */}
       <div
-        className={`relative w-full rounded-lg-token overflow-hidden transition-all duration-300 ease-out ${mapHeightClass}`}
+        className={`relative w-full shrink-0 rounded-lg-token overflow-hidden transition-all duration-300 ease-out ${mapHeightClass}`}
       >
         <img
           src={ASSETS.mapImage}
@@ -118,7 +127,7 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
               ? 'Show map'
               : 'Expand map'
         }
-        className="w-full h-[24px] -my-[2px] flex items-center justify-center rounded-sm-token text-[var(--color-icon-secondary)] active:bg-subtle transition-colors"
+        className="w-full h-[24px] -my-[2px] shrink-0 flex items-center justify-center rounded-sm-token text-[var(--color-icon-secondary)] active:bg-subtle transition-colors"
       >
         <BrandIcon
           name={mapState === 'expanded' ? 'chevron-up' : 'chevron-down'}
@@ -128,7 +137,7 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
       </button>
 
       {/* Search input with dual-brand icons */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <div className="flex-1 h-[38px] rounded-input border border-[var(--color-border-default)] px-2.5 flex items-center gap-2 bg-card">
           <BrandIcon
             name="search"
@@ -171,7 +180,7 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
       </div>
 
       {/* Region filter pills (rounded-full across WE & MP via <FilterPill />) */}
-      <div className="flex items-center justify-between pt-0.5 gap-2">
+      <div className="flex items-center justify-between pt-0.5 gap-2 shrink-0">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <FilterPill
             size="md"
@@ -221,9 +230,13 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
       {/* Store list (scroll > 24px smoothly collapses top map) */}
       <div
         onScroll={handleListScroll}
-        className={`space-y-2.5 overflow-y-auto no-scrollbar transition-[max-height] duration-300 ${
-          mapState === 'collapsed' ? 'max-h-[460px]' : 'max-h-[296px]'
-        }`}
+        className={
+          fillHeight
+            ? 'flex-1 min-h-0 space-y-2.5 overflow-y-auto no-scrollbar'
+            : `space-y-2.5 overflow-y-auto no-scrollbar transition-[max-height] duration-300 ${
+                mapState === 'collapsed' ? 'max-h-[460px]' : 'max-h-[296px]'
+              }`
+        }
       >
         {filteredStores.map((store) => {
           const active = selectedStoreId === store.id;

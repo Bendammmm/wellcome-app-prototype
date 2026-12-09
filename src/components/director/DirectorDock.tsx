@@ -134,13 +134,13 @@ const ENV_BADGE_STYLES: Record<EnvBadgeTone, { pill: string; dot: string }> = {
   },
 };
 
-function findGroupIdForPage(page: RoutePage): string {
+function findGroupIdForPage(page: RoutePage): string | null {
   for (const group of QUICK_JUMP_GROUPS) {
     if (group.items.some((item) => item.id === page)) {
       return group.id;
     }
   }
-  return QUICK_JUMP_GROUPS[0].id;
+  return null;
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -210,6 +210,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   // Keep the group containing the currently active page open when navigating
   useEffect(() => {
     const groupId = findGroupIdForPage(activePage);
+    if (!groupId) return;
     setExpandedGroups((prev) => (prev[groupId] ? prev : { ...prev, [groupId]: true }));
   }, [activePage]);
 
@@ -603,16 +604,37 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
           </div>
         </section>
 
-        {/* Module C: Global Quick Jump (4 Collapsible Groups, 23 Pages) & Fulfillment */}
+        {/* Module C: Global Quick Jump (4 Collapsible Groups, 24 Pages) & Fulfillment */}
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              C · 全局页面速跳 (23)
+              C · 全局页面速跳 (24)
             </span>
             <span className="text-[10px] text-white/45 font-mono truncate max-w-[100px]">
               {activePage}
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => navigate('ui-kit')}
+            className={`w-full px-2.5 py-2 rounded-[9px] text-[11.5px] font-semibold inline-flex items-center justify-between transition-all cursor-pointer border ${
+              activePage === 'ui-kit'
+                ? 'bg-[#DDB97D] text-[#12141A] border-[#DDB97D] shadow-[0_4px_14px_rgba(221,185,125,0.28)]'
+                : 'bg-[#DDB97D]/12 hover:bg-[#DDB97D]/22 text-[#F1D5A5] border-[#DDB97D]/30'
+            }`}
+          >
+            <span>❖ 组件库总览 (UI Kit)</span>
+            <span
+              className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
+                activePage === 'ui-kit'
+                  ? 'bg-[#12141A]/15 text-[#12141A]'
+                  : 'bg-white/10 text-[#F1D5A5]'
+              }`}
+            >
+              ui-kit
+            </span>
+          </button>
 
           <div className="space-y-1.5">
             {QUICK_JUMP_GROUPS.map((group) => {
