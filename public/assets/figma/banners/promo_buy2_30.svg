@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none">
+  <!-- Yellow exclamation rays at top-left matching b6f93.png -->
+  <path d="M22 44 L45 55 C47 56 48 53 46 51 L29 31 C27 29 24 31 23 34 L20 40 C19 42 20 43 22 44 Z" fill="#FFF000"/>
+  <path d="M40 24 L53 48 C54 50 57 49 57 47 L52 19 C52 16 49 15 46 17 L41 20 C39 21 39 23 40 24 Z" fill="#FFF000"/>
+
+  <g transform="translate(100 108) rotate(-9) translate(-100 -108)">
+    <!-- 3D Deep Extrusion Layer -->
+    <g transform="translate(0 6)">
+      <rect x="24" y="38" width="140" height="44" rx="14" fill="#370E7A"/>
+      <rect x="34" y="72" width="118" height="44" rx="14" fill="#370E7A"/>
+      <rect x="22" y="106" width="152" height="54" rx="16" fill="#370E7A"/>
+    </g>
+
+    <!-- Main Saturated Royal Purple Block Backing -->
+    <rect x="24" y="38" width="140" height="44" rx="14" fill="#5B21B6"/>
+    <rect x="34" y="72" width="118" height="44" rx="14" fill="#5B21B6"/>
+    <rect x="22" y="106" width="152" height="54" rx="16" fill="#5B21B6"/>
+
+    <!-- Line 1: BUY 2 -->
+    <text x="94" y="73" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="-0.8" fill="#3B1080" stroke="#3B1080" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill" transform="translate(0 2.5)">BUY 2</text>
+    <text x="94" y="73" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="-0.8" fill="#FFF200" stroke="#FFF200" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke fill">BUY 2</text>
+
+    <!-- Line 2: FOR -->
+    <text x="93" y="109" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="-0.6" fill="#3B1080" stroke="#3B1080" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill" transform="translate(0 2.5)">FOR</text>
+    <text x="93" y="109" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="-0.6" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke fill">FOR</text>
+
+    <!-- Line 3: $30 -->
+    <text x="98" y="151" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="47" letter-spacing="-1.5" fill="#3B1080" stroke="#3B1080" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke fill" transform="translate(0 2.5)">$30</text>
+    <text x="98" y="151" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="47" letter-spacing="-1.5" fill="#FFF200" stroke="#FFF200" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke fill">$30</text>
+  </g>
+</svg>
