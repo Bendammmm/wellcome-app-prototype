@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ASSETS,
   DELIVERY_ADDRESSES,
@@ -10,9 +9,12 @@ import { useAppStore } from '../../store/useAppStore';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { AppTabBar } from '../../components/shared/AppTabBar';
 import { BrandIcon } from '../../components/shared/BrandIcon';
-import { ProductAddControl } from '../../components/shared/ProductAddControl';
-import { ProductCard } from '../../components/shared/ProductCard';
+import { FilterPill } from '../../components/shared/FilterPill';
+import { ModuleShelf, ModuleTitle } from '../../components/shared/Module';
 import { PriceBlock } from '../../components/shared/PriceBlock';
+import { ProductAddControl } from '../../components/shared/ProductAddControl';
+import { ProductBadge } from '../../components/shared/ProductBadge';
+import { ProductCard } from '../../components/shared/ProductCard';
 import { PromoTag } from '../../components/shared/PromoTag';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
 import { tc, useI18n } from '../../i18n/mpTc';
@@ -62,10 +64,10 @@ const QUICK_CATEGORIES = [
   { label: 'Wine', img: MP_ASSETS.catWine, productId: 'belena-shiraz' },
   { label: 'Meat', img: MP_ASSETS.catMeat, productId: 'us-beef-blade' },
   { label: 'Fruit', img: MP_ASSETS.catFruit, productId: 'fuji-apple' },
-  { label: 'Seafood', img: MP_ASSETS.catSeafood, productId: 'jumbo-blueberry' },
-  { label: 'Dairy & Eggs', img: MP_ASSETS.catDairy, productId: 'emina-cheese' },
-  { label: 'Vegetables', img: MP_ASSETS.catVegetable, productId: 'zespri-kiwi' },
-  { label: 'Bakery', img: MP_ASSETS.catBakery, productId: 'ferrarini-ham' },
+  { label: 'Seafood', img: MP_ASSETS.catSeafood, productId: 'atlantic-salmon' },
+  { label: 'Dairy, Chilled & Eggs', img: MP_ASSETS.catDairy, productId: 'emina-cheese' },
+  { label: 'Vegetable', img: MP_ASSETS.catVegetable, productId: 'organic-vine-tomatoes' },
+  { label: 'Bakery', img: MP_ASSETS.catBakery, productId: 'artisan-sourdough-pizza-base' },
   { label: 'Snacks', img: MP_ASSETS.catSnacks, productId: 'nissin-bowl' },
 ];
 
@@ -89,6 +91,7 @@ export const MpHomePage: React.FC = () => {
   const [feedTab, setFeedTab] = useState<'recommend' | 'dinner' | 'healthy'>('recommend');
   const [feedPages, setFeedPages] = useState(2);
 
+  const rootRef = useRef<HTMLDivElement>(null);
   const catTrackRef = useRef<HTMLDivElement>(null);
   const preorderTrackRef = useRef<HTMLDivElement>(null);
   const feedSentinelRef = useRef<HTMLDivElement>(null);
@@ -120,10 +123,16 @@ export const MpHomePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 160);
+    const scrollParent = rootRef.current?.closest('.overflow-y-auto') as HTMLElement | null;
+    const readY = () => (scrollParent ? scrollParent.scrollTop : window.scrollY);
+    const onScroll = () => setScrolled(readY() > 160);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    scrollParent?.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      scrollParent?.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const handleCatScroll = () => {
@@ -153,92 +162,107 @@ export const MpHomePage: React.FC = () => {
     ? `to ${currentAddr.shortNavLabel}`
     : `· ${currentStore.shortNavLabel}`;
 
-  const qualityGroups = [
-    [
+  const qualityGroups = useMemo(() => {
+    const baseItems = [
       {
-        id: 'us-beef-blade',
-        rank: 1,
-        rankImg: MP_ASSETS.rank1,
+        id: 'atlantic-salmon',
         name: 'Kirkland Signature Fresh Farmed Atlantic Salmon Portions',
         img: MP_ASSETS.qualitySalmon,
         price: 168.0,
         originalPrice: 198.0,
         promo: '20% off',
         saved: 'Saved $20.00',
-        badge: 'New',
+        badge: 'New' as const,
+        tag: 'Healthy Choice',
       },
       {
-        id: 'belena-shiraz',
-        rank: 2,
-        rankImg: MP_ASSETS.rank2,
+        id: 'whispering-angel-rose',
         name: "CH D'ESCLANS Whispering Angel 24/25 (750mL)",
         img: MP_ASSETS.qualityRose,
         price: 178.0,
         originalPrice: 200.0,
+        tag: 'Seasonal Pick',
       },
       {
         id: 'flash-orange',
-        rank: 3,
-        rankImg: MP_ASSETS.rank3,
         name: 'Australian Navel Orange High Brix 1kg',
         img: MP_ASSETS.qualityOrange,
         price: 78.0,
         originalPrice: 92.0,
+        tag: 'Seasonal Pick',
       },
-    ],
-    [
       {
         id: 'zespri-kiwi',
-        rank: 4,
         name: 'ZESPRI JUMBLE GOLD KIWIFRUIT 1PC',
         img: ASSETS.kiwi,
         price: 35.0,
         originalPrice: 45.0,
+        tag: 'Healthy Choice',
       },
       {
-        id: 'ferrarini-ham',
-        rank: 5,
+        id: 'wagyu-ribeye-200g',
         name: 'YAMAGATA GYU Japan Yamagata Chilled A5 Grade Wagyu Ribeye',
         img: MP_ASSETS.preorderWagyu2,
         price: 456.0,
         originalPrice: 520.0,
+        tag: 'Winter Warmers',
       },
       {
         id: 'jumbo-blueberry',
-        rank: 6,
         name: 'Australian Super Jumbo Blueberry (200g)',
         img: ASSETS.blueberry,
         price: 28.9,
         originalPrice: 35.0,
+        tag: 'Healthy Choice',
       },
-    ],
-    [
       {
-        id: 'bin-180-wine',
-        rank: 7,
+        id: 'ruinart-rose-champagne',
         name: 'RUINART Rose NV 750mL (750mL)',
         img: MP_ASSETS.preorderChampagne1,
         price: 730.0,
         originalPrice: 800.0,
+        tag: 'Winter Warmers',
       },
       {
         id: 'fuji-apple',
-        rank: 8,
         name: 'China Fuji Apple 1EA High Sweetness',
         img: ASSETS.fujiApple,
         price: 15.0,
         originalPrice: 18.0,
+        tag: 'Seasonal Pick',
       },
       {
         id: 'emina-cheese',
-        rank: 9,
         name: 'Emina Vanilla Dessert Cheese 6PC',
         img: MP_ASSETS.brandOliversProd,
         price: 67.0,
         originalPrice: 75.0,
+        tag: 'Winter Warmers',
       },
-    ],
-  ];
+    ];
+
+    const ordered =
+      qualityCat === 'All'
+        ? baseItems
+        : [
+            ...baseItems.filter((item) => item.tag === qualityCat),
+            ...baseItems.filter((item) => item.tag !== qualityCat),
+          ];
+
+    const rankIcons: Record<number, string> = {
+      1: MP_ASSETS.rank1,
+      2: MP_ASSETS.rank2,
+      3: MP_ASSETS.rank3,
+    };
+
+    const ranked = ordered.map((item, idx) => ({
+      ...item,
+      rank: idx + 1,
+      rankImg: rankIcons[idx + 1],
+    }));
+
+    return [ranked.slice(0, 3), ranked.slice(3, 6), ranked.slice(6, 9)];
+  }, [qualityCat]);
 
   const preorderWagyuPicks = [
     {
@@ -249,7 +273,7 @@ export const MpHomePage: React.FC = () => {
       originalPrice: 288.0,
     },
     {
-      id: 'ferrarini-ham',
+      id: 'wagyu-ribeye-200g',
       name: 'YAMAGATA GYU Japan Yamagata Chilled A5 Grade Wagyu Beef Ribeye',
       img: MP_ASSETS.preorderWagyu2,
       price: 456.0,
@@ -260,7 +284,7 @@ export const MpHomePage: React.FC = () => {
 
   const preorderChampagnePicks = [
     {
-      id: 'belena-shiraz',
+      id: 'ruinart-rose-champagne',
       name: 'RUINART Rose NV 750mL (750mL)',
       img: MP_ASSETS.preorderChampagne1,
       price: 730.0,
@@ -333,7 +357,6 @@ export const MpHomePage: React.FC = () => {
 
   const activeBrand = featuredBrands[activeBrandIdx] ?? featuredBrands[0];
 
-  // Fewer promo tags on MP for cleaner editorial presentation
   const todaysDeals = PRODUCTS.filter((p) =>
     ['bin-180-wine', 'us-beef-blade', 'jumbo-blueberry', 'zespri-kiwi', 'emina-cheese'].includes(
       p.id
@@ -365,7 +388,6 @@ export const MpHomePage: React.FC = () => {
     { rank: 3, product: PRODUCTS.find((p) => p.id === 'zespri-kiwi')!, displayPrice: 60 },
   ];
 
-  // Annotation #01: Pure Black (#000000) in Before -> MP Green (#28443C) in Option 1
   const heroTopGradient = t.isMpOpt1
     ? 'linear-gradient(180deg, #28443C 0%, rgba(40,68,60,0.88) 42%, rgba(40,68,60,0) 78%)'
     : 'linear-gradient(180deg, #000000 0%, rgba(0,0,0,0.88) 42%, rgba(0,0,0,0) 78%)';
@@ -377,8 +399,6 @@ export const MpHomePage: React.FC = () => {
     color: t.headingColor,
   };
 
-  // Before: only section titles & prices use serif; sub-card titles & feed tabs use Noto Sans.
-  // Opt 1: broader Lora serif scope including sub-card titles (Blue 500 #0F3655) & feed tabs.
   const subTitleStyle: React.CSSProperties = {
     fontFamily: t.isMpOpt1 ? t.headingFont : "'Noto Sans', sans-serif",
     color: t.isMpOpt1 ? 'var(--color-blue-500)' : t.headingColor,
@@ -386,10 +406,11 @@ export const MpHomePage: React.FC = () => {
 
   return (
     <div
+      ref={rootRef}
       className="min-h-dvh pb-[148px] transition-colors duration-200"
       style={{ backgroundColor: t.canvasBg }}
     >
-      {/* Scrolled Sticky Dark Header (Black in Before -> MP Green #28443C in Option 1) */}
+      {/* Scrolled Sticky Dark Header (Black in Baseline -> MP Green #28443C in New) */}
       {scrolled && (
         <header
           className="app-fixed-bar top-0 z-40 px-3 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 flex items-center gap-2 shadow-md transition-colors duration-200"
@@ -413,12 +434,12 @@ export const MpHomePage: React.FC = () => {
             onClick={() => navigate('search')}
             className="flex-1 h-[36px] bg-white pl-3 pr-1 flex items-center gap-1.5 text-left"
           >
-            <BrandIcon name="search" size={15} color="#1A1A1A" />
+            <BrandIcon name="search" size={15} color="#858585" />
             <span className="text-[13px] leading-[18px] text-[#858585] truncate flex-1">
               {tc('Coca-Cola', isTc)}
             </span>
             <BrandIcon name="qr-scan" size={20} color="#1A1A1A" className="mr-1" />
-            <span className="h-[28px] px-3 bg-[#F2F4F3] text-[#1A1A1A] text-[12px] leading-[16px] font-medium inline-flex items-center">
+            <span className="h-[28px] px-3 bg-brand-50 text-brand text-[12px] leading-[16px] font-medium inline-flex items-center">
               {tc('Search', isTc)}
             </span>
           </button>
@@ -444,7 +465,7 @@ export const MpHomePage: React.FC = () => {
         </header>
       )}
 
-      {/* 1. Editorial Hero Banner (Figma 8817:86709 — 298px, 1/10 pill removed per user feedback) */}
+      {/* 1. Editorial Hero Banner (Figma 8817:86709 / 11216:402077) */}
       <section className="relative w-full h-[298px] overflow-hidden bg-[#0E0E0E]">
         <img
           src={MP_ASSETS.heroSteak}
@@ -490,7 +511,7 @@ export const MpHomePage: React.FC = () => {
                   <BrandIcon
                     name={isDelivery ? 'truck' : 'cnc-bag'}
                     size={15}
-                    color={t.isMpOpt1 ? '#FFFFFF' : '#FFFFFF'}
+                    color="#FFFFFF"
                   />
                   <span className="font-bold shrink-0">
                     {isDelivery ? tc('Delivery', isTc) : tc('Click & Collect', isTc)}
@@ -528,11 +549,11 @@ export const MpHomePage: React.FC = () => {
               onClick={() => navigate('search')}
               className="w-full h-[40px] bg-white pl-3 pr-1 flex items-center gap-2 shadow-sm"
             >
-              <BrandIcon name="search" size={15} color="#1A1A1A" />
+              <BrandIcon name="search" size={15} color="#858585" />
               <span className="text-[14px] leading-[20px] text-[#858585]">{tc('Coca-Cola', isTc)}</span>
               <div className="flex-1" />
               <BrandIcon name="qr-scan" size={20} color="#1A1A1A" className="mr-1" />
-              <span className="h-[32px] px-4 bg-[#F2F4F3] text-[#1A1A1A] text-[13px] leading-[18px] font-medium inline-flex items-center justify-center">
+              <span className="h-[32px] px-4 bg-brand-50 text-brand text-[13px] leading-[18px] font-medium inline-flex items-center justify-center">
                 {tc('Search', isTc)}
               </span>
             </button>
@@ -559,7 +580,7 @@ export const MpHomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. 8 Circular Editorial Category Strip + Synced Scroll Indicator (uses page canvas bg directly) */}
+      {/* 2. 8 Circular Editorial Category Strip ("Dairy, Chilled & Eggs", "Vegetable") */}
       <section className="pt-4 pb-2 flex flex-col items-center gap-3">
         <div
           ref={catTrackRef}
@@ -570,19 +591,18 @@ export const MpHomePage: React.FC = () => {
             <button
               key={cat.label}
               type="button"
-              onClick={() => navigate('pdp', cat.productId)}
+              onClick={() => navigate('categories')}
               className="w-[74px] shrink-0 flex flex-col items-center gap-1.5 active:opacity-80"
             >
               <div className="w-[56px] h-[56px] rounded-full overflow-hidden bg-[#1A1A1A] shrink-0">
                 <img src={cat.img} alt={cat.label} className="w-full h-full object-cover" />
               </div>
-              <span className="text-[12px] leading-[15px] text-[#3D3D3D] font-normal text-center line-clamp-2">
+              <span className="text-[12px] leading-[15px] text-[#3D3D3D] font-normal text-center line-clamp-2 min-h-[30px]">
                 {tc(cat.label, t.isTc)}
               </span>
             </button>
           ))}
         </div>
-        {/* Live scroll-tracking indicator thumb */}
         <div className="w-[48px] h-[4px] rounded-full bg-[#E5E5E5] overflow-hidden relative">
           <div
             className="w-[20px] h-full rounded-full transition-colors"
@@ -594,31 +614,28 @@ export const MpHomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Content Floors — generous 24px vertical section rhythm matching Figma */}
-      <div className="pt-5 space-y-6">
-        {/* 3. Pick up where you left off — 4 Cards, Full-Bleed Zero-Border Product Thumbnails */}
+      {/* Main Content Floors */}
+      <div className="pt-4 space-y-5">
+        {/* 3. Pick up where you left off (<BrandIcon name="arrow-right" />) */}
         <section className="space-y-2.5">
-          <h2
-            className="px-4 text-[16px] leading-[22px] font-semibold transition-colors"
-            style={headingStyle}
-          >
-            {tc('Pick up where you left off', t.isTc)}
-          </h2>
+          <div className="px-4">
+            <ModuleTitle title="Pick up where you left off" />
+          </div>
 
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-4">
+          <div className="flex gap-[8px] overflow-x-auto no-scrollbar px-4">
             {[
               {
                 title: 'Recently Viewed',
                 items: [
                   { id: 'us-beef-blade', img: MP_ASSETS.brand360Prod },
-                  { id: 'ferrarini-ham', img: MP_ASSETS.preorderWagyu2 },
+                  { id: 'wagyu-ribeye-200g', img: MP_ASSETS.preorderWagyu2 },
                   { id: 'zespri-kiwi', img: ASSETS.kiwi },
                 ],
               },
               {
                 title: 'Buy it again',
                 items: [
-                  { id: 'belena-shiraz', img: MP_ASSETS.qualityRose },
+                  { id: 'whispering-angel-rose', img: MP_ASSETS.qualityRose },
                   { id: 'jumbo-blueberry', img: ASSETS.blueberry },
                   { id: 'fuji-apple', img: ASSETS.fujiApple },
                 ],
@@ -626,9 +643,9 @@ export const MpHomePage: React.FC = () => {
               {
                 title: 'My Lists',
                 items: [
-                  { id: 'us-beef-blade', img: MP_ASSETS.qualitySalmon },
+                  { id: 'atlantic-salmon', img: MP_ASSETS.qualitySalmon },
                   { id: 'flash-orange', img: MP_ASSETS.qualityOrange },
-                  { id: 'belena-shiraz', img: MP_ASSETS.preorderChampagne1 },
+                  { id: 'ruinart-rose-champagne', img: MP_ASSETS.preorderChampagne1 },
                 ],
               },
               {
@@ -651,9 +668,9 @@ export const MpHomePage: React.FC = () => {
                   >
                     {tc(group.title, t.isTc)}
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#666666]" />
+                  <BrandIcon name="arrow-right" size={14} color="#666666" />
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-[4px]">
                   {group.items.map((item, idx) => (
                     <button
                       key={`${group.title}-${idx}`}
@@ -670,9 +687,8 @@ export const MpHomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* 4. Quality Picks — Compact Editorial Header, 3 Swipeable Ranked Groups (16px gap, fixed 124px card height) */}
+        {/* 4. Quality Picks — <FilterPill /> capsules + <ProductBadge /> */}
         <section className="relative overflow-hidden pb-2">
-          {/* Editorial background framed tightly behind title & pills */}
           <div className="absolute inset-x-0 top-0 h-[360px] pointer-events-none overflow-hidden">
             <img
               src={MP_ASSETS.qualityBg}
@@ -687,45 +703,46 @@ export const MpHomePage: React.FC = () => {
             />
           </div>
 
-          {/* Title Block — tightened top/bottom height matching Figma */}
-          <div className="relative z-10 pt-4 pb-2 pl-4">
-            <p className="text-[10px] tracking-[0.06em] uppercase text-[#724300] font-normal mb-0.5">
-              CURATED FOR YOU
-            </p>
-            <img
-              src={MP_ASSETS.qualityTitle}
-              alt="Quality Picks"
-              className="h-[44px] w-auto object-contain"
-            />
+          <div className="relative z-10 pt-4 pb-2 px-4 flex items-end justify-between">
+            <div>
+              <p className="text-[10px] tracking-[0.06em] uppercase text-[#724300] font-normal mb-0.5">
+                CURATED FOR YOU
+              </p>
+              <img
+                src={MP_ASSETS.qualityTitle}
+                alt="Quality Picks"
+                className="h-[44px] w-auto object-contain"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('smart-tips')}
+              className="h-[24px] inline-flex items-center gap-[2px] text-[12px] leading-[16px] text-[#666666] whitespace-nowrap active:opacity-75"
+            >
+              <span>{tc('See all', isTc)}</span>
+              <BrandIcon name="chevron-right" size={16} color="#666666" />
+            </button>
           </div>
 
-          {/* Filter Pills — Active pill matches theme primary (#155D2D Before / #28443C Opt 1) */}
-          <div className="relative z-10 flex gap-2 overflow-x-auto no-scrollbar px-4 py-2">
+          {/* Wave 8 <FilterPill /> Capsules */}
+          <div className="relative z-10 flex gap-[8px] overflow-x-auto no-scrollbar px-4 py-2">
             {QUALITY_CATS.map((cat) => {
               const active = qualityCat === cat;
               return (
-                <button
+                <FilterPill
                   key={cat}
-                  type="button"
+                  size="sm"
+                  label={cat}
+                  selected={active}
                   onClick={() => setQualityCat(cat)}
-                  className="h-[30px] min-w-[64px] px-3.5 rounded-full text-[12px] leading-[16px] font-medium shrink-0 transition-colors"
-                  style={
-                    active
-                      ? {
-                          backgroundColor: t.accentBlue,
-                          color: t.gold,
-                        }
-                      : { backgroundColor: '#FFFFFF', color: '#1A1A1A' }
-                  }
-                >
-                  {tc(cat, t.isTc)}
-                </button>
+                  style={!active ? { backgroundColor: '#FFFFFF' } : undefined}
+                />
               );
             })}
           </div>
 
-          {/* Horizontal Swipeable Ranked Groups: 1-3, 4-6, 7-9 (8px gap between cards, 16px edge padding & scroll-snap inset) */}
-          <div className="relative z-10 flex gap-2 overflow-x-auto snap-x snap-mandatory scroll-px-4 no-scrollbar px-4 pb-1">
+          {/* Horizontal Swipeable Ranked Groups: 1-3, 4-6, 7-9 */}
+          <div className="relative z-10 flex gap-[8px] overflow-x-auto snap-x snap-mandatory scroll-px-4 no-scrollbar px-4 pb-1">
             {qualityGroups.map((group, groupIdx) => (
               <div
                 key={`qgroup-${groupIdx}`}
@@ -737,9 +754,8 @@ export const MpHomePage: React.FC = () => {
                     onClick={() => navigate('pdp', p.id)}
                     className="h-[124px] flex items-center gap-2.5 px-3 py-2.5 cursor-pointer active:bg-[#FAF9F6]"
                   >
-                    {/* Rank 1-3 metallic SVG circles; Rank 4-9 neutral circles */}
                     <div className="relative w-[24px] h-[24px] shrink-0 flex items-center justify-center">
-                      {'rankImg' in p && p.rankImg ? (
+                      {p.rankImg ? (
                         <>
                           <img src={p.rankImg} alt="" className="absolute inset-0 w-full h-full" />
                           <span className="relative z-10 text-[12px] font-bold text-white leading-none">
@@ -753,19 +769,18 @@ export const MpHomePage: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Full-bleed product image (zero extra margin) */}
                     <div className="relative w-[82px] h-[82px] bg-white overflow-hidden shrink-0">
                       <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
                       {'badge' in p && p.badge && (
-                        <div className="absolute top-0 right-0">
-                          <PromoTag label={p.badge} variant="new" />
+                        <div className="absolute top-0 right-0 z-10">
+                          <ProductBadge type={p.badge} />
                         </div>
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
                       <div>
-                        <p className="text-[13px] leading-[18px] font-normal text-[#1A1A1A] line-clamp-2">
+                        <p className="text-[13px] leading-[18px] font-product-name text-[#1A1A1A] line-clamp-2">
                           {tc(p.name, t.isTc)}
                         </p>
                         <div className="h-[20px] flex items-center mt-0.5">
@@ -784,7 +799,6 @@ export const MpHomePage: React.FC = () => {
                           </p>
                         </div>
 
-                        {/* Fixed 32×32 slot so expanded 92px stepper floats OVER content without squeezing text */}
                         <div className="relative w-[32px] h-[32px] shrink-0">
                           <ProductAddControl
                             productId={p.id}
@@ -823,8 +837,10 @@ export const MpHomePage: React.FC = () => {
               />
 
               <div className="relative z-10 p-4 flex flex-col gap-4">
-                {/* Fixed 168px header height so Slide 1 & Slide 2 cards align at the exact same Y */}
-                <div className="h-[168px] flex flex-col justify-between">
+                <div
+                  onClick={() => navigate('pre-order')}
+                  className="h-[168px] flex flex-col justify-between cursor-pointer"
+                >
                   <div>
                     <span
                       className="inline-block px-2.5 py-1 text-[14px] leading-[18px] font-semibold text-white transition-colors"
@@ -845,13 +861,12 @@ export const MpHomePage: React.FC = () => {
                     <p className="text-[12px] text-white/85 mt-1.5">
                       Curated A5 Wagyu for Everyday Indulgence.
                     </p>
-                    <span className="inline-flex items-center justify-center w-8 h-6 mt-2 bg-white text-[#1A1A1A] text-[12px] font-medium">
-                      →
+                    <span className="inline-flex items-center justify-center w-8 h-6 mt-2 bg-white text-[#1A1A1A]">
+                      <BrandIcon name="arrow-right" size={14} color="#1A1A1A" />
                     </span>
                   </div>
                 </div>
 
-                {/* Pure white cards with consistent height & reserved promo-tag slot */}
                 <div className="space-y-2">
                   {preorderWagyuPicks.map((p) => (
                     <div
@@ -862,25 +877,21 @@ export const MpHomePage: React.FC = () => {
                       <div className="relative w-[92px] h-[92px] bg-white overflow-hidden shrink-0">
                         <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
                         {p.signature && (
-                          <span
-                            className="absolute top-0 left-0 px-1.5 py-0.5 text-[9px] font-semibold text-white"
-                            style={{ backgroundColor: t.primary }}
-                          >
-                            {tc('Signature', t.isTc)}
-                          </span>
+                          <div className="absolute top-0 left-0 z-10">
+                            <ProductBadge type="Signature" />
+                          </div>
                         )}
                       </div>
                       <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
                         <div>
-                          <p className="text-[12px] leading-[16px] font-normal text-[#1A1A1A] line-clamp-2">
+                          <p className="text-[12px] leading-[16px] font-product-name text-[#1A1A1A] line-clamp-2">
                             {tc(p.name, t.isTc)}
                           </p>
-                          {/* Reserved promo-tag slot so card height stays uniform */}
                           <div className="h-[20px] flex items-center mt-0.5" />
                         </div>
                         <div className="flex items-end justify-between gap-2">
                           <PriceBlock price={p.price} originalPrice={p.originalPrice} size="sm" />
-                          <div className="w-[78px] shrink-0">
+                          <div className="w-[84px] shrink-0">
                             <ProductAddControl productId={p.id} fullWidth />
                           </div>
                         </div>
@@ -891,7 +902,7 @@ export const MpHomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Slide 2: Good Company Great Moments — Champagne (Figma I8817:86863;5065:86670) */}
+            {/* Slide 2: Good Company Great Moments — Champagne */}
             <div className="w-full shrink-0 snap-center relative overflow-hidden bg-[#1A1512]">
               <img
                 src={MP_ASSETS.preorderChampagneBg}
@@ -907,8 +918,10 @@ export const MpHomePage: React.FC = () => {
               />
 
               <div className="relative z-10 p-4 flex flex-col gap-4">
-                {/* Identical 168px top header height so Slide 2 cards align pixel-for-pixel with Slide 1 */}
-                <div className="h-[168px] flex flex-col justify-end space-y-2.5">
+                <div
+                  onClick={() => navigate('pre-order')}
+                  className="h-[168px] flex flex-col justify-end space-y-2.5 cursor-pointer"
+                >
                   <h2
                     className="text-[22px] leading-[24px] font-normal text-[#DED6C9]"
                     style={{ fontFamily: t.adHeroFont, color: '#DED6C9' }}
@@ -940,7 +953,7 @@ export const MpHomePage: React.FC = () => {
                       </div>
                       <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
                         <div>
-                          <p className="text-[12px] leading-[16px] font-normal text-[#1A1A1A] line-clamp-2">
+                          <p className="text-[12px] leading-[16px] font-product-name text-[#1A1A1A] line-clamp-2">
                             {tc(p.name, t.isTc)}
                           </p>
                           <div className="h-[20px] flex items-center mt-0.5">
@@ -949,7 +962,7 @@ export const MpHomePage: React.FC = () => {
                         </div>
                         <div className="flex items-end justify-between gap-2">
                           <PriceBlock price={p.price} originalPrice={p.originalPrice} size="sm" />
-                          <div className="w-[78px] shrink-0">
+                          <div className="w-[84px] shrink-0">
                             <ProductAddControl productId={p.id} fullWidth />
                           </div>
                         </div>
@@ -961,7 +974,6 @@ export const MpHomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Slide Dots */}
           <div className="flex justify-center gap-1.5">
             {[0, 1].map((idx) => (
               <button
@@ -982,37 +994,37 @@ export const MpHomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* 6. Our Brands (3hreesixty & OLIVER'S) — Interactive 3-Card Stacked Carousel */}
+        {/* 6. Our Brands — "See all >" & 3hreesixty navigates directly to 3hreesixty Immersion (`pre-order`) */}
         <section className="px-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[16px] leading-[22px] font-semibold" style={headingStyle}>
-              {tc('Our Brands', t.isTc)}
-            </h2>
-            <ChevronRight className="w-4 h-4 text-[#666666]" />
-          </div>
+          <ModuleTitle
+            title="Our Brands"
+            onSeeAll={() => navigate('pre-order')}
+          />
 
           <div className="space-y-2.5">
             {[
               {
+                id: '3hreesixty',
                 name: '3hreesixty',
-                tagline: 'Healthy, natural & organic living',
+                tagline: isTc ? '天然、有機及健康生活美饌' : 'Healthy, natural & organic living',
                 bgImg: MP_ASSETS.brand360Bg,
                 logoSvg: MP_ASSETS.brand360Logo,
                 deck: [
                   { img: MP_ASSETS.brand360Prod, price: 688.0, productId: 'us-beef-blade' },
-                  { img: MP_ASSETS.qualitySalmon, price: 168.0, productId: 'us-beef-blade' },
+                  { img: MP_ASSETS.qualitySalmon, price: 168.0, productId: 'atlantic-salmon' },
                   { img: MP_ASSETS.qualityOrange, price: 78.0, productId: 'flash-orange' },
                 ],
               },
               {
+                id: 'olivers',
                 name: "OLIVER'S",
-                tagline: "The world's finest gourmet",
+                tagline: isTc ? '匯聚環球殿堂級美酒佳餚' : "The world's finest gourmet",
                 bgImg: MP_ASSETS.brandOliversBg,
                 logoSvg: MP_ASSETS.brandOliversLogo,
                 deck: [
                   { img: MP_ASSETS.brandOliversProd, price: 1288.0, productId: 'belena-shiraz' },
-                  { img: MP_ASSETS.preorderChampagne1, price: 730.0, productId: 'bin-180-wine' },
-                  { img: MP_ASSETS.qualityRose, price: 178.0, productId: 'belena-shiraz' },
+                  { img: MP_ASSETS.preorderChampagne1, price: 730.0, productId: 'ruinart-rose-champagne' },
+                  { img: MP_ASSETS.qualityRose, price: 178.0, productId: 'whispering-angel-rose' },
                 ],
               },
             ].map((b, bIdx) => {
@@ -1020,11 +1032,22 @@ export const MpHomePage: React.FC = () => {
               const frontCard = b.deck[activeIdx];
               const midCard = b.deck[(activeIdx + 1) % b.deck.length];
               const backCard = b.deck[(activeIdx + 2) % b.deck.length];
+              const is360 = b.id === '3hreesixty';
 
               return (
                 <div
                   key={b.name}
-                  onClick={() => navigate('pdp', frontCard.productId)}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    is360 ? navigate('pre-order') : navigate('pdp', frontCard.productId)
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      if (is360) navigate('pre-order');
+                      else navigate('pdp', frontCard.productId);
+                    }
+                  }}
                   className="relative h-[152px] overflow-hidden p-3.5 flex items-center justify-between gap-3 text-white cursor-pointer active:opacity-95"
                 >
                   <img
@@ -1041,21 +1064,21 @@ export const MpHomePage: React.FC = () => {
                       className="h-[22px] w-auto object-contain brightness-0 invert"
                     />
                     <p className="text-[12px] text-white/90 mt-1.5">{b.tagline}</p>
-                    <span className="inline-flex items-center justify-center w-7 h-5 mt-3 border border-white/70 text-[11px]">
-                      →
+                    <span className="inline-flex items-center justify-center w-7 h-5 mt-3 border border-white/70">
+                      <BrandIcon name="arrow-right" size={12} color="#FFFFFF" />
                     </span>
                   </div>
 
-                  {/* Subtle luxury 3-card stacked product carousel deck (no indicator dots) */}
+                  {/* 3-card stacked product carousel deck */}
                   <div
                     className="relative z-10 w-[124px] h-[132px] shrink-0"
                     onClick={(e) => {
-                      e.stopPropagation();
-                      setBrandDeckTick((prev) => prev + 1);
+                      if (!is360) {
+                        e.stopPropagation();
+                        setBrandDeckTick((prev) => prev + 1);
+                      }
                     }}
-                    title="Tap to cycle products"
                   >
-                    {/* Card 3 (back-most peeking card) */}
                     <div className="absolute right-0 top-2 bottom-2 w-[108px] bg-white/80 shadow-xs overflow-hidden transition-all duration-700 ease-out">
                       <img
                         src={backCard.img}
@@ -1063,7 +1086,6 @@ export const MpHomePage: React.FC = () => {
                         className="w-full h-[88px] object-cover opacity-55 transition-opacity duration-700"
                       />
                     </div>
-                    {/* Card 2 (middle peeking card) */}
                     <div className="absolute right-[7px] top-1 bottom-1 w-[108px] bg-white/95 shadow-sm overflow-hidden transition-all duration-700 ease-out">
                       <img
                         src={midCard.img}
@@ -1071,7 +1093,6 @@ export const MpHomePage: React.FC = () => {
                         className="w-full h-[94px] object-cover opacity-80 transition-opacity duration-700"
                       />
                     </div>
-                    {/* Card 1 (front active product card with subtle glide-in animation) */}
                     <div
                       key={`${b.name}-${activeIdx}`}
                       className="mp-deck-enter relative w-[110px] h-full bg-white flex flex-col items-center justify-between shadow-md overflow-hidden pb-1.5"
@@ -1090,22 +1111,16 @@ export const MpHomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* 7. Today's deal */}
+        {/* 7. Today's deal — "See all >" & gap-[4px] <ModuleShelf /> */}
         <section className="space-y-3">
-          <div className="px-4 flex items-center justify-between">
-            <h2 className="text-[16px] leading-[22px] font-semibold" style={headingStyle}>
-              {tc("Today's deal", t.isTc)}
-            </h2>
-            <button
-              type="button"
-              onClick={() => navigate('smart-tips')}
-              className="inline-flex items-center text-[12px] text-[#666666]"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+          <div className="px-4">
+            <ModuleTitle
+              title="Today's deal"
+              onSeeAll={() => navigate('smart-tips')}
+            />
           </div>
 
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-4 pb-0.5">
+          <ModuleShelf className="px-4 pb-0.5">
             {todaysDeals.map((p) => (
               <ProductCard
                 key={p.id}
@@ -1114,20 +1129,19 @@ export const MpHomePage: React.FC = () => {
                 className="w-[136px] shrink-0"
               />
             ))}
-          </div>
+          </ModuleShelf>
         </section>
 
-        {/* 8. Featured Brands — 4 Switchable Brand Tabs + Full-Height Left Hero + 3-Card Scroll Shelf (Figma 8817:86904) */}
-        <section className="space-y-2">
-          <div className="px-4 flex items-center justify-between">
-            <h2 className="text-[16px] leading-[22px] font-semibold" style={headingStyle}>
-              {tc('Featured Brands', t.isTc)}
-            </h2>
-            <ChevronRight className="w-4 h-4 text-[#666666]" />
+        {/* 8. Featured Brands — "See all >" & gap-[4px] 2-product shelf */}
+        <section className="space-y-2.5">
+          <div className="px-4">
+            <ModuleTitle
+              title="Featured Brands"
+              onSeeAll={() => navigate('categories')}
+            />
           </div>
 
-          {/* 4 Clickable Brand Tabs — all uniform white background with crisp logos */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar px-4">
+          <div className="flex gap-[8px] overflow-x-auto no-scrollbar px-4">
             {featuredBrands.map((brand, idx) => {
               const active = idx === activeBrandIdx;
               return (
@@ -1177,12 +1191,10 @@ export const MpHomePage: React.FC = () => {
             })}
           </div>
 
-          {/* Full-Height Left Vertical Hero + Fixed 2-Product Non-Scrolling Panel */}
           <div
             className="relative overflow-hidden py-2 pl-[114px] pr-2 transition-colors"
             style={{ backgroundColor: activeBrand.bg }}
           >
-            {/* Full-height left brand photo with right gradient fade (zero top/bottom truncation) */}
             <div className="absolute left-0 top-0 bottom-0 w-[160px] pointer-events-none overflow-hidden">
               <img
                 src={activeBrand.heroImg}
@@ -1208,8 +1220,7 @@ export const MpHomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Fixed 2-product grid (no horizontal scroll per Figma) */}
-            <div className="relative z-10 grid grid-cols-2 gap-1.5 bg-white p-1.5 shadow-xs">
+            <div className="relative z-10 grid grid-cols-2 gap-[4px] bg-white p-1.5 shadow-xs">
               {activeBrand.products.slice(0, 2).map((p, idx) => (
                 <ProductCard
                   key={`${activeBrand.id}-${idx}`}
@@ -1222,14 +1233,14 @@ export const MpHomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* 9. Feed Tabs & Waterfall (Tabs px-16, Waterfall cards px-8) */}
+        {/* 9. Feed Tabs ("Recommend", "Dinner Specials", "Healthy Choices") & Waterfall */}
         <section className="pt-1">
-          <div className="flex items-center gap-5 px-[16px] pb-2.5 border-b border-black/5 mb-2.5">
+          <div className="flex items-center gap-5 overflow-x-auto no-scrollbar px-[16px] pb-2.5 border-b border-black/5 mb-2.5">
             {(
               [
-                { id: 'recommend', label: 'Recommend' },
-                { id: 'dinner', label: 'Dinner Specials' },
-                { id: 'healthy', label: 'Healthy Choice' },
+                { id: 'recommend', label: 'Recommend', tcLabel: '推薦' },
+                { id: 'dinner', label: 'Dinner Specials', tcLabel: '晚餐推介' },
+                { id: 'healthy', label: 'Healthy Choices', tcLabel: '健康之選' },
               ] as const
             ).map((tab) => {
               const active = feedTab === tab.id;
@@ -1238,7 +1249,7 @@ export const MpHomePage: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setFeedTab(tab.id)}
-                  className="text-[14px] leading-[20px] pb-1.5 border-b-2 transition-colors whitespace-nowrap"
+                  className="text-[14px] leading-[20px] pb-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0"
                   style={
                     active
                       ? {
@@ -1255,13 +1266,12 @@ export const MpHomePage: React.FC = () => {
                         }
                   }
                 >
-                  {tc(tab.label, t.isTc)}
+                  {t.isTc ? tab.tcLabel : tab.label}
                 </button>
               );
             })}
           </div>
 
-          {/* 2-Column Infinite-Scroll Content-Adaptive Waterfall */}
           {(() => {
             const expandedFeed = Array.from({ length: feedPages }, (_, pageIdx) =>
               feedProducts.map((p, itemIdx) => ({
@@ -1274,19 +1284,22 @@ export const MpHomePage: React.FC = () => {
 
             return (
               <>
-                <div className="flex gap-2 items-start px-[8px]">
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    {/* Exact 3x Figma Waterfall Banner */}
+                <div className="flex gap-[8px] items-start px-[8px]">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
+                    {/* Cellar Waterfall Poster with explicit 1/10 badge */}
                     <button
                       type="button"
-                      onClick={() => navigate('pdp', 'belena-shiraz')}
-                      className="w-full overflow-hidden bg-[#1D2421] block active:opacity-95"
+                      onClick={() => navigate('pdp', 'ruinart-rose-champagne')}
+                      className="relative w-full overflow-hidden bg-[#1D2421] block active:opacity-95"
                     >
                       <img
                         src={MP_ASSETS.waterfallCellarBanner}
                         alt="Good Company Great Moments"
                         className="w-full h-auto block"
                       />
+                      <span className="pointer-events-none absolute bottom-[8px] right-[8px] h-[22px] min-w-[38px] px-[8px] rounded-full bg-[#241B14]/85 text-white text-[11px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
+                        1/10
+                      </span>
                     </button>
 
                     {leftItems.map(({ product, renderKey }) => (
@@ -1294,7 +1307,7 @@ export const MpHomePage: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="flex-1 min-w-0 flex flex-col gap-2">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
                     {rightItems.slice(0, 3).map(({ product, renderKey }) => (
                       <ProductCard key={renderKey} product={product} variant="waterfall" />
                     ))}
@@ -1330,7 +1343,7 @@ export const MpHomePage: React.FC = () => {
                               </span>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[12px] leading-[16px] text-[#1A1A1A] line-clamp-2 font-normal">
+                              <p className="text-[12px] leading-[16px] font-product-name text-[#1A1A1A] line-clamp-2">
                                 {tc(product.name, isTc)}
                               </p>
                               <div className="flex items-end justify-between mt-[4px]">
@@ -1355,12 +1368,13 @@ export const MpHomePage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Infinite Scroll Sentinel */}
                 <div
                   ref={feedSentinelRef}
                   className="py-5 text-center text-[11px] text-[#858585]"
                 >
-                  {feedPages < 20 ? tc('Loading more curated picks…', t.isTc) : tc('You have reached the end', t.isTc)}
+                  {feedPages < 20
+                    ? tc('Loading more curated picks…', t.isTc)
+                    : tc('You have reached the end', t.isTc)}
                 </div>
               </>
             );

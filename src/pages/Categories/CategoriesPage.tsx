@@ -1,13 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { PRODUCTS, getRealisticSoldText } from '../../data/catalog';
+import {
+  ASSETS,
+  PRODUCTS,
+  SEARCH_ASSETS,
+  getRealisticSoldText,
+} from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 import type { Product } from '../../types';
 import { AppTabBar } from '../../components/shared/AppTabBar';
 import { BrandIcon } from '../../components/shared/BrandIcon';
+import { FilterPill } from '../../components/shared/FilterPill';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
+import {
+  ProductBadge,
+  type ProductBadgeType,
+  resolveProductBadgeSpec,
+} from '../../components/shared/ProductBadge';
 import { PromoTag } from '../../components/shared/PromoTag';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
 import { FilterDrawer, productMatchesFilterOption } from '../Search/FilterDrawer';
@@ -18,8 +29,8 @@ const CAT_ASSETS = {
   beverages: '/assets/figma/categories/cat-beverages.png',
   home: '/assets/figma/categories/cat-home.png',
   frozen: '/assets/figma/categories/cat-frozen.png',
+  vegetable: '/assets/figma/categories/cat-fresh.png',
   banner: '/assets/figma/categories/cat-banner.png',
-  filterHorizontal: '/assets/figma/categories/filter-horizontal.svg',
   ribeye200: '/assets/figma/categories/prod-ribeye-200g.png',
   burgers: '/assets/figma/categories/prod-burgers.png',
   ribeye800: '/assets/figma/categories/prod-ribeye-800g.png',
@@ -33,13 +44,23 @@ interface TopCategory {
   subCategories: string[];
 }
 
+// 6 unified L1 pastel circular illustration categories across WE (5904:439756) & MP (11216:412299)
 const TOP_CATEGORIES: TopCategory[] = [
   {
     id: 'fresh',
     label: 'Fresh',
     image: CAT_ASSETS.fresh,
     bg: '#DDF6DF',
-    subCategories: ['Fruit', 'Veg & Salads', 'Mushrooms', 'Rice', 'Canned & Dried', 'Frozen', 'Wine Offers'],
+    subCategories: [
+      'Beef',
+      'Fruit',
+      'Veg & Salads',
+      'Mushrooms',
+      'Rice',
+      'Canned & Dried',
+      'Frozen',
+      'Wine Offers',
+    ],
   },
   {
     id: 'wine',
@@ -69,30 +90,46 @@ const TOP_CATEGORIES: TopCategory[] = [
     bg: '#FFF1DE',
     subCategories: ['Beef & Meat', 'Seafood', 'Dim Sum', 'Ice Cream', 'Ready Meals'],
   },
+  {
+    id: 'vegetable',
+    label: 'Vegetable',
+    image: CAT_ASSETS.vegetable,
+    bg: '#E6F7E2',
+    subCategories: ['Veg & Salads', 'Organic', 'Mushrooms', 'Fruit'],
+  },
 ];
 
-const EXPANDED_GRID_CATEGORIES = [
-  { id: 'fresh', label: 'Rice, Oil & Noodles', image: CAT_ASSETS.fresh },
-  { id: 'home', label: 'Canned, Preserved, Dry Food', image: CAT_ASSETS.home },
-  { id: 'beverages', label: 'Condiment, Sauce & Soup', image: CAT_ASSETS.beverages },
-  { id: 'home', label: 'Outdoor Travel & Sundries', image: CAT_ASSETS.home },
+// 18 distinct cutout product icons for Categories - Expand (rendered borderless on bg-canvas with mix-blend-multiply)
+const EXPANDED_GRID_CATEGORIES: { id: string; label: string; image: string }[] = [
+  { id: 'fresh', label: 'Rice, Oil & Noodles', image: ASSETS.yellowOil },
+  { id: 'home', label: 'Canned, Preserved, Dry Food', image: ASSETS.buyAgain3 },
+  { id: 'beverages', label: 'Condiment, Sauce & Soup', image: ASSETS.buyAgain2 },
+  { id: 'home', label: 'Outdoor Travel & Sundries', image: SEARCH_ASSETS.milkHokkaido },
   { id: 'frozen', label: 'Meat & Seafood', image: CAT_ASSETS.ribeye200 },
-  { id: 'fresh', label: 'Fruits & Vegetables', image: CAT_ASSETS.fresh },
-  { id: 'frozen', label: 'Seasonal Items', image: CAT_ASSETS.frozen },
-  { id: 'home', label: 'Kitchen & Dining', image: CAT_ASSETS.home },
-  { id: 'home', label: 'Beauty & Personal Care', image: CAT_ASSETS.home },
+  { id: 'vegetable', label: 'Fruits & Vegetables', image: CAT_ASSETS.fresh },
+  { id: 'fresh', label: 'Seasonal Items', image: ASSETS.orange },
+  { id: 'home', label: 'Kitchen & Dining', image: ASSETS.nissinBowl },
+  { id: 'home', label: 'Beauty & Personal Care', image: SEARCH_ASSETS.qfFresh },
   { id: 'home', label: 'Household Supplies', image: CAT_ASSETS.home },
-  { id: 'fresh', label: 'Dairy, Chilled & Eggs', image: CAT_ASSETS.fresh },
-  { id: 'beverages', label: 'Choco, Chips, Snacks', image: CAT_ASSETS.beverages },
+  { id: 'fresh', label: 'Dairy, Chilled & Eggs', image: ASSETS.eminaCheese },
+  { id: 'beverages', label: 'Choco, Chips, Snacks', image: ASSETS.greenPouch },
   { id: 'beverages', label: 'Beverages', image: CAT_ASSETS.beverages },
-  { id: 'wine', label: 'Wines, Beers & Spirits', image: CAT_ASSETS.wine },
-  { id: 'home', label: 'Health', image: CAT_ASSETS.home },
-  { id: 'fresh', label: 'Bakery & Breakfast', image: CAT_ASSETS.fresh },
+  { id: 'wine', label: 'Wines, Beers & Spirits', image: ASSETS.wineBottleClean },
+  { id: 'fresh', label: 'Health', image: ASSETS.blueberry },
+  { id: 'fresh', label: 'Bakery & Breakfast', image: SEARCH_ASSETS.milkMeadowsFull },
   { id: 'frozen', label: 'Frozen Food', image: CAT_ASSETS.frozen },
-  { id: 'home', label: 'Mother & Baby', image: CAT_ASSETS.home },
+  { id: 'home', label: 'Mother & Baby', image: SEARCH_ASSETS.qfPowder },
 ];
 
-// Supplemental category-specific rows matching Figma 5904:439756 (mapped to real catalog IDs on add/tap)
+const QUICK_CHIPS = [
+  { id: 'Bestsellers', en: 'Bestsellers', tc: '熱賣榜' },
+  { id: 'Offers', en: 'Offers', tc: '優惠' },
+  { id: 'SeasonalPicks', en: 'SeasonalPicks', tc: '時令精選' },
+  { id: 'Champagne', en: 'Champagne', tc: '香檳' },
+] as const;
+
+type QuickChipId = (typeof QUICK_CHIPS)[number]['id'];
+
 interface CategoryRowItem {
   id: string;
   catalogProductId: string;
@@ -101,54 +138,87 @@ interface CategoryRowItem {
   price: number;
   originalPrice?: number;
   soldText: string;
-  badge?: 'New';
+  badge?: ProductBadgeType | string;
+  inheritCatalogBadge?: boolean;
   promoTag?: string;
   topCat: string;
-  filterTags: ('Bestsellers' | 'Offers' | 'SeasonalPick')[];
+  subHint?: string[];
+  filterTags: QuickChipId[];
 }
 
+// Supplemental category-specific rows matching Figma 5904:439756 & 11216:412299
 const CATEGORY_FEATURED_ROWS: CategoryRowItem[] = [
   {
     id: 'cat-ribeye-200',
-    catalogProductId: 'us-beef-blade',
+    catalogProductId: 'aus-ribeye-200g',
     name: 'Australian original-cut ribeye steak 200g (Chilled)',
     image: CAT_ASSETS.ribeye200,
     price: 35,
     originalPrice: 45,
     soldText: '2k sold',
     badge: 'New',
+    inheritCatalogBadge: false,
     promoTag: '20% Off',
     topCat: 'fresh',
-    filterTags: ['Bestsellers', 'Offers', 'SeasonalPick'],
+    subHint: ['Beef', 'Beef & Meat'],
+    filterTags: ['Bestsellers', 'Offers', 'SeasonalPicks'],
   },
   {
     id: 'cat-burgers',
-    catalogProductId: 'us-beef-blade',
+    catalogProductId: 'beef-burgers',
     name: 'Peppercorn 6 Pack Extra Lean Beef Burgers 500g Pack',
     image: CAT_ASSETS.burgers,
     price: 35,
     originalPrice: 45,
     soldText: '2k sold',
+    inheritCatalogBadge: false,
     topCat: 'fresh',
-    filterTags: ['Bestsellers', 'SeasonalPick'],
+    subHint: ['Beef', 'Beef & Meat'],
+    filterTags: ['Bestsellers', 'SeasonalPicks'],
   },
   {
     id: 'cat-ribeye-800',
-    catalogProductId: 'us-beef-blade',
+    catalogProductId: 'imported-ribeye-800g',
     name: 'Imported original-cut ribeye steak 800g (4-5 slices)',
     image: CAT_ASSETS.ribeye800,
     price: 35,
     originalPrice: 45,
     soldText: '2k sold',
+    inheritCatalogBadge: false,
     topCat: 'fresh',
+    subHint: ['Beef', 'Beef & Meat', 'Frozen'],
     filterTags: ['Bestsellers', 'Offers'],
   },
 ];
 
+const FEATURED_CATALOG_IDS = new Set(
+  CATEGORY_FEATURED_ROWS.map((row) => row.catalogProductId)
+);
+
 function catalogToRow(p: Product, topCat: string): CategoryRowItem {
-  const tags: ('Bestsellers' | 'Offers' | 'SeasonalPick')[] = ['Bestsellers'];
-  if (p.promoTags && p.promoTags.length > 0) tags.push('Offers');
-  if (p.badge === 'New' || p.isFlashDeal) tags.push('SeasonalPick');
+  const tags: QuickChipId[] = ['Bestsellers'];
+  if ((p.promoTags && p.promoTags.length > 0) || p.originalPrice) {
+    tags.push('Offers');
+  }
+  if (
+    p.badge === 'New' ||
+    p.badge === 'Quality Pick' ||
+    p.badge === 'Limited Edition' ||
+    p.isFlashDeal
+  ) {
+    tags.push('SeasonalPicks');
+  }
+  const haystack = `${p.id} ${p.name} ${p.category} ${(p.searchTags ?? []).join(' ')}`.toLowerCase();
+  if (
+    haystack.includes('champagne') ||
+    haystack.includes('sparkling') ||
+    haystack.includes('ruinart') ||
+    haystack.includes('rose') ||
+    p.category === 'Wine & Spirits'
+  ) {
+    tags.push('Champagne');
+  }
+
   return {
     id: `cat-${p.id}`,
     catalogProductId: p.id,
@@ -157,11 +227,33 @@ function catalogToRow(p: Product, topCat: string): CategoryRowItem {
     price: p.price,
     originalPrice: p.originalPrice,
     soldText: p.soldText ?? '2k sold',
-    badge: p.badge === 'New' ? 'New' : undefined,
+    badge: p.badge,
+    inheritCatalogBadge: true,
     promoTag: p.promoTags?.[0],
     topCat,
     filterTags: tags,
   };
+}
+
+function rowMatchesSubCat(item: CategoryRowItem, subCat: string, product?: Product): boolean {
+  if (item.subHint?.includes(subCat)) return true;
+  if (!product) return false;
+  const hay = `${product.name} ${product.category} ${(product.searchTags ?? []).join(' ')} ${(
+    product.specs?.brandCategories ?? []
+  ).join(' ')}`.toLowerCase();
+  const s = subCat.toLowerCase();
+  if (s === 'beef' || s === 'beef & meat') {
+    return hay.includes('beef') || hay.includes('wagyu') || hay.includes('steak') || hay.includes('meat');
+  }
+  if (s === 'fruit') return hay.includes('fruit') || hay.includes('apple') || hay.includes('kiwi') || hay.includes('blueberry') || hay.includes('grape') || hay.includes('orange');
+  if (s === 'veg & salads' || s === 'organic') return hay.includes('vegetable') || hay.includes('salad') || hay.includes('tomato') || hay.includes('avocado') || hay.includes('organic');
+  if (s === 'seafood') return hay.includes('seafood') || hay.includes('salmon') || hay.includes('prawn') || hay.includes('shrimp');
+  if (s === 'wine offers' || s === 'red wine') return hay.includes('wine') || hay.includes('shiraz');
+  if (s === 'white wine') return hay.includes('white wine') || hay.includes('meursault');
+  if (s === 'sparkling') return hay.includes('champagne') || hay.includes('sparkling') || hay.includes('rose');
+  if (s === 'case deals') return Boolean(product.isExtraLeadTime || hay.includes('case'));
+  if (s === 'rice') return hay.includes('oil') || hay.includes('noodle');
+  return hay.includes(s);
 }
 
 export const CategoriesPage: React.FC = () => {
@@ -169,17 +261,9 @@ export const CategoriesPage: React.FC = () => {
   const t = useEffectiveTheme();
   const { isTc } = useI18n();
 
-  const mpCatImages: Record<string, string> = {
-    fresh: '/assets/figma/mp/cat-meat.png',
-    wine: '/assets/figma/mp/cat-wine.png',
-    beverages: '/assets/figma/mp/cat-fruit.png',
-    home: '/assets/figma/mp/cat-dairy.jpg',
-    frozen: '/assets/figma/mp/cat-seafood.png',
-  };
-
   const [activeTopCatId, setActiveTopCatId] = useState<string>('fresh');
-  const [activeSubCat, setActiveSubCat] = useState<string>('Fruit');
-  const [activeChip, setActiveChip] = useState<'Bestsellers' | 'Offers' | 'SeasonalPick'>('Bestsellers');
+  const [activeSubCat, setActiveSubCat] = useState<string>('Beef');
+  const [activeChip, setActiveChip] = useState<QuickChipId>('Bestsellers');
   const [expandOpen, setExpandOpen] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
@@ -199,9 +283,23 @@ export const CategoriesPage: React.FC = () => {
     setExpandOpen(false);
   };
 
+  const productLookup = useMemo(() => {
+    const map = new Map<string, Product>();
+    for (const p of PRODUCTS) {
+      map.set(p.id, p);
+    }
+    return map;
+  }, []);
+
   const rows = useMemo(() => {
     const mappedCatalog: CategoryRowItem[] = PRODUCTS.map((p) => {
       if (p.category === 'Wine & Spirits') return catalogToRow(p, 'wine');
+      if (
+        p.id === 'organic-vine-tomatoes' ||
+        p.id === 'aus-hass-avocado'
+      ) {
+        return catalogToRow(p, 'vegetable');
+      }
       if (p.category === 'Noodles & Pantry') return catalogToRow(p, 'beverages');
       if (p.category === 'Snacks & Dairy') return catalogToRow(p, 'home');
       if (p.category === 'Meat & Seafood') return catalogToRow(p, 'frozen');
@@ -210,69 +308,78 @@ export const CategoriesPage: React.FC = () => {
 
     const base =
       activeTopCatId === 'fresh'
-        ? [...CATEGORY_FEATURED_ROWS, ...mappedCatalog]
+        ? [
+            ...CATEGORY_FEATURED_ROWS,
+            ...mappedCatalog.filter((r) => !FEATURED_CATALOG_IDS.has(r.catalogProductId)),
+          ]
         : [
             ...mappedCatalog.filter((r) => r.topCat === activeTopCatId),
             ...mappedCatalog.filter((r) => r.topCat !== activeTopCatId),
           ];
 
-    return base.filter((item) => {
+    // Sort active L2 subcategory matches to the top while preserving full browse continuity
+    const subMatched: CategoryRowItem[] = [];
+    const subRest: CategoryRowItem[] = [];
+    for (const item of base) {
+      if (rowMatchesSubCat(item, activeSubCat, productLookup.get(item.catalogProductId))) {
+        subMatched.push(item);
+      } else {
+        subRest.push(item);
+      }
+    }
+    const ordered = subMatched.length > 0 ? [...subMatched, ...subRest] : base;
+
+    return ordered.filter((item) => {
       if (activeChip === 'Offers' && !item.promoTag && !item.originalPrice) return false;
-      const catalogProduct = PRODUCTS.find((p) => p.id === item.catalogProductId);
+      if (activeChip === 'SeasonalPicks' && !item.filterTags.includes('SeasonalPicks')) {
+        return false;
+      }
+      if (activeChip === 'Champagne' && !item.filterTags.includes('Champagne')) {
+        return false;
+      }
+      const catalogProduct = productLookup.get(item.catalogProductId);
       if (catalogProduct) {
         for (const options of Object.values(selectedFilters)) {
-          if (options.length > 0 && !options.some((opt) => productMatchesFilterOption(catalogProduct, opt))) {
+          if (
+            options.length > 0 &&
+            !options.some((opt) => productMatchesFilterOption(catalogProduct, opt))
+          ) {
             return false;
           }
         }
       }
       return true;
     });
-  }, [activeTopCatId, activeChip, selectedFilters]);
+  }, [activeTopCatId, activeSubCat, activeChip, selectedFilters, productLookup]);
+
+  const firstExpandedActiveIdx = useMemo(
+    () => EXPANDED_GRID_CATEGORIES.findIndex((c) => c.id === activeTopCatId),
+    [activeTopCatId]
+  );
 
   return (
-    <div
-      className="min-h-dvh pb-[118px] relative"
-      style={{ backgroundColor: t.isMp ? t.canvasBg : '#F7F7F7' }}
-    >
-      {/* 1. Sticky Top Search Bar — Pure Black on MP Before, Deep Forest Green #28443C on MP Opt 1, White on WE */}
-      <header
-        className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-colors"
-        style={{
-          backgroundColor: t.isMpOpt1 ? '#28443C' : t.isMpBefore ? '#000000' : '#FFFFFF',
-        }}
-      >
+    <div className="min-h-dvh pb-[118px] relative bg-canvas">
+      {/* 1. Sticky Top Search Bar — Pure #FFFFFF white across WE & MP (WE 5904:439756 & MP 11216:412299) */}
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-white">
         <div className="h-[48px] px-[12px] flex items-center">
           <button
             type="button"
             onClick={() => navigate('search')}
-            className={`h-[36px] w-full bg-white flex items-center pl-[12px] pr-[4px] gap-[8px] text-left rounded-input ${
-              t.isMp ? '' : 'border border-default'
-            }`}
+            className="h-[36px] w-full bg-white border border-default flex items-center pl-[12px] pr-[4px] gap-[8px] text-left rounded-input"
           >
-            <BrandIcon name="search" size={16} color="#1A1A1A" />
+            <BrandIcon name="search" size={16} color="#858585" />
             <span className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#858585] truncate">
-              {t.isMp ? tc('Beef', isTc) : tc('Search products', isTc)}
+              {tc('Search products', isTc)}
             </span>
-            {t.isMp && <BrandIcon name="qr-scan" size={18} color="#1A1A1A" />}
-            <span
-              className={`h-[28px] px-[12px] text-[12px] leading-[16px] font-semibold shrink-0 inline-flex items-center rounded-sm-token ${
-                t.isMp
-                  ? 'bg-[#F2F4F3] text-[#1A1A1A]'
-                  : 'bg-brand-50 text-brand'
-              }`}
-            >
+            <span className="h-[28px] px-[12px] text-[12px] leading-[16px] font-semibold shrink-0 inline-flex items-center justify-center rounded-sm-token bg-brand-50 text-brand">
               {tc('Search', isTc)}
             </span>
           </button>
         </div>
       </header>
 
-      {/* 2. Top Category Icons Bar + View all (Figma 5892:437602) */}
-      <section
-        className="relative border-b border-[#E0E0E0]"
-        style={{ backgroundColor: t.isMpOpt1 ? t.canvasBg : '#FFFFFF' }}
-      >
+      {/* 2. Top L1 Circular Category Bar (6 Pastel Illustration Circles + Pinned View all on #FFFFFF) */}
+      <section className="relative bg-white border-b border-[#E0E0E0]">
         <div className="px-[8px] py-[8px] pr-[64px] flex items-start gap-[4px] overflow-x-auto no-scrollbar">
           {TOP_CATEGORIES.map((cat) => {
             const active = cat.id === activeTopCatId;
@@ -285,36 +392,37 @@ export const CategoriesPage: React.FC = () => {
               >
                 <div
                   className={`w-[54px] h-[54px] rounded-full flex items-center justify-center overflow-hidden transition-all ${
-                    !t.isMp && active ? 'ring-2 ring-[var(--color-brand-primary)]/25' : ''
+                    active ? 'ring-2 ring-[var(--color-brand-primary)]' : ''
                   }`}
-                  style={{ backgroundColor: t.isMp ? '#1A1A1A' : cat.bg }}
+                  style={{ backgroundColor: cat.bg }}
                 >
                   <img
-                    src={t.isMp ? mpCatImages[cat.id] ?? cat.image : cat.image}
+                    src={cat.image}
                     alt={cat.label}
-                    className={t.isMp ? 'w-full h-full object-cover' : 'w-[46px] h-[46px] object-contain'}
+                    className="w-[46px] h-[46px] object-contain"
                   />
                 </div>
-                <span
-                  className={`text-[12px] leading-[16px] text-center line-clamp-2 min-h-[32px] ${
-                    active
-                      ? 'font-bold text-[#1A1A1A]'
-                      : 'font-normal text-[#3D3D3D]'
-                  }`}
-                >
-                  {tc(cat.label, isTc)}
-                </span>
+                <div className="min-h-[32px] flex items-start justify-center">
+                  <span
+                    className={`text-[12px] leading-[16px] text-center line-clamp-2 transition-colors ${
+                      active
+                        ? 'px-[8px] py-[1px] rounded-full bg-brand text-on-brand font-bold'
+                        : 'font-normal text-[#3D3D3D]'
+                    }`}
+                  >
+                    {tc(cat.label, isTc)}
+                  </span>
+                </div>
               </button>
             );
           })}
         </div>
 
-        {/* Pinned View all button */}
+        {/* Pinned View all button on #FFFFFF */}
         <button
           type="button"
           onClick={() => setExpandOpen((o) => !o)}
-          className="absolute right-0 inset-y-0 w-[62px] shadow-[-6px_0_10px_-2px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-[2px] px-[6px]"
-          style={{ backgroundColor: t.isMpOpt1 ? t.canvasBg : '#FFFFFF' }}
+          className="absolute right-0 inset-y-0 w-[62px] bg-white shadow-[-6px_0_10px_-2px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-[2px] px-[6px]"
         >
           <span className="text-[12px] leading-[16px] font-semibold text-[#666666] whitespace-nowrap">
             {tc('View all', isTc)}
@@ -327,64 +435,68 @@ export const CategoriesPage: React.FC = () => {
           />
         </button>
 
-        {/* Expanded Categories Grid Overlay */}
+        {/* Categories - Expand Full-Categories Overlay (bg-canvas, borderless cutouts, 40px blended collapse bar) */}
         {expandOpen && (
           <>
             <div
               onClick={() => setExpandOpen(false)}
-              className="fixed inset-0 top-[54px] bg-black/40 z-30"
+              className="fixed inset-0 top-[48px] bg-black/40 z-30"
             />
             <div
-              className={`absolute left-0 right-0 top-0 bg-card z-40 shadow-lg overflow-hidden ${
+              className={`absolute left-0 right-0 top-0 bg-canvas z-40 shadow-lg overflow-hidden ${
                 t.isMp ? 'rounded-none' : 'rounded-b-[16px]'
               }`}
+              style={{ backgroundColor: 'var(--color-surface-canvas)' }}
             >
-              <div className="grid grid-cols-5 gap-y-[14px] gap-x-[4px] px-[8px] pt-[12px] pb-[14px]">
-                {EXPANDED_GRID_CATEGORIES.map((item, idx) => (
-                  <button
-                    key={`${item.label}-${idx}`}
-                    type="button"
-                    onClick={() => handleSelectTopCat(item.id)}
-                    className="flex flex-col items-center gap-[4px]"
-                  >
-                    <div className="w-[52px] h-[52px] rounded-full bg-subtle flex items-center justify-center overflow-hidden p-1">
-                      <img src={item.image} alt={item.label} className="w-full h-full object-contain" />
-                    </div>
-                    <span
-                      className={`text-[11px] leading-[14px] text-center line-clamp-2 ${
-                        idx === 0 ? 'font-bold text-[#1A1A1A]' : 'text-[#3D3D3D]'
-                      }`}
+              <div className="grid grid-cols-5 gap-y-[14px] gap-x-[4px] px-[8px] pt-[12px] pb-[8px]">
+                {EXPANDED_GRID_CATEGORIES.map((item, idx) => {
+                  const isHighlighted =
+                    idx === (firstExpandedActiveIdx >= 0 ? firstExpandedActiveIdx : 0);
+                  return (
+                    <button
+                      key={`${item.label}-${idx}`}
+                      type="button"
+                      onClick={() => handleSelectTopCat(item.id)}
+                      className="flex flex-col items-center gap-[4px]"
                     >
-                      {tc(item.label, isTc)}
-                    </span>
-                  </button>
-                ))}
+                      <div className="w-[52px] h-[52px] flex items-center justify-center overflow-hidden">
+                        <img
+                          src={item.image}
+                          alt={item.label}
+                          className="w-[46px] h-[46px] object-contain mix-blend-multiply"
+                        />
+                      </div>
+                      <span
+                        className={`text-[11px] leading-[14px] text-center line-clamp-2 ${
+                          isHighlighted
+                            ? 'font-bold text-brand'
+                            : 'font-normal text-[#3D3D3D]'
+                        }`}
+                      >
+                        {tc(item.label, isTc)}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               <button
                 type="button"
                 onClick={() => setExpandOpen(false)}
                 aria-label="Collapse categories"
-                className="w-full h-[36px] border-t border-subtle flex items-center justify-center active:bg-[#FAFAFA]"
+                className="w-full h-[40px] bg-canvas flex items-center justify-center active:opacity-75"
+                style={{ backgroundColor: 'var(--color-surface-canvas)' }}
               >
-                <BrandIcon
-                  name="chevron-right"
-                  size={18}
-                  color="var(--color-brand-primary)"
-                  className="-rotate-90"
-                />
+                <BrandIcon name="chevron-up" size={18} color="#666666" />
               </button>
             </div>
           </>
         )}
       </section>
 
-      {/* 3. Split Left Side Navigation + Right Product Feed (Sticky per Figma 8499:117743) */}
+      {/* 3. Split Left L2 Side Navigation + Right Product Feed */}
       <div className="flex items-stretch bg-white min-h-[calc(100dvh-220px)]">
         {/* Sticky Left Sidebar (88px) — warm #F7F5F0 rail on MP, #F7F7F7 on WE */}
-        <div
-          className="w-[88px] shrink-0"
-          style={{ backgroundColor: t.isMp ? t.canvasBg : '#F7F7F7' }}
-        >
+        <div className="w-[88px] shrink-0 bg-canvas">
           <aside className="sticky top-[48px] max-h-[calc(100dvh-160px)] overflow-y-auto no-scrollbar">
             {activeTopCat.subCategories.map((sub) => {
               const active = sub === activeSubCat;
@@ -394,16 +506,10 @@ export const CategoriesPage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveSubCat(sub)}
                   className={`w-full text-left px-[8px] py-[12px] text-[12px] leading-[16px] transition-colors border-l-4 ${
-                    active ? 'bg-white font-semibold' : 'border-transparent text-[#3D3D3D] font-normal'
-                  }`}
-                  style={
                     active
-                      ? {
-                          borderLeftColor: t.primary,
-                          color: t.isMp ? '#1A1A1A' : 'var(--color-brand-primary)',
-                        }
-                      : undefined
-                  }
+                      ? 'bg-white border-brand text-brand font-bold'
+                      : 'border-transparent text-[#3D3D3D] font-normal'
+                  }`}
                 >
                   <span className="line-clamp-2">{tc(sub, isTc)}</span>
                 </button>
@@ -414,21 +520,25 @@ export const CategoriesPage: React.FC = () => {
 
         {/* Right Product List */}
         <div className="flex-1 min-w-0 bg-white">
-          {/* Top Promo Banner */}
+          {/* Top 60px Dark Promo Banner (#DDB97D gold eyebrow + 12px white divider + Lora subtitle) */}
           <div className="px-[10px] pt-[10px]">
-            <div className={`relative h-[68px] overflow-hidden bg-[#1A1A1A] ${t.isMp ? 'rounded-none' : 'rounded-[8px]'}`}>
+            <div className="relative h-[60px] overflow-hidden bg-[#1A1A1A] rounded-card">
               <img
                 src={CAT_ASSETS.banner}
                 alt="Premium Selection"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent px-[10px] py-[8px] flex flex-col justify-between">
-                <span className="text-[9px] tracking-wider uppercase text-white/80 font-medium">
+              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent px-[12px] py-[7px] flex flex-col justify-center gap-[3px]">
+                <span className="text-[9px] leading-[12px] tracking-[0.08em] uppercase font-semibold text-[#DDB97D]">
                   PREMIUM SELECTION
                 </span>
+                <span
+                  aria-hidden="true"
+                  className="block w-[12px] h-[1px] bg-white/85 shrink-0"
+                />
                 <p
-                  className="text-[11px] leading-[14px] text-white/95 font-normal"
-                  style={t.isMp ? { fontFamily: t.adHeroFont } : undefined}
+                  className="text-[11px] leading-[14px] text-white/95 font-normal font-heading truncate"
+                  style={{ fontFamily: "'Lora', var(--font-heading)" }}
                 >
                   A great evening, beautifully simple.
                 </p>
@@ -436,41 +546,21 @@ export const CategoriesPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Sticky Quick Filter Row — Filled solid pill on MP (Before #155D2D / Opt 1 #28443C), outlined red on WE */}
+          {/* Sticky Quick Filter Row (<FilterPill /> 4 items + [funnel icon] [Filter] [count]) */}
           <div className="sticky top-[48px] z-20 bg-white px-[10px] py-[10px] flex items-center justify-between gap-[6px]">
             <div className="flex items-center gap-[6px] overflow-x-auto no-scrollbar flex-1 min-w-0">
-              {(['Bestsellers', 'Offers', 'SeasonalPick'] as const).map((chip) => {
-                const active = activeChip === chip;
-                return (
-                  <button
-                    key={chip}
-                    type="button"
-                    onClick={() => setActiveChip(chip)}
-                    className={`h-[28px] px-[10px] rounded-full text-[12px] leading-[16px] shrink-0 whitespace-nowrap transition-colors ${
-                      !t.isMp && active
-                        ? 'border border-brand text-brand bg-white font-medium'
-                        : !t.isMp
-                          ? 'border border-transparent text-[#1A1A1A] bg-[#F7F7F7] font-normal'
-                          : active
-                            ? 'font-medium'
-                            : 'font-normal'
-                    }`}
-                    style={
-                      t.isMp
-                        ? active
-                          ? {
-                              backgroundColor: t.accentBlue,
-                              color: t.gold,
-                            }
-                          : { backgroundColor: t.canvasBg, color: '#1A1A1A' }
-                        : undefined
-                    }
-                  >
-                    {tc(chip, isTc)}
-                  </button>
-                );
-              })}
+              {QUICK_CHIPS.map((chip) => (
+                <FilterPill
+                  key={chip.id}
+                  size="sm"
+                  selected={activeChip === chip.id}
+                  onClick={() => setActiveChip(chip.id)}
+                >
+                  {isTc ? chip.tc : chip.en}
+                </FilterPill>
+              ))}
             </div>
+
             <button
               type="button"
               onClick={() => setFilterDrawerOpen(true)}
@@ -478,6 +568,13 @@ export const CategoriesPage: React.FC = () => {
                 activeDrawerFilterCount > 0 ? 'text-brand' : 'text-[#1A1A1A]'
               }`}
             >
+              <BrandIcon
+                name="filter"
+                size={16}
+                color={
+                  activeDrawerFilterCount > 0 ? 'var(--color-brand-primary)' : '#1A1A1A'
+                }
+              />
               <span>{tc('Filter', isTc)}</span>
               {activeDrawerFilterCount > 0 && (
                 <span
@@ -487,64 +584,83 @@ export const CategoriesPage: React.FC = () => {
                   {activeDrawerFilterCount}
                 </span>
               )}
-              <BrandIcon
-                name="filter"
-                size={16}
-                color={activeDrawerFilterCount > 0 ? 'var(--color-brand-primary)' : '#1A1A1A'}
-              />
             </button>
           </div>
 
           {/* Product Rows */}
           <div className="px-[10px] divide-y divide-[#EFEFEF]">
-            {rows.map((item) => (
-              <div key={item.id} className="pt-[8px] pb-[6px] flex items-start gap-[8px]">
-                <button
-                  type="button"
-                  onClick={() => navigate('pdp', item.catalogProductId)}
-                  className="relative w-[80px] h-[80px] rounded-sm-token bg-white flex items-center justify-center shrink-0 overflow-hidden"
-                >
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-full h-full object-contain"
-                  />
-                </button>
+            {rows.map((item) => {
+              const catalogProduct = productLookup.get(item.catalogProductId);
+              const rawBadge =
+                item.badge ??
+                (item.inheritCatalogBadge !== false ? catalogProduct?.badge : undefined);
+              const badgeSpec = resolveProductBadgeSpec(rawBadge);
+              const displayTitle =
+                isTc && catalogProduct?.nameTc && item.name === catalogProduct.name
+                  ? catalogProduct.nameTc
+                  : tc(item.name, isTc);
 
-                <div className="flex-1 min-w-0 min-h-[84px] flex flex-col justify-between gap-[4px]">
-                  <div className="flex flex-col gap-[2px] pr-[4px]">
-                    <button
-                      type="button"
-                      onClick={() => navigate('pdp', item.catalogProductId)}
-                      className="text-left block w-full"
-                    >
-                      <p className="text-[13px] leading-[18px] font-normal text-[#1A1A1A] line-clamp-2">
-                        {tc(item.name, isTc)}
-                      </p>
-                    </button>
-                    <p className="text-[11px] leading-[16px] text-[#666666]">
-                      {tc(getRealisticSoldText(item.id), isTc)}
-                    </p>
-                    {item.promoTag && (
-                      <div className="mt-[2px]">
-                        <PromoTag label={item.promoTag} />
+              return (
+                <div
+                  key={item.id}
+                  className="pt-[8px] pb-[6px] flex items-start gap-[8px]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate('pdp', item.catalogProductId)}
+                    className="relative w-[80px] h-[80px] rounded-sm-token bg-white flex items-center justify-center shrink-0 overflow-hidden"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-contain"
+                    />
+                    {badgeSpec && rawBadge && (
+                      <div
+                        className={`absolute z-10 pointer-events-none ${
+                          t.isMp ? 'top-0 right-0' : 'top-[2px] right-[2px]'
+                        }`}
+                      >
+                        <ProductBadge type={rawBadge} />
                       </div>
                     )}
-                  </div>
+                  </button>
 
-                  <div className="min-h-[32px] flex items-center justify-between gap-[8px]">
-                    <div className="py-[4px] min-w-0">
-                      <PriceBlock
-                        price={item.price}
-                        originalPrice={item.originalPrice}
-                        size="sm"
-                      />
+                  <div className="flex-1 min-w-0 min-h-[84px] flex flex-col justify-between gap-[4px]">
+                    <div className="flex flex-col gap-[2px] pr-[4px]">
+                      <button
+                        type="button"
+                        onClick={() => navigate('pdp', item.catalogProductId)}
+                        className="text-left block w-full"
+                      >
+                        <p className="text-[13px] leading-[18px] font-product-name text-[#1A1A1A] line-clamp-2">
+                          {displayTitle}
+                        </p>
+                      </button>
+                      <p className="text-[11px] leading-[16px] text-[#666666]">
+                        {tc(getRealisticSoldText(item.id), isTc)}
+                      </p>
+                      {item.promoTag && (
+                        <div className="mt-[2px]">
+                          <PromoTag label={item.promoTag} />
+                        </div>
+                      )}
                     </div>
-                    <ProductAddControl productId={item.catalogProductId} size="sm" />
+
+                    <div className="min-h-[32px] flex items-center justify-between gap-[8px]">
+                      <div className="py-[4px] min-w-0">
+                        <PriceBlock
+                          price={item.price}
+                          originalPrice={item.originalPrice}
+                          size="sm"
+                        />
+                      </div>
+                      <ProductAddControl productId={item.catalogProductId} size="sm" />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {rows.length === 0 && (
               <div className="py-12 text-center text-[13px] text-[#858585]">
@@ -555,7 +671,7 @@ export const CategoriesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Shared Filter Bottom Sheet Drawer (same component as SearchResultsPage) */}
+      {/* Shared Filter Bottom Sheet Drawer */}
       <FilterDrawer
         open={filterDrawerOpen}
         selectedFilters={selectedFilters}
