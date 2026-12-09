@@ -76,6 +76,7 @@ const VALID_ROUTE_PAGES = new Set<RoutePage>([
   'pre-order',
   'recipes-list',
   'recipes-detail',
+  'ui-kit',
 ]);
 
 const VALID_SEED_PRESETS = new Set<SeedPresetId>([
@@ -118,6 +119,7 @@ const PAGE_LABELS: Record<RoutePage, { en: string; tc: string }> = {
   'pre-order': { en: 'Pre-Order', tc: '新鮮預訂' },
   'recipes-list': { en: 'Recipes', tc: '精選食譜' },
   'recipes-detail': { en: 'Recipe Detail', tc: '食譜詳情' },
+  'ui-kit': { en: 'UI Kit · Component Library', tc: 'UI Kit · 組件庫總覽' },
 };
 
 const LOCKED_BRAND = (
@@ -177,6 +179,9 @@ const ROUTE_PAGE_ALIASES: Record<string, RoutePage> = {
   recipe: 'recipes-detail',
   '3hreesixty': 'pre-order',
   preorder: 'pre-order',
+  uikit: 'ui-kit',
+  components: 'ui-kit',
+  'component-library': 'ui-kit',
 };
 
 function parseRoutePageParam(raw: string | null): RoutePage | undefined {

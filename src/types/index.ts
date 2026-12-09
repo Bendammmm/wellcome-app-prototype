@@ -33,7 +33,8 @@ export type RoutePage =
   | 'feedback'
   | 'pre-order'
   | 'recipes-list'
-  | 'recipes-detail';
+  | 'recipes-detail'
+  | 'ui-kit';
 
 export interface AuthUser {
   method: 'phone' | 'google' | 'apple';

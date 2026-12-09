@@ -22,6 +22,7 @@ import { FeedbackPage } from './pages/Feedback/FeedbackPage';
 import { PreOrderPage } from './pages/PreOrder/PreOrderPage';
 import { RecipesListPage } from './pages/Recipes/RecipesListPage';
 import { RecipesDetailPage } from './pages/Recipes/RecipesDetailPage';
+import { UIKitPage } from './pages/UIKit/UIKitPage';
 import { SplashPage } from './pages/Auth/SplashPage';
 import { LoginPage } from './pages/Auth/LoginPage';
 import { FulfillmentSheet } from './components/shared/FulfillmentSheet';
@@ -85,6 +86,8 @@ function renderPage(page: RoutePage, isMp: boolean): React.ReactNode {
       return isMp ? <RecipesListPage /> : <SearchPage />;
     case 'recipes-detail':
       return isMp ? <RecipesDetailPage /> : <SearchPage />;
+    case 'ui-kit':
+      return <UIKitPage />;
     default:
       return isMp ? <MpHomePage /> : <HomePage />;
   }
