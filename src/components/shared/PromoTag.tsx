@@ -2,11 +2,13 @@ import React from 'react';
 import { useEffectiveViewport } from '../director/ViewportContext';
 import { tc } from '../../i18n/mpTc';
 import { BrandIcon } from './BrandIcon';
+import { ProductBadge, type ProductBadgeType, resolveProductBadgeSpec } from './ProductBadge';
 
 interface PromoTagProps {
   label: string;
   applied?: boolean;
-  variant?: 'yellow' | 'leadtime' | 'gift' | 'new' | 'coming-soon';
+  variant?: 'yellow' | 'leadtime' | 'gift' | 'new' | 'badge' | 'coming-soon';
+  badgeType?: ProductBadgeType;
   className?: string;
 }
 
@@ -14,6 +16,7 @@ export const PromoTag: React.FC<PromoTagProps> = ({
   label,
   applied = false,
   variant = 'yellow',
+  badgeType,
   className = '',
 }) => {
   const { brand, lang } = useEffectiveViewport();
@@ -21,29 +24,25 @@ export const PromoTag: React.FC<PromoTagProps> = ({
   const isTc = lang === 'tc';
   const displayLabel = tc(label, isTc);
 
-  if (variant === 'new') {
+  if (variant === 'new' || variant === 'badge') {
+    const matched = resolveProductBadgeSpec(badgeType ?? label);
     return (
-      <span
-        className={`inline-flex items-center justify-center h-[16px] rounded-sm-token text-white leading-[16px] ${
-          isMp
-            ? 'text-[11px] font-medium px-[5px]'
-            : 'text-[12px] font-normal px-[4px]'
-        } ${className}`}
-        style={{ backgroundColor: 'var(--color-badge-new-bg)' }}
-      >
-        {displayLabel}
-      </span>
+      <ProductBadge
+        type={badgeType ?? (matched ? label : 'New')}
+        label={matched ? undefined : label}
+        className={className}
+      />
     );
   }
 
   if (variant === 'coming-soon') {
     return (
       <span
-        className={`inline-flex items-center justify-center bg-[#666666]/85 text-white text-[10px] font-medium leading-[14px] px-2 py-[2px] ${
+        className={`inline-flex items-center justify-center bg-[#FFFCF4] text-[#B37E14] text-[10px] font-medium leading-[14px] px-2 py-[2px] ${
           isMp ? 'rounded-none' : 'rounded-full'
         } ${className}`}
       >
-        {displayLabel}
+        {isTc && label.toLowerCase() === 'coming soon' ? '即將登場' : displayLabel}
       </span>
     );
   }

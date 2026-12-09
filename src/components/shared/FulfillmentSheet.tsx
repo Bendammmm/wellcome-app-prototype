@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { DELIVERY_ADDRESSES } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
+import { useEffectiveViewport } from '../director/ViewportContext';
+import { tc } from '../../i18n/mpTc';
 import type { FulfillmentMode } from '../../types';
 import { BottomSheetDrawer } from './BottomSheetDrawer';
 import { BrandIcon } from './BrandIcon';
@@ -15,6 +17,8 @@ export const FulfillmentSheet: React.FC = () => {
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
   const setFulfillment = useAppStore((s) => s.setFulfillment);
   const showToast = useAppStore((s) => s.showToast);
+  const { lang } = useEffectiveViewport();
+  const isTc = lang === 'tc';
 
   const [tab, setTab] = useState<FulfillmentMode>(fulfillmentMode);
   const [draftAddressId, setDraftAddressId] = useState(selectedAddressId);
@@ -36,7 +40,7 @@ export const FulfillmentSheet: React.FC = () => {
     <BottomSheetDrawer
       open={open}
       onClose={close}
-      title="Delivery or pickup?"
+      title={isTc ? '送貨或自取？' : 'Delivery or pickup?'}
       hideHeaderBorder
       maxHeightClass="max-h-[90dvh]"
       footer={
@@ -45,7 +49,7 @@ export const FulfillmentSheet: React.FC = () => {
           onClick={handleConfirm}
           className="w-full h-[46px] rounded-btn bg-brand text-on-brand text-[15px] font-bold active:opacity-90 transition-opacity"
         >
-          Continue
+          {tc('Continue', isTc)}
         </button>
       }
     >
@@ -70,15 +74,21 @@ export const FulfillmentSheet: React.FC = () => {
         <div className="p-4 space-y-3 min-h-[380px]">
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-medium text-[var(--color-text-secondary)]">
-              Select delivery address
+              {isTc ? '選擇送貨地址' : 'Select delivery address'}
             </span>
             <button
               type="button"
-              onClick={() => showToast('Add new address is mocked in this demo')}
+              onClick={() =>
+                showToast(
+                  isTc
+                    ? '示範模式下暫不開放新增地址'
+                    : 'Add new address is mocked in this demo'
+                )
+              }
               className="inline-flex items-center gap-[4px] text-[13px] font-medium text-[var(--color-text-muted)] active:opacity-75"
             >
               <BrandIcon name="plus" size={14} />
-              Add
+              {tc('Add', isTc)}
             </button>
           </div>
 
@@ -88,14 +98,12 @@ export const FulfillmentSheet: React.FC = () => {
               <div
                 key={addr.id}
                 onClick={() => setDraftAddressId(addr.id)}
-                className="rounded-lg-token p-3.5 border transition-colors cursor-pointer flex items-center gap-3 bg-card"
+                className="rounded-lg-token p-3.5 border transition-colors cursor-pointer flex items-center gap-3 bg-[#FFFFFF]"
                 style={{
                   borderColor: active
                     ? 'var(--color-brand-primary)'
                     : 'var(--color-border-default)',
-                  backgroundColor: active
-                    ? 'var(--color-brand-50)'
-                    : 'var(--color-surface-card)',
+                  backgroundColor: '#FFFFFF',
                 }}
               >
                 <BrandIcon
@@ -116,18 +124,18 @@ export const FulfillmentSheet: React.FC = () => {
                         style={{
                           color: 'var(--color-brand-primary)',
                           borderColor: 'var(--color-brand-primary)',
-                          backgroundColor: 'var(--color-surface-card)',
+                          backgroundColor: '#FFFFFF',
                         }}
                       >
-                        {addr.tag}
+                        {tc(addr.tag, isTc)}
                       </span>
                     )}
-                    <p className="text-[15px] font-bold text-[var(--color-text-primary)] truncate">
-                      {addr.title}
+                    <p className="text-[16px] leading-[24px] font-bold font-heading text-[var(--color-text-primary)] truncate">
+                      {tc(addr.title, isTc)}
                     </p>
                   </div>
                   <p className="text-[13px] text-[var(--color-text-secondary)] mt-1 leading-[18px]">
-                    {addr.address}
+                    {tc(addr.address, isTc)}
                   </p>
                   <p className="text-[12px] text-[var(--color-text-placeholder)] mt-1">
                     {addr.recipient} &nbsp; {addr.phone}
@@ -139,7 +147,11 @@ export const FulfillmentSheet: React.FC = () => {
                   aria-label="Edit address"
                   onClick={(e) => {
                     e.stopPropagation();
-                    showToast('Address editing is mocked in this demo');
+                    showToast(
+                      isTc
+                        ? '示範模式下暫不開放編輯地址'
+                        : 'Address editing is mocked in this demo'
+                    );
                   }}
                   className="w-[28px] h-[28px] flex items-center justify-center shrink-0 text-[var(--color-icon-secondary)] active:opacity-70"
                 >

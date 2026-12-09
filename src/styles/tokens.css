@@ -72,8 +72,9 @@
   --font-heading: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-price: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ad-hero: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-weight-product-name: 600;
 
-  /* 4. Price, Promo, Threshold & TabBar */
+  /* 4. Price, Promo, Product Badges, Pill, Threshold & TabBar */
   --color-price-current: #e40032;
   --color-price-original: #858585;
   --color-price-unit: #666666;
@@ -82,8 +83,32 @@
   --color-promo-fg: #1a1a1a;
   --color-promo-background: var(--color-promo-bg);
   --color-promo-foreground: var(--color-promo-fg);
-  --color-badge-new-bg: #e40032;
   --color-banner-yellow: #fff5cc;
+
+  /* 8 Product Badge Token Pairs (Components/Product Badge/*) */
+  --color-badge-new-bg: #e40032;
+  --color-badge-new-fg: #ffffff;
+  --color-badge-quality-pick-bg: #8e40ba;
+  --color-badge-quality-pick-fg: #ffffff;
+  --color-badge-best-seller-bg: #e36a20;
+  --color-badge-best-seller-fg: #ffffff;
+  --color-badge-only-here-bg: #b936c9;
+  --color-badge-only-here-fg: #ffffff;
+  --color-badge-limited-edition-bg: #325eb5;
+  --color-badge-limited-edition-fg: #ffffff;
+  --color-badge-own-brand-bg: #e40032;
+  --color-badge-own-brand-fg: #ffffff;
+  --color-badge-everyday-value-bg: #2e6c4d;
+  --color-badge-everyday-value-fg: #ffffff;
+  --color-badge-try-it-bg: #d14d81;
+  --color-badge-try-it-fg: #ffffff;
+
+  /* Filter Pill Tokens (Components/Pill/*) */
+  --color-pill-selected-bg: #ffffff;
+  --color-pill-selected-border: #e40032;
+  --color-pill-selected-fg: #e40032;
+  --color-pill-default-bg: #f7f7f7;
+  --color-pill-default-fg: #1a1a1a;
 
   --color-threshold-bg: #fff2eb;
   --color-threshold-border: #ffe4d6;
@@ -101,14 +126,14 @@
   --color-tabbar-active: #e40032;
   --color-tabbar-inactive: #858585;
   --color-tabbar-border: #efefef;
-  --color-tabbar-badge-bg: #e40032;
-  --color-tabbar-badge-fg: #ffffff;
+  --color-tabbar-badge-bg: #ffcf00;
+  --color-tabbar-badge-fg: #1a1a1a;
   --color-tabbar-selected: var(--color-tabbar-active);
   --color-tabbar-default: var(--color-tabbar-inactive);
 
   /* Folder Tabs (Fulfillment / Order Channel) */
-  --color-folder-grad-start: #ffe8e6;
-  --color-folder-grad-mid: #fff6f5;
+  --color-folder-grad-start: #ffebf1;
+  --color-folder-grad-mid: #fff6f8;
   --color-folder-inactive-bg: #f5f5f5;
 
   /* 5. Shape & Radii (WE: Friendly rounded corners) */
@@ -126,8 +151,9 @@
   --radius-full: var(--radius-pill);
 
   /* 6. Layout Spacing */
-  --space-page-inset: 12px;
-  --space-section-gap: 12px;
+  --space-page-inset: 8px;
+  --space-section-gap: 8px;
+  --space-module-pad: 12px;
 
   /* Shadows */
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -151,12 +177,30 @@
 [data-theme='mp-opt1-tc'] {
   --color-surface-canvas: #f7f5f0;
   --color-surface-subtle: #f7f5f0;
+  --font-weight-product-name: 400;
+
+  /* Shared MP Product Badges */
   --color-badge-new-bg: #9e0e11;
+  --color-badge-new-fg: #ffffff;
+  --color-badge-quality-pick-bg: #743c90;
+  --color-badge-quality-pick-fg: #ffffff;
+  --color-badge-best-seller-bg: #a65223;
+  --color-badge-best-seller-fg: #ffffff;
+  --color-badge-limited-edition-bg: #354a77;
+  --color-badge-limited-edition-fg: #ffffff;
+  --color-badge-everyday-value-bg: #2e6c4d;
+  --color-badge-everyday-value-fg: #ffffff;
+  --color-badge-try-it-bg: #9a416a;
+  --color-badge-try-it-fg: #ffffff;
+
+  /* Shared MP Pill Defaults */
+  --color-pill-default-bg: #f7f5f0;
+  --color-pill-default-fg: #1a1a1a;
 
   --color-threshold-bg: #ffffff;
-  --color-threshold-border: #eaeaea;
+  --color-threshold-border: #e0e0e0;
 
-  --color-tabbar-inactive: rgba(255, 255, 255, 0.6);
+  --color-tabbar-inactive: #858585;
   --color-tabbar-border: rgba(255, 255, 255, 0.08);
   --color-tabbar-badge-fg: #1a1a1a;
 
@@ -174,6 +218,7 @@
   /* Full-bleed edge-to-edge section rhythm */
   --space-page-inset: 0px;
   --space-section-gap: 12px;
+  --space-module-pad: 16px;
 }
 
 /* ==========================================================================
@@ -213,17 +258,26 @@
   --color-promo-bg: #ebf3ed;
   --color-promo-fg: #155d2d;
 
+  --color-badge-only-here-bg: #e5c89c;
+  --color-badge-only-here-fg: #1a1a1a;
+  --color-badge-own-brand-bg: #1b1b1a;
+  --color-badge-own-brand-fg: #ffffff;
+
+  --color-pill-selected-bg: #155d2d;
+  --color-pill-selected-border: #155d2d;
+  --color-pill-selected-fg: #ffffff;
+
   --color-threshold-accent: #155d2d;
   --color-threshold-bar: #155d2d;
-  --color-threshold-icon: #ffffff;
+  --color-threshold-icon: #e5c89c;
 
   --color-tabbar-bg: #000000;
   --color-tabbar-active: #ffffff;
-  --color-tabbar-badge-bg: #ffffff;
+  --color-tabbar-badge-bg: #e5c89c;
 
-  --color-folder-grad-start: #dceae0;
-  --color-folder-grad-mid: #f2f7f4;
-  --color-folder-inactive-bg: #f3f2ee;
+  --color-folder-grad-start: #ebf3ed;
+  --color-folder-grad-mid: #f5faf6;
+  --color-folder-inactive-bg: #f7f5f0;
 }
 
 /* ==========================================================================
@@ -263,6 +317,15 @@
   --color-promo-bg: #e3efe8;
   --color-promo-fg: #28443c;
 
+  --color-badge-only-here-bg: #ddb97d;
+  --color-badge-only-here-fg: #1a1a1a;
+  --color-badge-own-brand-bg: #28443c;
+  --color-badge-own-brand-fg: #ffffff;
+
+  --color-pill-selected-bg: #0f3655;
+  --color-pill-selected-border: #0f3655;
+  --color-pill-selected-fg: #ddb97d;
+
   --color-threshold-accent: #28443c;
   --color-threshold-bar: #28443c;
   --color-threshold-icon: #ddb97d;
@@ -271,9 +334,9 @@
   --color-tabbar-active: #ddb97d;
   --color-tabbar-badge-bg: #ddb97d;
 
-  --color-folder-grad-start: #d7e7de;
+  --color-folder-grad-start: #e3efe8;
   --color-folder-grad-mid: #f3f8f5;
-  --color-folder-inactive-bg: #f3f2ee;
+  --color-folder-inactive-bg: #f7f5f0;
 }
 
 /* MP Proposal TC: UI headings fall back to Noto Sans TC while ad hero & price stay Lora */
@@ -367,6 +430,9 @@
   .font-ad-hero {
     font-family: var(--font-ad-hero);
   }
+  .font-product-name {
+    font-weight: var(--font-weight-product-name);
+  }
 
   .px-page-inset {
     padding-left: var(--space-page-inset);
@@ -374,5 +440,12 @@
   }
   .gap-section {
     gap: var(--space-section-gap);
+  }
+  .p-module {
+    padding: var(--space-module-pad);
+  }
+  .px-module {
+    padding-left: var(--space-module-pad);
+    padding-right: var(--space-module-pad);
   }
 }

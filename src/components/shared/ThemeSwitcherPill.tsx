@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Palette, X } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { useUrlViewFlags } from '../../router/useUrlSync';
+import { BrandIcon } from './BrandIcon';
 
 const LOCKED_BRAND = (
   import.meta as unknown as { env?: Record<string, string | undefined> }
@@ -69,7 +69,26 @@ export const ThemeSwitcherPill: React.FC = () => {
           <span>
             {currentLabel} · {isTc ? '繁' : 'EN'}
           </span>
-          <Palette className="w-3 h-3 text-white/80" />
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="text-white/80 shrink-0"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 3C7.03 3 3 6.58 3 11C3 15.42 7.03 19 12 19C12.83 19 13.5 18.33 13.5 17.5C13.5 17.11 13.35 16.76 13.11 16.49C12.88 16.23 12.73 15.88 12.73 15.5C12.73 14.67 13.4 14 14.23 14H16C18.76 14 21 11.76 21 9C21 5.69 16.97 3 12 3Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor" />
+            <circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" />
+            <circle cx="14.5" cy="7.5" r="1.2" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" />
+          </svg>
         </button>
       </div>
     );
@@ -183,7 +202,7 @@ export const ThemeSwitcherPill: React.FC = () => {
           aria-label="Minimize theme switcher"
           className="w-[24px] h-[24px] rounded-full text-white/60 hover:text-white inline-flex items-center justify-center shrink-0"
         >
-          <X className="w-3 h-3" />
+          <BrandIcon name="close" size={12} />
         </button>
       </div>
     </div>

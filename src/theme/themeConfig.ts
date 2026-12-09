@@ -60,13 +60,15 @@ export interface BrandThemeTokens {
   tabBarBg: string;
   /** TabBar active color (#E40032 WE | #FFFFFF MP Baseline | #DDB97D MP Proposal) */
   tabBarActive: string;
-  /** TabBar inactive color (#858585 WE | rgba(255,255,255,0.6) MP) */
+  /** TabBar inactive color (#858585 across WE & MP) */
   tabBarInactive: string;
   /** Shape & Spacing Tokens */
   ctaRadius: string;
   cardRadius: string;
   sheetRadius: string;
   pageInset: string;
+  sectionGap: string;
+  modulePad: string;
   /** Theme-specific SVG icon set (WE vs MP Baseline vs MP Proposal) */
   icons: {
     tabHome: string;
@@ -184,11 +186,13 @@ export function getThemeTokens(
       thresholdAccent: '#155D2D',
       tabBarBg: '#000000',
       tabBarActive: '#FFFFFF',
-      tabBarInactive: 'rgba(255, 255, 255, 0.6)',
+      tabBarInactive: '#858585',
       ctaRadius: '0px',
       cardRadius: '0px',
       sheetRadius: '0px',
       pageInset: '0px',
+      sectionGap: '12px',
+      modulePad: '16px',
       icons: {
         tabHome: '/assets/figma/icons-mp-before/tab-home.svg',
         tabCategories: '/assets/figma/icons-mp-before/tab-categories.svg',
@@ -247,11 +251,13 @@ export function getThemeTokens(
       thresholdAccent: '#28443C',
       tabBarBg: '#28443C',
       tabBarActive: '#DDB97D',
-      tabBarInactive: 'rgba(255, 255, 255, 0.6)',
+      tabBarInactive: '#858585',
       ctaRadius: '0px',
       cardRadius: '0px',
       sheetRadius: '0px',
       pageInset: '0px',
+      sectionGap: '12px',
+      modulePad: '16px',
       icons: {
         tabHome: '/assets/figma/icons-mp-opt1/tab-home.svg',
         tabCategories: '/assets/figma/icons-mp-opt1/tab-categories.svg',
@@ -313,7 +319,9 @@ export function getThemeTokens(
     ctaRadius: '8px',
     cardRadius: '8px',
     sheetRadius: '16px',
-    pageInset: '12px',
+    pageInset: '8px',
+    sectionGap: '8px',
+    modulePad: '12px',
     icons: {
       tabHome: '/assets/figma/icons/tab-home.svg',
       tabCategories: '/assets/figma/icons/tab-categories.svg',

@@ -10,19 +10,23 @@ export type BrandIconName =
   | 'tab-ai'
   | 'tab-cart'
   | 'tab-me'
-  // Header & General Navigation (11)
+  // Header & General Navigation (15)
   | 'chevron-left'
   | 'chevron-right'
   | 'chevron-down'
+  | 'chevron-up'
+  | 'arrow-right'
   | 'close'
   | 'search'
   | 'qr-scan'
+  | 'qr-code'
   | 'share'
   | 'more'
   | 'settings'
   | 'edit'
   | 'trash'
-  // Commerce & Fulfillment (11)
+  | 'copy'
+  // Commerce & Fulfillment (16)
   | 'store'
   | 'truck'
   | 'cnc-bag'
@@ -31,10 +35,15 @@ export type BrandIconName =
   | 'minus'
   | 'addmore-cart'
   | 'promo-outline'
+  | 'ticket'
+  | 'gift'
   | 'filter'
   | 'sort-price'
   | 'crosshair'
-  // Form & Status (10)
+  | 'map-pin'
+  | 'navigation'
+  | 'clipboard-list'
+  // Form & Status (14)
   | 'radio-checked'
   | 'radio-blank'
   | 'checkbox-checked'
@@ -44,8 +53,11 @@ export type BrandIconName =
   | 'star-solid'
   | 'alert-circle'
   | 'alert-triangle'
+  | 'info'
+  | 'eye'
+  | 'shield-check'
   | 'check'
-  // Me & After-sales (8)
+  // Me & After-sales (11)
   | 'wallet'
   | 'package'
   | 'to-review'
@@ -53,6 +65,9 @@ export type BrandIconName =
   | 'credit-card'
   | 'help-agent'
   | 'survey'
+  | 'user-circle'
+  | 'award'
+  | 'history'
   | 'bell-notice';
 
 const MP_BASELINE_OVERRIDE_SET = new Set<BrandIconName>([

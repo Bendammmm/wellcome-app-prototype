@@ -9,9 +9,8 @@ export const AppTabBar: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const showToast = useAppStore((s) => s.showToast);
   const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
-  const { brand, lang } = useEffectiveViewport();
+  const { lang } = useEffectiveViewport();
 
-  const isMp = brand === 'mp';
   const isTc = lang === 'tc';
 
   const tabs: {
@@ -30,7 +29,7 @@ export const AppTabBar: React.FC = () => {
     },
     {
       id: 'yuuid',
-      label: isMp ? 'yuu ID' : 'yuuID',
+      label: 'yuuID',
       iconName: 'tab-yuuid',
       active: activePage === 'yuu-id',
     },
@@ -80,14 +79,10 @@ export const AppTabBar: React.FC = () => {
               }}
               className="flex flex-col items-center justify-center gap-0.5 py-0.5 relative active:opacity-75"
             >
-              <div
-                className={`relative flex items-center justify-center ${
-                  isMp ? 'w-[24px] h-[24px]' : 'w-[28px] h-[28px]'
-                }`}
-              >
+              <div className="relative flex items-center justify-center w-[24px] h-[24px]">
                 <BrandIcon
                   name={tab.iconName}
-                  size={isMp ? 20 : 28}
+                  size={24}
                   color={tabColor}
                   label={tab.label}
                 />
@@ -105,12 +100,10 @@ export const AppTabBar: React.FC = () => {
                 )}
               </div>
               <span
-                className={`text-[10px] leading-[14px] ${
-                  tab.active ? 'font-semibold' : 'font-medium'
-                }`}
+                className="text-[10px] leading-[14px] font-medium"
                 style={{ color: tabColor }}
               >
-                {tc(tab.label, isTc)}
+                {tab.id === 'yuuid' ? 'yuuID' : tc(tab.label, isTc)}
               </span>
             </button>
           );
