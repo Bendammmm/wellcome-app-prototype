@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ASSETS, ICONS, PRODUCTS, getProductById } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { BrandIcon } from '../../components/shared/BrandIcon';
+import { BrandStatement } from '../../components/shared/BrandStatement';
 import { CountdownTimer } from '../../components/shared/CountdownTimer';
 import { PriceBlock } from '../../components/shared/PriceBlock';
+import { ProductBadge } from '../../components/shared/ProductBadge';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { PromoTag } from '../../components/shared/PromoTag';
 
@@ -25,7 +26,7 @@ export const PdpPage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const submitSearch = useAppStore((s) => s.submitSearch);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
-  const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
+  const setFulfillment = useAppStore((s) => s.setFulfillment);
   const addToCart = useAppStore((s) => s.addToCart);
   const wishlistIds = useAppStore((s) => s.wishlistIds);
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
@@ -33,7 +34,7 @@ export const PdpPage: React.FC = () => {
   const t = useEffectiveTheme();
   const { isTc, t: i18n } = useI18n();
   const isMp = t.isMp;
-  const pdpStepperColor = t.isMpOpt1 ? 'var(--color-blue-400)' : '#1A1A1A';
+  const pdpStepperBtnColor = t.isMpOpt1 ? 'var(--color-blue-400)' : '#1A1A1A';
   const totalCartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 
   const product = getProductById(activeProductId);
@@ -56,6 +57,8 @@ export const PdpPage: React.FC = () => {
   const [deliveryDrawerOpen, setDeliveryDrawerOpen] = useState(false);
   const [afterAddedOpen, setAfterAddedOpen] = useState(false);
 
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
   const mpHeadingStyle: React.CSSProperties | undefined = isMp
     ? { fontFamily: t.headingFont, color: t.headingColor }
     : undefined;
@@ -69,21 +72,25 @@ export const PdpPage: React.FC = () => {
   }, [activeProductId, defaultVariantId]);
 
   useEffect(() => {
+    const scroller = rootRef.current?.closest('.app-viewport-scroller') as HTMLElement | null;
     const onScroll = () => {
-      setScrolled(window.scrollY > 220);
+      const y = scroller ? scroller.scrollTop : window.scrollY;
+      setScrolled(y > 220);
+      const containerTop = scroller ? scroller.getBoundingClientRect().top : 0;
       const ids = ['pdp-recommend', 'pdp-details', 'pdp-reviews', 'pdp-offers', 'pdp-overview'];
       for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 140) {
+        const el = rootRef.current?.querySelector<HTMLElement>(`#${id}`) ?? document.getElementById(id);
+        if (el && el.getBoundingClientRect().top - containerTop <= 140) {
           setActiveAnchor(id);
           break;
         }
       }
     };
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    const target: HTMLElement | Window = scroller ?? window;
+    target.addEventListener('scroll', onScroll, { passive: true });
+    return () => target.removeEventListener('scroll', onScroll);
+  }, [activeProductId]);
 
   const activeVariant = product.variants?.find((v) => v.id === selectedVariantId);
   const activePrice = activeVariant ? activeVariant.price : product.price;
@@ -91,26 +98,44 @@ export const PdpPage: React.FC = () => {
     ? undefined
     : activeVariant?.originalPrice ?? product.originalPrice;
   const activeUnitPrice = activeVariant?.unitPriceText ?? product.unitPriceText;
-  const activeTitle = activeVariant ? activeVariant.fullTitle : product.name;
+  const displayActiveTitle = activeVariant
+    ? tc(activeVariant.fullTitle, isTc)
+    : isTc && product.nameTc
+      ? product.nameTc
+      : tc(product.name, isTc);
+  const displayDescription =
+    isTc && product.descriptionTc
+      ? product.descriptionTc
+      : product.description
+        ? tc(product.description, isTc)
+        : undefined;
 
   const galleryImages =
     product.gallery && product.gallery.length > 0 ? product.gallery : [product.image];
 
   const handleScrollTo = (id: string) => {
     setActiveAnchor(id);
-    const el = document.getElementById(id);
-    if (el) {
+    const scroller = rootRef.current?.closest('.app-viewport-scroller') as HTMLElement | null;
+    const el = rootRef.current?.querySelector<HTMLElement>(`#${id}`) ?? document.getElementById(id);
+    if (!el) return;
+    if (scroller) {
+      const top =
+        el.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop -
+        96;
+      scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    } else {
       const y = el.getBoundingClientRect().top + window.scrollY - 96;
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     }
   };
 
+  // Unlocked across BOTH WE & MP per Figma `after added recommend` (11216:416612)
   const handlePrimaryAddToCart = () => {
-    addToCart(product.id, pendingQty, activeVariant?.id, !isMp);
+    addToCart(product.id, pendingQty, activeVariant?.id, true);
     setOptionDrawerOpen(false);
-    if (!isMp) {
-      setAfterAddedOpen(true);
-    }
+    setAfterAddedOpen(true);
   };
 
   const handleAddBundle = () => {
@@ -120,37 +145,61 @@ export const PdpPage: React.FC = () => {
     showToast(i18n('Bundle (3 items) added to cart!'));
   };
 
-  const relatedProducts = PRODUCTS.filter(
-    (p) =>
-      p.id !== product.id &&
-      ['zespri-kiwi', 'us-beef-blade', 'jumbo-blueberry', 'fuji-apple'].includes(p.id)
+  const relatedProducts = useMemo(
+    () =>
+      PRODUCTS.filter(
+        (p) =>
+          p.id !== product.id &&
+          ['zespri-kiwi', 'us-beef-blade', 'jumbo-blueberry', 'fuji-apple'].includes(p.id)
+      ),
+    [product.id]
   );
-  const youMayLike = PRODUCTS.filter((p) =>
-    [
+
+  const youMayLike = useMemo(
+    () =>
+      PRODUCTS.filter((p) =>
+        [
+          'belena-shiraz',
+          'bin-180-wine',
+          'nissin-bowl',
+          'jumbo-blueberry',
+          'zespri-kiwi',
+          'us-beef-blade',
+          'fuji-apple',
+          'emina-cheese',
+        ].includes(p.id)
+      ),
+    []
+  );
+
+  const oftenBought = useMemo(() => {
+    const priorityIds = [
+      'emina-cheese',
+      'ferrarini-ham',
+      'wagyu-ribeye-200g',
+      'whispering-angel-rose',
+      'zespri-kiwi',
+      'jumbo-blueberry',
+      'atlantic-salmon',
+      'aus-hass-avocado',
       'belena-shiraz',
       'bin-180-wine',
-      'nissin-bowl',
-      'jumbo-blueberry',
-      'zespri-kiwi',
       'us-beef-blade',
       'fuji-apple',
-      'emina-cheese',
-    ].includes(p.id)
-  );
-  const oftenBought = (() => {
-    const others = PRODUCTS.filter((p) => p.id !== product.id);
-    if (others.length >= 15) return others.slice(0, 15);
-    const expanded = [...others];
-    let idx = 0;
-    while (expanded.length < 15 && others.length > 0) {
-      expanded.push(others[idx % others.length]);
-      idx += 1;
-    }
-    return expanded;
-  })();
+    ];
+    const prioritized = priorityIds
+      .filter((id) => id !== product.id)
+      .map((id) => PRODUCTS.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
+    const remaining = PRODUCTS.filter(
+      (p) => p.id !== product.id && !priorityIds.includes(p.id)
+    );
+    return [...prioritized, ...remaining].slice(0, 12);
+  }, [product.id]);
 
   return (
     <div
+      ref={rootRef}
       className="min-h-dvh pb-[92px]"
       style={{ backgroundColor: isMp ? t.canvasBg : '#F7F7F7' }}
     >
@@ -252,6 +301,7 @@ export const PdpPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Active anchor tab strictly bound to var(--color-brand-primary) (#28443C on MP New) */}
         <div className="flex items-center justify-between px-3 border-t border-subtle">
           {ANCHOR_TABS.map((tab) => {
             const active = activeAnchor === tab.id;
@@ -265,6 +315,14 @@ export const PdpPage: React.FC = () => {
                     ? 'border-brand text-brand font-bold'
                     : 'border-transparent text-[#3D3D3D] font-medium'
                 }`}
+                style={
+                  active
+                    ? {
+                        color: 'var(--color-brand-primary)',
+                        borderColor: 'var(--color-brand-primary)',
+                      }
+                    : undefined
+                }
               >
                 {i18n(tab.label)}
               </button>
@@ -274,10 +332,13 @@ export const PdpPage: React.FC = () => {
       </header>
 
       {/* 1. Product Gallery (Overview — Figma 7668:107967, 393x393) */}
-      <section id="pdp-overview" className="relative bg-white w-full aspect-square flex items-center justify-center overflow-hidden">
+      <section
+        id="pdp-overview"
+        className="relative bg-white w-full aspect-square flex items-center justify-center overflow-hidden"
+      >
         <img
           src={galleryImages[slideIndex]}
-          alt={activeTitle}
+          alt={displayActiveTitle}
           onClick={() => setSlideIndex((i) => (i + 1) % galleryImages.length)}
           className="w-full h-full object-contain p-4 cursor-pointer"
         />
@@ -308,9 +369,7 @@ export const PdpPage: React.FC = () => {
                     {tc(v.label, isTc)}
                   </p>
                   <div className="flex items-end gap-[4px] whitespace-nowrap">
-                    <span
-                      className="inline-flex items-start font-bold text-[#1A1A1A] font-price"
-                    >
+                    <span className="inline-flex items-start font-bold text-[#1A1A1A] font-price">
                       <span className="text-[10px] leading-[16px]">&#36;</span>
                       <span className="text-[16px] leading-[20px]">{intPart}</span>
                       <span className="text-[10px] leading-[16px]">.{decPart}</span>
@@ -331,7 +390,11 @@ export const PdpPage: React.FC = () => {
             className="absolute right-0 inset-y-0 w-[69px] bg-card shadow-[-8px_0_14px_-2px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-[2px] text-[10px] leading-[14px] font-medium text-[#666666]"
           >
             <BrandIcon name="chevron-right" size={16} color="#666666" />
-            <span>{isTc ? `${product.variants.length} 個規格` : `${product.variants.length} options`}</span>
+            <span>
+              {isTc
+                ? `${product.variants.length} 個規格`
+                : `${product.variants.length} options`}
+            </span>
           </button>
         </section>
       )}
@@ -392,9 +455,7 @@ export const PdpPage: React.FC = () => {
           ) : (
             <div className={`${padX} pt-[12px]`}>
               <div className="flex items-baseline gap-[4px] whitespace-nowrap">
-                <span
-                  className="inline-flex items-start font-bold text-[28px] leading-[36px] text-price font-price"
-                >
+                <span className="inline-flex items-start font-bold text-[28px] leading-[36px] text-price font-price">
                   &#36;{activePrice.toFixed(2)}
                 </span>
                 {activeUnitPrice ? (
@@ -427,12 +488,12 @@ export const PdpPage: React.FC = () => {
                 className="text-[18px] leading-[28px] font-bold text-[#1A1A1A]"
                 style={mpHeadingStyle}
               >
-                {tc(activeTitle, isTc)}
+                {displayActiveTitle}
               </h1>
 
-              {product.description && (
+              {displayDescription && (
                 <p className="text-[14px] leading-[20px] font-normal text-[#666666]">
-                  {tc(product.description, isTc)}
+                  {displayDescription}
                 </p>
               )}
             </div>
@@ -526,7 +587,10 @@ export const PdpPage: React.FC = () => {
         <section id="pdp-offers" className="space-y-[8px]">
           <div className="bg-card rounded-lg-token overflow-hidden">
             <div className={padAll}>
-              <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
+              <h2
+                className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                style={mpHeadingStyle}
+              >
                 {tc('Offers', isTc)}
               </h2>
             </div>
@@ -565,7 +629,9 @@ export const PdpPage: React.FC = () => {
           </div>
 
           {/* Stamp Card */}
-          <div className={`relative overflow-hidden bg-card rounded-lg-token ${padX} py-[8px] flex items-center gap-[12px]`}>
+          <div
+            className={`relative overflow-hidden bg-card rounded-lg-token ${padX} py-[8px] flex items-center gap-[12px]`}
+          >
             <img
               src={ICONS.stampRewardBg}
               alt=""
@@ -593,7 +659,9 @@ export const PdpPage: React.FC = () => {
                 )}
               </p>
               <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                {isTc ? '購買此貨品即可參與儲印花活動。' : 'Purchase this item to participate in stamp collecting.'}
+                {isTc
+                  ? '購買此貨品即可參與儲印花活動。'
+                  : 'Purchase this item to participate in stamp collecting.'}
               </p>
             </div>
           </div>
@@ -601,7 +669,10 @@ export const PdpPage: React.FC = () => {
           {/* Bundle Discount Card */}
           <div className="bg-card rounded-lg-token overflow-hidden">
             <div className={`${padAll} flex flex-col gap-[4px]`}>
-              <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
+              <h2
+                className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                style={mpHeadingStyle}
+              >
                 {tc('Bundle discount', isTc)}
               </h2>
               <p className="text-[12px] leading-[16px] font-normal text-[#666666]">
@@ -611,17 +682,25 @@ export const PdpPage: React.FC = () => {
             <div className={`${padX} pb-[12px] space-y-[12px]`}>
               <div className="pt-[4px] flex items-center gap-[8px]">
                 {[
-                  { img: ASSETS.wineBottleClean, name: 'Grant Burge GB51 Cabernet Shiraz 750ML', price: 135 },
-                  { img: ASSETS.eminaCheese, name: 'Emina Vanilla Dess Nuts 6PC', price: 68 },
-                  { img: ASSETS.ferrariniHam, name: 'Ferrarini Italian Parma Ham Slice 18 Mth 90GM', price: 80 },
+                  {
+                    img: ASSETS.wineBottleClean,
+                    name: 'Grant Burge GB51 Cabernet Shiraz 750ML',
+                    price: 135,
+                  },
+                  {
+                    img: ASSETS.eminaCheese,
+                    name: 'Emina Vanilla Dess Nuts 6PC',
+                    price: 68,
+                  },
+                  {
+                    img: ASSETS.ferrariniHam,
+                    name: 'Ferrarini Italian Parma Ham Slice 18 Mth 90GM',
+                    price: 80,
+                  },
                 ].map((b, idx) => (
                   <React.Fragment key={b.name}>
-                    {idx > 0 && (
-                      <BrandIcon name="plus" size={14} color="#666666" />
-                    )}
-                    <div
-                      className="flex-1 min-w-0 overflow-hidden bg-white border border-default rounded-card flex flex-col"
-                    >
+                    {idx > 0 && <BrandIcon name="plus" size={14} color="#666666" />}
+                    <div className="flex-1 min-w-0 overflow-hidden bg-white border border-default rounded-card flex flex-col">
                       <div className="w-full h-[80px] flex items-center justify-center bg-white">
                         <img src={b.img} alt={b.name} className="w-full h-full object-contain" />
                       </div>
@@ -641,7 +720,9 @@ export const PdpPage: React.FC = () => {
               </div>
               <div className="pt-[12px] border-t border-default flex items-center justify-between gap-[12px]">
                 <div className="flex items-baseline gap-[4px] min-w-0">
-                  <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">{tc('Total', isTc)}</span>
+                  <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">
+                    {tc('Total', isTc)}
+                  </span>
                   <span className="text-[16px] leading-[20px] font-bold text-price font-price">
                     &#36;200.00
                   </span>
@@ -665,10 +746,15 @@ export const PdpPage: React.FC = () => {
         <section id="pdp-reviews" className="bg-card rounded-lg-token overflow-hidden">
           <div className={`${padAll} flex items-center gap-[8px]`}>
             <div className="flex-1 flex items-center gap-[4px] min-w-0">
-              <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
+              <h2
+                className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+                style={mpHeadingStyle}
+              >
                 {tc('Reviews', isTc)}
               </h2>
-              <span className="text-[14px] leading-[20px] font-normal text-[#666666]">(1.2k+)</span>
+              <span className="text-[14px] leading-[20px] font-normal text-[#666666]">
+                (1.2k+)
+              </span>
             </div>
             <div className="inline-flex items-center gap-[4px] shrink-0">
               <span className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">4.9</span>
@@ -699,7 +785,9 @@ export const PdpPage: React.FC = () => {
               <div className="py-[12px] border-b border-default space-y-[8px]">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-[8px]">
-                    <span className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A]">Lucy</span>
+                    <span className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A]">
+                      Lucy
+                    </span>
                     <span className="inline-flex items-center gap-[2px]">
                       {[0, 1, 2, 3, 4].map((i) => (
                         <BrandIcon key={i} name="star-solid" size={14} color="#FFB800" />
@@ -710,7 +798,10 @@ export const PdpPage: React.FC = () => {
                 </div>
                 <div className="flex items-start gap-[12px]">
                   <p className="flex-1 text-[14px] leading-[20px] text-[#3D3D3D] line-clamp-3">
-                    {tc("This bottle of liquor is very delicious, and the packaging is also very exquisite. When I got it, I thought it was a work of art and couldn't bear to open it.", isTc)}
+                    {tc(
+                      "This bottle of liquor is very delicious, and the packaging is also very exquisite. When I got it, I thought it was a work of art and couldn't bear to open it.",
+                      isTc
+                    )}
                   </p>
                   <img
                     src={ASSETS.wineBottleClean}
@@ -722,7 +813,9 @@ export const PdpPage: React.FC = () => {
               <div className="py-[12px] space-y-[8px]">
                 <div className="flex items-center justify-between">
                   <div className="inline-flex items-center gap-[8px]">
-                    <span className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A]">An</span>
+                    <span className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A]">
+                      An
+                    </span>
                     <span className="inline-flex items-center gap-[2px]">
                       {[0, 1, 2, 3, 4].map((i) => (
                         <BrandIcon key={i} name="star-solid" size={14} color="#FFB800" />
@@ -759,7 +852,7 @@ export const PdpPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 8. Product Details */}
+        {/* 8. Product Details + Dynamic <BrandStatement /> */}
         <section
           id="pdp-details"
           className={`bg-card overflow-hidden ${isMp ? '' : '-mx-[8px]'}`}
@@ -769,14 +862,17 @@ export const PdpPage: React.FC = () => {
             onClick={() => setDetailsOpen((o) => !o)}
             className={`w-full ${padAll} flex items-center justify-between`}
           >
-            <h2 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]" style={mpHeadingStyle}>
+            <h2
+              className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+              style={mpHeadingStyle}
+            >
               {tc('Product details', isTc)}
             </h2>
-            {detailsOpen ? (
-              <ChevronUp className="w-4 h-4 text-[#666666]" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-[#666666]" />
-            )}
+            <BrandIcon
+              name={detailsOpen ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color="#666666"
+            />
           </button>
 
           {detailsOpen && (
@@ -801,8 +897,22 @@ export const PdpPage: React.FC = () => {
                       {tc(product.specs?.origin ?? 'Australia', isTc)}
                     </p>
                   </div>
+                  {!isMp && (
+                    <div className="space-y-[8px]">
+                      <p className="text-[12px] leading-[16px] text-[#666666]">
+                        {isTc ? '取貨期限' : 'Pick up period'}
+                      </p>
+                      <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
+                        {isTc
+                          ? '到貨通知起計 3 日內到店自取'
+                          : 'Within 3 days from ready-for-pickup notice'}
+                      </p>
+                    </div>
+                  )}
                   <div className="space-y-[8px]">
-                    <p className="text-[12px] leading-[16px] text-[#666666]">{i18n('Brand / Category')}</p>
+                    <p className="text-[12px] leading-[16px] text-[#666666]">
+                      {i18n('Brand / Category')}
+                    </p>
                     <div className="flex flex-wrap gap-[8px]">
                       {(product.specs?.brandCategories ?? ['Grant Burge', 'Red wine']).map((c) => (
                         <button
@@ -825,7 +935,7 @@ export const PdpPage: React.FC = () => {
                       {product.specs.grape}
                     </p>
                   )}
-                  {product.description && <p>{tc(product.description, isTc)}</p>}
+                  {displayDescription && <p>{displayDescription}</p>}
                 </div>
 
                 {product.detailImages && product.detailImages.length > 0 && (
@@ -843,59 +953,52 @@ export const PdpPage: React.FC = () => {
                 )}
               </div>
 
-              {isMp ? (
-                <img
-                  src="/assets/figma/mp/pdp-brand-message.png"
-                  alt="Market Place Quality Commitment"
-                  className="w-full h-auto block"
-                />
-              ) : (
-                <div className="px-[12px] pb-[16px] pt-[16px] border-t border-subtle flex items-center gap-[12px]">
-                  <img
-                    src={ASSETS.trusted80Logo}
-                    alt="Wellcome 80+ Years"
-                    className="w-[58px] h-[56px] object-contain shrink-0"
-                  />
-                  <div className="space-y-[4px]">
-                    <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
-                      {i18n('Wellcome · Trusted for 80+ Years')}
-                    </p>
-                    <p className="text-[14px] leading-[20px] text-[#666666]">
-                      {i18n('Fresh · Quality · Value')}
-                    </p>
-                  </div>
-                </div>
-              )}
+              {/* Tokenized <BrandStatement /> (WE 80+ Years vs MP Quality Commitment 3 shield-checks) */}
+              <BrandStatement className="border-t border-subtle" />
             </div>
           )}
         </section>
 
-        {/* 9. You May Like */}
+        {/* 9. You May Like (with "See all >" & borderless clean cards) */}
         <section
           id="pdp-recommend"
           className="bg-card rounded-lg-token py-[12px] overflow-hidden"
         >
-          <h2
-            className={`${padX} text-[16px] leading-[24px] font-bold text-[#1A1A1A] mb-[8px]`}
-            style={mpHeadingStyle}
-          >
-            {tc('You May Like', isTc)}
-          </h2>
+          <div className={`${padX} mb-[8px] flex items-center justify-between gap-[8px]`}>
+            <h2
+              className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
+              style={mpHeadingStyle}
+            >
+              {tc('You May Like', isTc)}
+            </h2>
+            <button
+              type="button"
+              onClick={() =>
+                submitSearch(product.specs?.brandCategories?.[1] ?? 'Milk')
+              }
+              className="h-[24px] inline-flex items-center gap-[2px] text-[12px] leading-[16px] text-[#666666] whitespace-nowrap shrink-0 active:opacity-75"
+            >
+              <span>{tc('See all', isTc)}</span>
+              <BrandIcon name="chevron-right" size={16} color="#666666" />
+            </button>
+          </div>
           <div className={`flex gap-[8px] overflow-x-auto no-scrollbar ${padX}`}>
             {youMayLike.map((item) => (
               <ProductCard
                 key={`pdp-rec-${item.id}`}
                 product={item}
                 variant="compact"
-                className={`w-[136px] shrink-0 ${isMp ? 'border border-[#EFECE6]' : 'border border-[#F2F2F2]'}`}
+                className="w-[136px] shrink-0"
               />
             ))}
           </div>
         </section>
       </div>
 
-      {/* Sticky Footer */}
-      <footer className={`app-fixed-bar bottom-0 z-30 bg-card border-t border-subtle ${padX} pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))] flex items-center justify-between shadow-[0_-2px_8px_rgba(0,0,0,0.06)]`}>
+      {/* Sticky Footer (MP Stepper: left/right -/+ #2B5979, middle qty #1A1A1A) */}
+      <footer
+        className={`app-fixed-bar bottom-0 z-30 bg-card border-t border-subtle ${padX} pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))] flex items-center justify-between shadow-[0_-2px_8px_rgba(0,0,0,0.06)]`}
+      >
         <button
           type="button"
           onClick={() => navigate('cart')}
@@ -930,14 +1033,11 @@ export const PdpPage: React.FC = () => {
               onClick={() => setPendingQty((q) => Math.max(1, q - 1))}
               aria-label="Decrease quantity"
               className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
-              style={{ color: pdpStepperColor }}
+              style={{ color: pdpStepperBtnColor }}
             >
-              <BrandIcon name="minus" size={20} color={pdpStepperColor} />
+              <BrandIcon name="minus" size={20} color={pdpStepperBtnColor} />
             </button>
-            <span
-              className="w-[40px] text-center text-[16px] leading-[24px] font-bold tabular-nums"
-              style={{ color: pdpStepperColor }}
-            >
+            <span className="w-[40px] text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] tabular-nums">
               {pendingQty}
             </span>
             <button
@@ -945,9 +1045,9 @@ export const PdpPage: React.FC = () => {
               onClick={() => setPendingQty((q) => q + 1)}
               aria-label="Increase quantity"
               className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
-              style={{ color: pdpStepperColor }}
+              style={{ color: pdpStepperBtnColor }}
             >
-              <BrandIcon name="plus" size={20} color={pdpStepperColor} />
+              <BrandIcon name="plus" size={20} color={pdpStepperBtnColor} />
             </button>
           </div>
 
@@ -961,11 +1061,12 @@ export const PdpPage: React.FC = () => {
         </div>
       </footer>
 
-      {/* Drawer 1: Select Option */}
+      {/* Drawer 1: Select Option (bg-canvas sheet, pure white selected card + 1px brand border, borderless thumb) */}
       <BottomSheetDrawer
         open={optionDrawerOpen}
         onClose={() => setOptionDrawerOpen(false)}
         title={i18n('Select Option')}
+        sheetBgClass="bg-canvas"
         footer={
           <div className="flex items-center justify-between">
             <button
@@ -976,7 +1077,11 @@ export const PdpPage: React.FC = () => {
               }}
               className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
             >
-              <BrandIcon name="tab-cart" size={26} color={t.isMpOpt1 ? '#28443C' : '#1A1A1A'} />
+              <BrandIcon
+                name="tab-cart"
+                size={26}
+                color={t.isMpOpt1 ? '#28443C' : '#1A1A1A'}
+              />
               {totalCartCount > 0 && (
                 <span
                   className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[3px] rounded-full text-[#1A1A1A] text-[10px] leading-[12px] flex items-center justify-center border border-white"
@@ -993,14 +1098,11 @@ export const PdpPage: React.FC = () => {
                   onClick={() => setPendingQty((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
                   className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
-                  style={{ color: pdpStepperColor }}
+                  style={{ color: pdpStepperBtnColor }}
                 >
-                  <BrandIcon name="minus" size={20} color={pdpStepperColor} />
+                  <BrandIcon name="minus" size={20} color={pdpStepperBtnColor} />
                 </button>
-                <span
-                  className="w-[40px] text-center text-[16px] leading-[24px] font-bold tabular-nums"
-                  style={{ color: pdpStepperColor }}
-                >
+                <span className="w-[40px] text-center text-[16px] leading-[24px] font-bold text-[#1A1A1A] tabular-nums">
                   {pendingQty}
                 </span>
                 <button
@@ -1008,9 +1110,9 @@ export const PdpPage: React.FC = () => {
                   onClick={() => setPendingQty((q) => q + 1)}
                   aria-label="Increase quantity"
                   className="w-[40px] h-[40px] rounded-btn bg-subtle flex items-center justify-center active:bg-[#EAEAEA]"
-                  style={{ color: pdpStepperColor }}
+                  style={{ color: pdpStepperBtnColor }}
                 >
-                  <BrandIcon name="plus" size={20} color={pdpStepperColor} />
+                  <BrandIcon name="plus" size={20} color={pdpStepperBtnColor} />
                 </button>
               </div>
               <button
@@ -1024,26 +1126,27 @@ export const PdpPage: React.FC = () => {
           </div>
         }
       >
-        <div className="p-4 space-y-3">
+        <div className="p-4 space-y-3 bg-canvas">
           {product.variants?.map((v) => {
             const active = v.id === activeVariant?.id;
             return (
               <div
                 key={v.id}
                 onClick={() => setSelectedVariantId(v.id)}
-                className={`rounded-lg-token p-3 border flex items-center gap-3 cursor-pointer transition-colors ${
-                  active ? 'border-brand bg-brand-50' : 'border-default bg-card'
+                className={`rounded-lg-token p-3 border bg-card flex items-center gap-3 cursor-pointer transition-colors ${
+                  active ? 'border-brand' : 'border-transparent'
                 }`}
               >
-                <div className="relative w-[72px] h-[72px] rounded-card bg-white border border-subtle p-1 flex items-center justify-center shrink-0">
-                  <img src={v.image} alt={v.label} className="w-full h-full object-contain" />
+                <div className="relative w-[72px] h-[72px] rounded-card bg-white flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    src={v.image}
+                    alt={v.label}
+                    className="w-full h-full object-contain"
+                  />
                   {v.badge && (
-                    <span
-                      className="absolute top-0 right-0 text-white text-[9px] font-bold px-1 rounded-xs-token"
-                      style={{ backgroundColor: 'var(--color-badge-new-bg)' }}
-                    >
-                      {tc(v.badge, isTc)}
-                    </span>
+                    <div className="absolute top-0 right-0 z-10">
+                      <ProductBadge type={v.badge} />
+                    </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -1051,7 +1154,9 @@ export const PdpPage: React.FC = () => {
                     {tc(v.fullTitle, isTc)}
                   </p>
                   {v.soldText && (
-                    <p className="text-[11px] text-[#858585] mt-0.5">{tc(v.soldText, isTc)}</p>
+                    <p className="text-[11px] text-[#858585] mt-0.5">
+                      {tc(v.soldText, isTc)}
+                    </p>
                   )}
                   {v.promoTag && (
                     <div className="mt-1">
@@ -1073,61 +1178,107 @@ export const PdpPage: React.FC = () => {
         </div>
       </BottomSheetDrawer>
 
-      {/* Drawer 2: Delivery Method */}
+      {/* Drawer 2: Delivery Method (tap card directly to select & close; single-line subtitle) */}
       <BottomSheetDrawer
         open={deliveryDrawerOpen}
         onClose={() => setDeliveryDrawerOpen(false)}
         title={i18n('Delivery method')}
         headerVariant="transparent"
         sheetBgClass="bg-canvas"
-        footer={
+      >
+        <div className="px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-1 space-y-3 bg-canvas">
           <button
             type="button"
             onClick={() => {
+              setFulfillment('delivery');
               setDeliveryDrawerOpen(false);
-              openFulfillmentSheet();
             }}
-            className="w-full h-[44px] rounded-btn bg-brand text-on-brand text-[14px] font-bold"
+            className={`w-full text-left bg-card rounded-lg-token p-4 border flex items-center justify-between gap-3 transition-colors active:opacity-90 ${
+              fulfillmentMode === 'delivery' ? 'border-brand' : 'border-transparent'
+            }`}
           >
-            {i18n('Switch Delivery / Click & Collect')}
+            <div className="flex items-start gap-3 min-w-0">
+              <BrandIcon
+                name="truck"
+                size={22}
+                color="var(--color-brand-primary)"
+                className="mt-0.5"
+              />
+              <div className="min-w-0">
+                <p className="text-[15px] leading-[22px] font-bold text-[#1A1A1A]">
+                  {i18n('Home Delivery')}
+                </p>
+                <p className="text-[13px] leading-[18px] text-[#666666] mt-0.5">
+                  {isTc
+                    ? '買滿 $399 即享免費送貨上門。'
+                    : 'Free delivery on orders over $399.'}
+                </p>
+              </div>
+            </div>
+            <BrandIcon
+              name={fulfillmentMode === 'delivery' ? 'radio-checked' : 'radio-blank'}
+              size={20}
+              color={
+                fulfillmentMode === 'delivery'
+                  ? 'var(--color-brand-primary)'
+                  : '#B8B8B8'
+              }
+            />
           </button>
-        }
-      >
-        <div className="px-4 pb-4 pt-1 space-y-3 bg-canvas">
-          <div className="bg-card rounded-lg-token p-4 border border-subtle">
-            <p className="text-[15px] font-bold text-[#1A1A1A]">{i18n('Home Delivery')}</p>
-            <p className="text-[13px] text-[#3D3D3D] mt-1">
-              {isTc
-                ? '最低消費 $200 · 買滿 $500 即享免費送貨上門。'
-                : 'Min order $200 · Free delivery on orders over $500.'}
-            </p>
-            <p className="text-[11px] text-[#858585] mt-1">
-              {isTc
-                ? '買滿 $800 更可享全單額外 88 折優惠。'
-                : 'Spend $800+ for 12% extra order savings.'}
-            </p>
-          </div>
-          <div className="bg-card rounded-lg-token p-4 border border-subtle">
-            <p className="text-[15px] font-bold text-[#1A1A1A]">{i18n('Click & Collect')}</p>
-            <p className="text-[13px] text-[#3D3D3D] mt-1">
-              {isTc
-                ? '最低消費 $50 · 買滿 $200 即享免費網購店取。'
-                : 'Min order $50 · Free pick-up on orders over $200.'}
-            </p>
-            <p className="text-[11px] text-[#858585] mt-1">
-              {isTc
-                ? '買滿 $800 更可享全單額外 88 折優惠。'
-                : 'Spend $800+ for 12% extra order savings.'}
-            </p>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFulfillment('click_and_collect');
+              setDeliveryDrawerOpen(false);
+            }}
+            className={`w-full text-left bg-card rounded-lg-token p-4 border flex items-center justify-between gap-3 transition-colors active:opacity-90 ${
+              fulfillmentMode === 'click_and_collect'
+                ? 'border-brand'
+                : 'border-transparent'
+            }`}
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <BrandIcon
+                name="cnc-bag"
+                size={22}
+                color="var(--color-brand-primary)"
+                className="mt-0.5"
+              />
+              <div className="min-w-0">
+                <p className="text-[15px] leading-[22px] font-bold text-[#1A1A1A]">
+                  {i18n('Click & Collect')}
+                </p>
+                <p className="text-[13px] leading-[18px] text-[#666666] mt-0.5">
+                  {isTc
+                    ? '買滿 $50 即享免費網購店取。'
+                    : 'Free Pick-up on orders over $50.'}
+                </p>
+              </div>
+            </div>
+            <BrandIcon
+              name={
+                fulfillmentMode === 'click_and_collect'
+                  ? 'radio-checked'
+                  : 'radio-blank'
+              }
+              size={20}
+              color={
+                fulfillmentMode === 'click_and_collect'
+                  ? 'var(--color-brand-primary)'
+                  : '#B8B8B8'
+              }
+            />
+          </button>
         </div>
       </BottomSheetDrawer>
 
-      {/* Drawer 3: Users often buy together */}
+      {/* Drawer 3: Users often buy together (Figma `after added recommend` 11216:416612 — WE & MP) */}
       <BottomSheetDrawer
         open={afterAddedOpen}
         onClose={() => setAfterAddedOpen(false)}
         title={i18n('Users often buy together')}
+        sheetBgClass="bg-canvas"
         footer={
           <div className="grid grid-cols-2 gap-2.5">
             <button
@@ -1136,14 +1287,16 @@ export const PdpPage: React.FC = () => {
                 setAfterAddedOpen(false);
                 navigate('cart');
               }}
-              className="h-[44px] rounded-btn bg-brand-tint text-brand text-[14px] font-bold"
+              className={`h-[44px] rounded-btn ${
+                isMp ? 'bg-brand-50' : 'bg-brand-tint'
+              } text-brand text-[14px] font-bold flex items-center justify-center active:opacity-85 transition-opacity`}
             >
               {i18n('Go to cart')}
             </button>
             <button
               type="button"
               onClick={() => setAfterAddedOpen(false)}
-              className="h-[44px] rounded-btn bg-brand text-on-brand text-[14px] font-bold"
+              className="h-[44px] rounded-btn bg-brand text-on-brand text-[14px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
             >
               {i18n('Continue shopping')}
             </button>
@@ -1151,9 +1304,9 @@ export const PdpPage: React.FC = () => {
         }
       >
         <div className="p-3 bg-canvas grid grid-cols-3 gap-2">
-          {oftenBought.map((p, idx) => (
+          {oftenBought.map((p) => (
             <ProductCard
-              key={`often-${idx}-${p.id}`}
+              key={`often-${p.id}`}
               product={p}
               variant="compact"
               onCardClick={(item) => {

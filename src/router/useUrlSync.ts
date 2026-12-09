@@ -21,6 +21,7 @@ export interface ParsedUrlState {
   lang?: AppLang;
   page?: RoutePage;
   productId?: string;
+  recipeId?: string;
   seed?: SeedPresetId;
   stepIndex?: number;
   compare?: boolean;
@@ -35,6 +36,7 @@ export interface ShareUrlOverrides {
   flowId?: string | null;
   page?: RoutePage;
   productId?: string;
+  recipeId?: string;
   seed?: SeedPresetId;
   compare?: boolean;
   clean?: boolean;
@@ -46,6 +48,7 @@ interface UrlHistoryState {
   index: number;
   page: RoutePage;
   productId: string;
+  recipeId: string;
   flowId: string | null;
 }
 
@@ -266,6 +269,8 @@ export function parseLocationToUrlState(locationLike?: {
   const explicitPage = parseRoutePageParam(params.get('page'));
   const rawProduct = params.get('product')?.trim();
   const explicitProduct = rawProduct ? rawProduct : undefined;
+  const rawRecipe = params.get('recipe')?.trim();
+  const explicitRecipe = rawRecipe ? rawRecipe : undefined;
   const explicitSeed = parseSeedParam(params.get('seed'));
   const explicitStepIndex = parseStepIndexParam(params.get('step'));
   const explicitCompare = parseBoolParam(params.get('compare'));
@@ -278,6 +283,7 @@ export function parseLocationToUrlState(locationLike?: {
     lang: explicitLang ?? pathLang,
     page: explicitPage,
     productId: explicitProduct,
+    recipeId: explicitRecipe,
     seed: explicitSeed,
     stepIndex: explicitStepIndex,
     compare: explicitCompare,
@@ -399,6 +405,7 @@ interface CanonicalUrlInput {
   flowId: string | null;
   page: RoutePage;
   productId?: string;
+  recipeId?: string;
   seed: SeedPresetId;
   compare: boolean;
   clean: boolean;
@@ -418,6 +425,9 @@ function buildCanonicalPathAndSearch(input: CanonicalUrlInput): string {
   }
   if (input.page === 'pdp' && input.productId) {
     params.set('product', input.productId);
+  }
+  if (input.page === 'recipes-detail' && input.recipeId) {
+    params.set('recipe', input.recipeId);
   }
   if (input.seed !== 'default') {
     params.set('seed', input.seed);
@@ -456,14 +466,25 @@ export function buildShareUrl(overrides: ShareUrlOverrides = {}): string {
   const lang =
     overrides.lang ??
     (isSwitchingFlow && flow?.defaultLang ? flow.defaultLang : state.lang);
-  const page =
+  const rawPage =
     overrides.page ?? (isSwitchingFlow && flow ? flow.entryPage : state.activePage);
+  const page: RoutePage =
+    brand === 'we' && (rawPage === 'recipes-list' || rawPage === 'recipes-detail')
+      ? 'search'
+      : rawPage;
   const productId =
     overrides.productId ??
     (page === 'pdp'
       ? isSwitchingFlow && flow?.entryProductId
         ? flow.entryProductId
         : state.activeProductId
+      : undefined);
+  const recipeId =
+    overrides.recipeId ??
+    (page === 'recipes-detail'
+      ? isSwitchingFlow && flow?.entryRecipeId
+        ? flow.entryRecipeId
+        : state.activeRecipeId
       : undefined);
   const seed =
     overrides.seed ??
@@ -478,6 +499,7 @@ export function buildShareUrl(overrides: ShareUrlOverrides = {}): string {
     flowId: flow ? flow.id : null,
     page,
     productId,
+    recipeId,
     seed,
     compare,
     clean,
@@ -501,6 +523,7 @@ interface SyncedSnapshot {
   lang: AppLang;
   activePage: RoutePage;
   activeProductId: string;
+  activeRecipeId: string;
   activeFlowId: string | null;
   activeSeedId: SeedPresetId;
 }
@@ -519,6 +542,7 @@ function readStoreSnapshot(): SyncedSnapshot {
     lang: s.lang,
     activePage: s.activePage,
     activeProductId: s.activeProductId,
+    activeRecipeId: s.activeRecipeId,
     activeFlowId: s.activeFlowId,
     activeSeedId: s.activeSeedId,
   };
@@ -536,6 +560,7 @@ function syncBrowserUrl(mode: 'push' | 'replace'): void {
     flowId: snap.activeFlowId,
     page: snap.activePage,
     productId: snap.activeProductId,
+    recipeId: snap.activeRecipeId,
     seed: snap.activeSeedId,
     compare: flags.compare,
     clean: flags.clean,
@@ -551,6 +576,7 @@ function syncBrowserUrl(mode: 'push' | 'replace'): void {
       index: currentHistoryIndex,
       page: snap.activePage,
       productId: snap.activeProductId,
+      recipeId: snap.activeRecipeId,
       flowId: snap.activeFlowId,
     };
     window.history.pushState(nextHistoryState, '', relativeTarget);
@@ -563,6 +589,7 @@ function syncBrowserUrl(mode: 'push' | 'replace'): void {
       index: currentHistoryIndex,
       page: snap.activePage,
       productId: snap.activeProductId,
+      recipeId: snap.activeRecipeId,
       flowId: snap.activeFlowId,
     };
     window.history.replaceState(nextHistoryState, '', relativeTarget);
@@ -639,13 +666,23 @@ export function hydrateStoreFromUrl(): void {
       ? flow.steps[parsed.stepIndex]
       : undefined;
 
-  const resolvedPage: RoutePage =
+  const rawResolvedPage: RoutePage =
     parsed.page ?? matchedStep?.page ?? flow?.entryPage ?? current.activePage;
+  const resolvedPage: RoutePage =
+    resolvedBrand === 'we' &&
+    (rawResolvedPage === 'recipes-list' || rawResolvedPage === 'recipes-detail')
+      ? 'search'
+      : rawResolvedPage;
   const resolvedProductId: string =
     parsed.productId ??
     matchedStep?.productId ??
     flow?.entryProductId ??
     current.activeProductId;
+  const resolvedRecipeId: string =
+    parsed.recipeId ??
+    matchedStep?.recipeId ??
+    flow?.entryRecipeId ??
+    current.activeRecipeId;
 
   useAppStore.setState({
     brand: resolvedBrand,
@@ -655,6 +692,7 @@ export function hydrateStoreFromUrl(): void {
     activeFlowId: flow ? flow.id : null,
     activePage: resolvedPage,
     activeProductId: resolvedProductId,
+    activeRecipeId: resolvedRecipeId,
     history: [],
     navTransition: 'none',
     prevRouteSnapshot: null,
@@ -717,18 +755,29 @@ function handlePopState(event: PopStateEvent): void {
         ? flow.steps[parsed.stepIndex]
         : undefined;
 
-    const targetPage: RoutePage =
+    const rawTargetPage: RoutePage =
       parsed.page ??
       poppedState?.page ??
       matchedStep?.page ??
       flow?.entryPage ??
       'home';
+    const targetPage: RoutePage =
+      resolvedBrand === 'we' &&
+      (rawTargetPage === 'recipes-list' || rawTargetPage === 'recipes-detail')
+        ? 'search'
+        : rawTargetPage;
     const targetProductId: string =
       parsed.productId ??
       poppedState?.productId ??
       matchedStep?.productId ??
       flow?.entryProductId ??
       latest.activeProductId;
+    const targetRecipeId: string =
+      parsed.recipeId ??
+      poppedState?.recipeId ??
+      matchedStep?.recipeId ??
+      flow?.entryRecipeId ??
+      latest.activeRecipeId;
     const targetFlowId = flow ? flow.id : null;
 
     // Apply theme/flow updates silently without invoking legacy syncBrowserThemeMeta
@@ -738,11 +787,13 @@ function handlePopState(event: PopStateEvent): void {
       lang: resolvedLang,
       appTheme: resolvedAppTheme,
       activeFlowId: targetFlowId,
+      activeRecipeId: targetRecipeId,
     });
 
     const pageChanged =
       targetPage !== latest.activePage ||
-      (targetPage === 'pdp' && targetProductId !== latest.activeProductId);
+      (targetPage === 'pdp' && targetProductId !== latest.activeProductId) ||
+      (targetPage === 'recipes-detail' && targetRecipeId !== latest.activeRecipeId);
 
     if (pageChanged) {
       const topHistory = latest.history[latest.history.length - 1];
@@ -842,6 +893,8 @@ export function useUrlSync(): void {
         (state.activePage !== prev.activePage ||
           (state.activePage === 'pdp' &&
             state.activeProductId !== prev.activeProductId) ||
+          (state.activePage === 'recipes-detail' &&
+            state.activeRecipeId !== prev.activeRecipeId) ||
           state.activeFlowId !== prev.activeFlowId);
 
       // Always schedule a microtask check so even theme actions that trigger legacy

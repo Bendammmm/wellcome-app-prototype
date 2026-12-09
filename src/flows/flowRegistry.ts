@@ -13,6 +13,7 @@ export interface DesignFlowStep {
   labelTc: string;
   page: RoutePage;
   productId?: string;
+  recipeId?: string;
   description?: string;
 }
 
@@ -29,6 +30,7 @@ export interface DesignFlowDefinition {
   seedPresetId: SeedPresetId;
   entryPage: RoutePage;
   entryProductId?: string;
+  entryRecipeId?: string;
   steps: DesignFlowStep[];
 }
 
@@ -39,6 +41,7 @@ export interface ActivateFlowOptions {
   seed?: SeedPresetId;
   page?: RoutePage;
   productId?: string;
+  recipeId?: string;
   stepIndex?: number;
   /** Keep current store brand/variant/lang unless explicitly overridden in options */
   preserveTheme?: boolean;
@@ -226,6 +229,51 @@ export const DESIGN_FLOWS: readonly DesignFlowDefinition[] = [
     ],
   },
   {
+    id: 'mp-shoppable-recipes',
+    title: 'MP Shoppable Recipes & One-Tap Add All',
+    titleTc: 'MP 食譜內容導購與一鍵加購',
+    summary:
+      'Market Place exclusive editorial recipe discovery from Search Trending Recipes to categorized Recipes List, shoppable ingredient & seasoning rows on Recipe Detail, one-tap Add All Items, and Cart verification.',
+    defaultBrand: 'mp',
+    defaultVariant: 'proposal',
+    defaultLang: 'en',
+    recommendedCompare: false,
+    seedPresetId: 'default',
+    entryPage: 'search',
+    entryRecipeId: 'grilled-chicken-avocado-salad',
+    steps: [
+      {
+        id: 'search-trending-recipes',
+        label: 'Search (Trending Recipes)',
+        labelTc: '搜尋頁（人氣食譜）',
+        page: 'search',
+        description: 'MP-exclusive Trending Recipes shelf in Search landing state.',
+      },
+      {
+        id: 'recipes-list',
+        label: 'Recipes List',
+        labelTc: '精選食譜列表',
+        page: 'recipes-list',
+        description: 'Filter editorial recipes by category pills (Recommend, One-person meal, Quick dish, Healthy eating).',
+      },
+      {
+        id: 'recipes-detail',
+        label: 'Recipes Detail (Add all items)',
+        labelTc: '食譜詳情（一鍵加購）',
+        page: 'recipes-detail',
+        recipeId: 'grilled-chicken-avocado-salad',
+        description: 'Shoppable ingredients & seasonings, 5 cooking steps, pairings, and sticky Add all items CTA.',
+      },
+      {
+        id: 'cart',
+        label: 'My Cart',
+        labelTc: '我的購物車',
+        page: 'cart',
+        description: 'Verify all recipe ingredients & seasonings added into Cart.',
+      },
+    ],
+  },
+  {
     id: 'aftersales-refund-loop',
     title: 'After-sales Refund & Review Loop',
     titleTc: '訂單售後申請與退款詳情閉環',
@@ -388,12 +436,22 @@ export function activateFlow(
       ? flow.steps[options.stepIndex]
       : undefined;
 
-  const targetPage = options.page ?? selectedStep?.page ?? flow.entryPage;
+  const rawTargetPage = options.page ?? selectedStep?.page ?? flow.entryPage;
+  const targetPage: RoutePage =
+    targetBrand === 'we' &&
+    (rawTargetPage === 'recipes-list' || rawTargetPage === 'recipes-detail')
+      ? 'search'
+      : rawTargetPage;
   const targetProductId =
     options.productId ??
     selectedStep?.productId ??
     flow.entryProductId ??
     useAppStore.getState().activeProductId;
+  const targetRecipeId =
+    options.recipeId ??
+    selectedStep?.recipeId ??
+    flow.entryRecipeId ??
+    useAppStore.getState().activeRecipeId;
 
   useAppStore.setState({
     brand: targetBrand,
@@ -403,6 +461,7 @@ export function activateFlow(
     activeFlowId: flow.id,
     activePage: targetPage,
     activeProductId: targetProductId,
+    activeRecipeId: targetRecipeId,
     history: [],
     navTransition: 'none',
     prevRouteSnapshot: null,
@@ -434,6 +493,19 @@ export function activateFlowStep(
 
   if (state.activeFlowId !== flow.id) {
     useAppStore.setState({ activeFlowId: flow.id });
+  }
+
+  // Recipes are strictly MP-only; auto-switch brand to MP when stepping into a recipe step
+  if (
+    (step.page === 'recipes-list' || step.page === 'recipes-detail') &&
+    state.brand === 'we' &&
+    LOCKED_BRAND !== 'we'
+  ) {
+    state.setBrand('mp');
+  }
+
+  if (step.recipeId) {
+    useAppStore.setState({ activeRecipeId: step.recipeId });
   }
 
   // Ensure order-dependent pages always have an active order selected if orders exist
