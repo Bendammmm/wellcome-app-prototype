@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none">
+  <!-- Yellow exclamation rays at top-left matching b6f93.png -->
+  <path d="M22 44 L45 55 C47 56 48 53 46 51 L29 31 C27 29 24 31 23 34 L20 40 C19 42 20 43 22 44 Z" fill="#FFF000"/>
+  <path d="M40 24 L53 48 C54 50 57 49 57 47 L52 19 C52 16 49 15 46 17 L41 20 C39 21 39 23 40 24 Z" fill="#FFF000"/>
+
+  <g transform="translate(100 108) rotate(-9) translate(-100 -108)">
+    <!-- 3D Deep Extrusion Layer -->
+    <g transform="translate(0 6)">
+      <rect x="34" y="38" width="96" height="44" rx="14" fill="#9E001C"/>
+      <rect x="26" y="72" width="134" height="46" rx="14" fill="#9E001C"/>
+      <rect x="20" y="106" width="160" height="52" rx="16" fill="#9E001C"/>
+    </g>
+
+    <!-- Main Saturated Block Backing -->
+    <rect x="34" y="38" width="96" height="44" rx="14" fill="#DF0024"/>
+    <rect x="26" y="72" width="134" height="46" rx="14" fill="#DF0024"/>
+    <rect x="20" y="106" width="160" height="52" rx="16" fill="#DF0024"/>
+
+    <!-- Line 1: 2ND -->
+    <text x="82" y="74" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="35" letter-spacing="-1" fill="#A6001D" stroke="#A6001D" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill" transform="translate(0 2.5)">2ND</text>
+    <text x="82" y="74" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="35" letter-spacing="-1" fill="#FFF200" stroke="#FFF200" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke fill">2ND</text>
+
+    <!-- Line 2: HALF -->
+    <text x="94" y="110" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="-1" fill="#A6001D" stroke="#A6001D" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill" transform="translate(0 2.5)">HALF</text>
+    <text x="94" y="110" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="-1" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke fill">HALF</text>
+
+    <!-- Line 3: PRICE -->
+    <text x="100" y="148" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="-1.2" fill="#A6001D" stroke="#A6001D" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill" transform="translate(0 2.5)">PRICE</text>
+    <text x="100" y="148" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="-1.2" fill="#FFF200" stroke="#FFF200" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke fill">PRICE</text>
+  </g>
+</svg>

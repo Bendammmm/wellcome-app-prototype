@@ -20,6 +20,7 @@ import { Module, ModuleShelf, ModuleTitle } from '../../components/shared/Module
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
+import type { PromoGroupId } from '../../types';
 import { useI18n } from '../../i18n/mpTc';
 
 const TOP_SALES_CATS = [
@@ -41,16 +42,36 @@ const FEED_TABS = [
 
 type FeedTabId = (typeof FEED_TABS)[number]['id'];
 
-const WATERFALL_POSTERS = [
+interface WaterfallPosterItem {
+  id: string;
+  img: string;
+  alt: string;
+  promoGroupId?: PromoGroupId;
+  pdpId?: string;
+}
+
+const WATERFALL_POSTERS: WaterfallPosterItem[] = [
   {
-    id: 'poster-weekly',
+    id: 'poster-member',
     img: BANNERS.weeklyDeals2,
     alt: 'Member Specials Save 30%',
   },
   {
-    id: 'poster-deals',
+    id: 'poster-weekly',
     img: BANNERS.weeklyDeals,
     alt: 'Weekly Deals 20% off',
+  },
+  {
+    id: 'poster-fruit',
+    img: '/assets/figma/banners/waterfall_fruit_deals.png',
+    alt: 'Fresh FruitFest 2 For 20% Off',
+    promoGroupId: '2-for-20-off',
+  },
+  {
+    id: 'poster-wine',
+    img: '/assets/figma/banners/waterfall_wine_deals.png',
+    alt: 'Cellar Specials Top Wine Picks',
+    pdpId: 'belena-shiraz',
   },
 ];
 
@@ -91,22 +112,94 @@ const SIGNATURE_SLOT = [
   toHomeSlot('nissin-bowl'),
 ];
 
-const BOGO_ROTATION = [
-  { id: 'zespri-kiwi', img: ASSETS.kiwi },
-  { id: 'jumbo-blueberry', img: ASSETS.blueberry },
-  { id: 'fuji-apple', img: ASSETS.fujiApple },
-  { id: 'us-beef-blade', img: ASSETS.beef },
-];
+function toOfferItems(ids: string[]) {
+  return ids.map((id) => ({ id, img: getProductById(id).image }));
+}
 
-const FREE_GIFT_ROTATION = [
-  { id: 'nissin-bowl', img: ASSETS.nissinBowl },
-  { id: 'flash-orange', img: ASSETS.orange },
-  { id: 'flash-tea', img: ASSETS.greenPouch },
-  { id: 'bin-180-wine', img: ASSETS.wineBin180 },
+interface OfferDeckConfig {
+  id: string;
+  bgColor: string;
+  badgeSrc: string;
+  badgeAlt: string;
+  delayMs: number;
+  promoGroupId?: PromoGroupId;
+  items: { id: string; img: string }[];
+}
+
+const OFFER_DECKS: OfferDeckConfig[] = [
+  {
+    id: 'bogo',
+    bgColor: '#A0A7F3',
+    badgeSrc: ASSETS.bogoBadge,
+    badgeAlt: 'Buy 1 Get 1 Free',
+    delayMs: 0,
+    items: [
+      { id: 'zespri-kiwi', img: ASSETS.kiwi },
+      { id: 'jumbo-blueberry', img: ASSETS.blueberry },
+      { id: 'fuji-apple', img: ASSETS.fujiApple },
+      { id: 'us-beef-blade', img: ASSETS.beef },
+    ],
+  },
+  {
+    id: 'free-gift',
+    bgColor: '#F4E777',
+    badgeSrc: ASSETS.freeGiftBadge,
+    badgeAlt: 'Free Gift',
+    delayMs: 140,
+    items: [
+      { id: 'nissin-bowl', img: ASSETS.nissinBowl },
+      { id: 'flash-orange', img: ASSETS.orange },
+      { id: 'flash-tea', img: ASSETS.greenPouch },
+      { id: 'bin-180-wine', img: ASSETS.wineBin180 },
+    ],
+  },
+  {
+    id: '2nd-half',
+    bgColor: '#F9C0CE',
+    badgeSrc: '/assets/figma/banners/promo_2nd_half.svg',
+    badgeAlt: '2nd Half Price',
+    delayMs: 280,
+    promoGroupId: '2-for-20-off',
+    items: toOfferItems([
+      'us-beef-blade',
+      'ferrarini-ham',
+      'emina-cheese',
+      'atlantic-salmon',
+    ]),
+  },
+  {
+    id: '2-for-20',
+    bgColor: '#9EE0C2',
+    badgeSrc: '/assets/figma/banners/promo_2_for_20.svg',
+    badgeAlt: '2 For 20% Off',
+    delayMs: 420,
+    promoGroupId: '2-for-20-off',
+    items: toOfferItems([
+      'bin-180-wine',
+      'emina-cheese',
+      'meadows-full-cream-milk',
+      'meiji-premium-milk',
+    ]),
+  },
+  {
+    id: 'buy-2-30',
+    bgColor: '#FAD29E',
+    badgeSrc: '/assets/figma/banners/promo_buy2_30.svg',
+    badgeAlt: 'Buy 2 For $30',
+    delayMs: 560,
+    promoGroupId: 'buy2-30',
+    items: toOfferItems([
+      'zespri-kiwi',
+      'jumbo-blueberry',
+      'hokkaido-36-milk',
+      'meadows-skimmed-milk',
+    ]),
+  },
 ];
 
 export const HomePage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
+  const openSmartTipsForPromo = useAppStore((s) => s.openSmartTipsForPromo);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const selectedAddressId = useAppStore((s) => s.selectedAddressId);
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
@@ -124,6 +217,7 @@ export const HomePage: React.FC = () => {
   const [feedPages, setFeedPages] = useState(2);
   const [bentoSlide, setBentoSlide] = useState(0);
   const [posterSlide, setPosterSlide] = useState(0);
+  const [posterPaused, setPosterPaused] = useState(false);
   const [tick3s, setTick3s] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -171,6 +265,20 @@ export const HomePage: React.FC = () => {
     return () => clearInterval(id);
   }, []);
 
+  // 3.5-second autoplay for Top-Left Waterfall Campaign Poster (pauses while touching/interacting)
+  useEffect(() => {
+    if (posterPaused) return;
+    const id = setInterval(() => {
+      const el = posterTrackRef.current;
+      if (!el || el.clientWidth === 0) return;
+      const currentIdx = Math.round(el.scrollLeft / el.clientWidth);
+      const nextIdx = (currentIdx + 1) % WATERFALL_POSTERS.length;
+      el.scrollTo({ left: nextIdx * el.clientWidth, behavior: 'smooth' });
+      setPosterSlide(nextIdx);
+    }, 3500);
+    return () => clearInterval(id);
+  }, [posterPaused]);
+
   const handleBentoScroll = () => {
     const el = bentoTrackRef.current;
     if (!el || el.clientWidth === 0) return;
@@ -190,6 +298,13 @@ export const HomePage: React.FC = () => {
     if (!el || el.clientWidth === 0) return;
     const idx = Math.round(el.scrollLeft / el.clientWidth);
     setPosterSlide(Math.min(WATERFALL_POSTERS.length - 1, Math.max(0, idx)));
+  };
+
+  const scrollToPoster = (idx: number) => {
+    const el = posterTrackRef.current;
+    if (!el) return;
+    el.scrollTo({ left: idx * el.clientWidth, behavior: 'smooth' });
+    setPosterSlide(idx);
   };
 
   const currentAddr =
@@ -344,16 +459,6 @@ export const HomePage: React.FC = () => {
   const sigItem = SIGNATURE_SLOT[tick3s % SIGNATURE_SLOT.length];
   const sigItemPrev = SIGNATURE_SLOT[prevTick % SIGNATURE_SLOT.length];
 
-  const bogoPrev = BOGO_ROTATION[prevTick % BOGO_ROTATION.length];
-  const bogoItem = BOGO_ROTATION[tick3s % BOGO_ROTATION.length];
-  const bogoNext1 = BOGO_ROTATION[(tick3s + 1) % BOGO_ROTATION.length];
-  const bogoNext2 = BOGO_ROTATION[(tick3s + 2) % BOGO_ROTATION.length];
-
-  const giftPrev = FREE_GIFT_ROTATION[prevTick % FREE_GIFT_ROTATION.length];
-  const giftItem = FREE_GIFT_ROTATION[tick3s % FREE_GIFT_ROTATION.length];
-  const giftNext1 = FREE_GIFT_ROTATION[(tick3s + 1) % FREE_GIFT_ROTATION.length];
-  const giftNext2 = FREE_GIFT_ROTATION[(tick3s + 2) % FREE_GIFT_ROTATION.length];
-
   // Merge all default HOME_COUPONS (7 items) with persisted claimed state
   const displayCoupons = HOME_COUPONS.map((def) => {
     const saved = coupons.find((c) => c.id === def.id);
@@ -369,11 +474,11 @@ export const HomePage: React.FC = () => {
             type="button"
             onClick={openFulfillmentSheet}
             aria-label="Switch delivery or pick-up"
-            className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0"
+            className="w-[28px] h-[28px] flex items-center justify-center shrink-0 active:opacity-80"
           >
             <BrandIcon
               name={isDelivery ? 'truck' : 'cnc-bag'}
-              size={16}
+              size={20}
               color="#FFFFFF"
             />
           </button>
@@ -515,7 +620,7 @@ export const HomePage: React.FC = () => {
                       key={idx}
                       type="button"
                       onClick={() => navigate('pdp', item.id)}
-                      className="w-[80px] h-[80px] bg-white rounded-[6px] p-1.5 flex items-center justify-center active:scale-95 transition-transform"
+                      className="w-[80px] h-[80px] bg-white rounded-[6px] p-1.5 flex items-center justify-center active:opacity-85"
                     >
                       <img src={item.img} alt="" className="w-full h-full object-contain" />
                     </button>
@@ -655,7 +760,7 @@ export const HomePage: React.FC = () => {
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') navigate('pre-order');
             }}
-            className="flex-[2] min-w-0 rounded-[12px] flex flex-col overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
+            className="flex-[2] min-w-0 rounded-[12px] flex flex-col overflow-hidden cursor-pointer active:opacity-95"
             style={{
               background: 'linear-gradient(180deg, #B5C92A 0%, #E7EEB0 55%, #FFFFFF 100%)',
             }}
@@ -883,7 +988,7 @@ export const HomePage: React.FC = () => {
             className="mb-[8px]"
           />
 
-          <div className="flex gap-[8px] overflow-x-auto no-scrollbar py-[4px]">
+          <div className="-mx-[12px] px-[12px] -my-[8px] py-[12px] flex gap-[10px] overflow-x-auto no-scrollbar">
             {displayCoupons.map((cp) => (
               <div
                 key={cp.id}
@@ -958,115 +1063,86 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* 8. Offers — 206x96 Animated 3-Card Shaded Decks (Figma 6634:77655) */}
+        {/* 8. Offers — 5 x 206x96 Animated 3-Card Shaded Decks */}
         <Module
           title="Offers"
           onSeeAll={() => navigate('smart-tips')}
           noInset
         >
           <div className="flex gap-[8px] overflow-x-auto no-scrollbar">
-            {/* Promo 1: Buy 1 Get 1 Free */}
-            <button
-              type="button"
-              onClick={() => navigate('pdp', bogoItem.id)}
-              className="w-[206px] h-[96px] shrink-0 rounded-[12px] bg-[#A0A7F3] flex items-center active:opacity-95"
-            >
-              <div className="w-[96px] h-full relative shrink-0 flex items-center justify-center">
-                <img
-                  src={ASSETS.bogoBadge}
-                  alt="Buy 1 Get 1 Free"
-                  className="w-[80px] h-[80px] object-contain"
-                />
-              </div>
-              <div className="w-[110px] h-[96px] relative shrink-0 overflow-hidden">
-                <div
-                  key={`bogo-back-${tick3s}`}
-                  className={`${tick3s > 0 ? 'apple-deck-enter-back' : ''} absolute left-[38px] top-[16px] w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden`}
-                >
-                  <img src={bogoNext2.img} alt="" className="w-full h-full object-contain p-1" />
-                  <div className="absolute inset-0 bg-black/20 rounded-[8px]" />
-                </div>
-                <div
-                  key={`bogo-mid-${tick3s}`}
-                  className={`${tick3s > 0 ? 'apple-deck-to-mid' : ''} absolute left-[24px] top-[12px] w-[72px] h-[72px] rounded-[8px] bg-white overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.08)]`}
-                >
-                  <img src={bogoNext1.img} alt="" className="w-full h-full object-contain p-1" />
-                  <div className="absolute inset-0 bg-black/10 rounded-[8px]" />
-                </div>
-                <div
-                  key={`bogo-front-${tick3s}`}
-                  className={`${tick3s > 0 ? 'apple-deck-to-front' : ''} absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)]`}
-                >
-                  <img src={bogoItem.img} alt="" className="w-full h-full object-contain" />
-                  {tick3s > 0 && (
-                    <div className="apple-shade-clear absolute inset-0 bg-black/10 rounded-[8px] pointer-events-none" />
-                  )}
-                </div>
-                {tick3s > 0 && (
-                  <div
-                    key={`bogo-exit-${tick3s}`}
-                    className="apple-deck-exit absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)] pointer-events-none"
-                  >
-                    <img src={bogoPrev.img} alt="" className="w-full h-full object-contain" />
-                  </div>
-                )}
-              </div>
-            </button>
+            {OFFER_DECKS.map((deck) => {
+              const len = deck.items.length;
+              const prevItem = deck.items[prevTick % len];
+              const frontItem = deck.items[tick3s % len];
+              const midItem = deck.items[(tick3s + 1) % len];
+              const backItem = deck.items[(tick3s + 2) % len];
+              const delayStyle =
+                deck.delayMs > 0 ? { animationDelay: `${deck.delayMs}ms` } : undefined;
 
-            {/* Promo 2: Free Gift */}
-            <button
-              type="button"
-              onClick={() => navigate('pdp', giftItem.id)}
-              className="w-[206px] h-[96px] shrink-0 rounded-[12px] bg-[#F4E777] flex items-center active:opacity-95"
-            >
-              <div className="w-[96px] h-full relative shrink-0 flex items-center justify-center">
-                <img
-                  src={ASSETS.freeGiftBadge}
-                  alt="Free Gift"
-                  className="w-[80px] h-[80px] object-contain"
-                />
-              </div>
-              <div className="w-[110px] h-[96px] relative shrink-0 overflow-hidden">
-                <div
-                  key={`gift-back-${tick3s}`}
-                  style={{ animationDelay: '160ms' }}
-                  className={`${tick3s > 0 ? 'apple-deck-enter-back' : ''} absolute left-[38px] top-[16px] w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden`}
+              return (
+                <button
+                  key={deck.id}
+                  type="button"
+                  onClick={() => {
+                    if (deck.promoGroupId) {
+                      openSmartTipsForPromo(deck.promoGroupId);
+                    } else {
+                      navigate('pdp', frontItem.id);
+                    }
+                  }}
+                  style={{ backgroundColor: deck.bgColor }}
+                  className="w-[206px] h-[96px] shrink-0 rounded-[12px] flex items-center active:opacity-95"
                 >
-                  <img src={giftNext2.img} alt="" className="w-full h-full object-contain p-1" />
-                  <div className="absolute inset-0 bg-black/20 rounded-[8px]" />
-                </div>
-                <div
-                  key={`gift-mid-${tick3s}`}
-                  style={{ animationDelay: '160ms' }}
-                  className={`${tick3s > 0 ? 'apple-deck-to-mid' : ''} absolute left-[24px] top-[12px] w-[72px] h-[72px] rounded-[8px] bg-white overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.08)]`}
-                >
-                  <img src={giftNext1.img} alt="" className="w-full h-full object-contain p-1" />
-                  <div className="absolute inset-0 bg-black/10 rounded-[8px]" />
-                </div>
-                <div
-                  key={`gift-front-${tick3s}`}
-                  style={{ animationDelay: '160ms' }}
-                  className={`${tick3s > 0 ? 'apple-deck-to-front' : ''} absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)]`}
-                >
-                  <img src={giftItem.img} alt="" className="w-full h-full object-contain" />
-                  {tick3s > 0 && (
-                    <div
-                      style={{ animationDelay: '160ms' }}
-                      className="apple-shade-clear absolute inset-0 bg-black/10 rounded-[8px] pointer-events-none"
+                  <div className="w-[96px] h-full relative shrink-0 flex items-center justify-center">
+                    <img
+                      src={deck.badgeSrc}
+                      alt={deck.badgeAlt}
+                      className="w-[80px] h-[80px] object-contain"
                     />
-                  )}
-                </div>
-                {tick3s > 0 && (
-                  <div
-                    key={`gift-exit-${tick3s}`}
-                    style={{ animationDelay: '160ms' }}
-                    className="apple-deck-exit absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)] pointer-events-none"
-                  >
-                    <img src={giftPrev.img} alt="" className="w-full h-full object-contain" />
                   </div>
-                )}
-              </div>
-            </button>
+                  <div className="w-[110px] h-[96px] relative shrink-0 overflow-hidden">
+                    <div
+                      key={`${deck.id}-back-${tick3s}`}
+                      style={delayStyle}
+                      className={`${tick3s > 0 ? 'apple-deck-enter-back' : ''} absolute left-[38px] top-[16px] w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden`}
+                    >
+                      <img src={backItem.img} alt="" className="w-full h-full object-contain p-1" />
+                      <div className="absolute inset-0 bg-black/20 rounded-[8px]" />
+                    </div>
+                    <div
+                      key={`${deck.id}-mid-${tick3s}`}
+                      style={delayStyle}
+                      className={`${tick3s > 0 ? 'apple-deck-to-mid' : ''} absolute left-[24px] top-[12px] w-[72px] h-[72px] rounded-[8px] bg-white overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.08)]`}
+                    >
+                      <img src={midItem.img} alt="" className="w-full h-full object-contain p-1" />
+                      <div className="absolute inset-0 bg-black/10 rounded-[8px]" />
+                    </div>
+                    <div
+                      key={`${deck.id}-front-${tick3s}`}
+                      style={delayStyle}
+                      className={`${tick3s > 0 ? 'apple-deck-to-front' : ''} absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)]`}
+                    >
+                      <img src={frontItem.img} alt="" className="w-full h-full object-contain" />
+                      {tick3s > 0 && (
+                        <div
+                          style={delayStyle}
+                          className="apple-shade-clear absolute inset-0 bg-black/10 rounded-[8px] pointer-events-none"
+                        />
+                      )}
+                    </div>
+                    {tick3s > 0 && (
+                      <div
+                        key={`${deck.id}-exit-${tick3s}`}
+                        style={delayStyle}
+                        className="apple-deck-exit absolute left-[8px] top-[8px] w-[80px] h-[80px] rounded-[8px] bg-white overflow-hidden p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.12)] pointer-events-none"
+                      >
+                        <img src={prevItem.img} alt="" className="w-full h-full object-contain" />
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </Module>
 
@@ -1092,7 +1168,7 @@ export const HomePage: React.FC = () => {
             })}
           </div>
 
-          {/* 2-Column Infinite Masonry Waterfall with Top-Left 1/10 Vertical Poster & showRating */}
+          {/* 2-Column Infinite Masonry Waterfall with Top-Left 4-Slide Vertical Poster */}
           {(() => {
             const expandedFeed = Array.from({ length: feedPages }, (_, pageIdx) =>
               feedProducts.map((p, idx) => ({
@@ -1106,32 +1182,65 @@ export const HomePage: React.FC = () => {
             return (
               <>
                 <div className="flex gap-[8px] items-start">
-                  {/* Left Column — Top-Left Slot 1 embeds 1/10 Vertical Campaign Poster Card */}
+                  {/* Left Column — Top-Left Slot 1 embeds 4-Slide Autoplay Vertical Campaign Poster Card */}
                   <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                    <div className="relative w-full rounded-[8px] overflow-hidden bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-                      <div
-                        ref={posterTrackRef}
-                        onScroll={handlePosterScroll}
-                        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
-                      >
-                        {WATERFALL_POSTERS.map((poster) => (
+                    <div
+                      onTouchStart={() => setPosterPaused(true)}
+                      onTouchEnd={() => setPosterPaused(false)}
+                      onTouchCancel={() => setPosterPaused(false)}
+                      onPointerDown={() => setPosterPaused(true)}
+                      onPointerUp={() => setPosterPaused(false)}
+                      onPointerCancel={() => setPosterPaused(false)}
+                      onMouseEnter={() => setPosterPaused(true)}
+                      onMouseLeave={() => setPosterPaused(false)}
+                      className="w-full rounded-[8px] overflow-hidden bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+                    >
+                      <div className="relative w-full">
+                        <div
+                          ref={posterTrackRef}
+                          onScroll={handlePosterScroll}
+                          className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+                        >
+                          {WATERFALL_POSTERS.map((poster) => (
+                            <button
+                              key={poster.id}
+                              type="button"
+                              onClick={() => {
+                                if (poster.promoGroupId) {
+                                  openSmartTipsForPromo(poster.promoGroupId);
+                                } else if (poster.pdpId) {
+                                  navigate('pdp', poster.pdpId);
+                                } else {
+                                  navigate('smart-tips');
+                                }
+                              }}
+                              className="w-full shrink-0 snap-center block active:opacity-95"
+                            >
+                              <img
+                                src={poster.img}
+                                alt={poster.alt}
+                                className="w-full aspect-[184/256] object-cover block"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                        <span className="pointer-events-none absolute bottom-[8px] right-[8px] h-[20px] px-[8px] rounded-full bg-black/45 text-white text-[10px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
+                          {posterSlide + 1}/{WATERFALL_POSTERS.length}
+                        </span>
+                      </div>
+                      <div className="h-[20px] bg-white flex items-center justify-center gap-[5px]">
+                        {WATERFALL_POSTERS.map((poster, idx) => (
                           <button
                             key={poster.id}
                             type="button"
-                            onClick={() => navigate('smart-tips')}
-                            className="w-full shrink-0 snap-center block active:opacity-95"
-                          >
-                            <img
-                              src={poster.img}
-                              alt={poster.alt}
-                              className="w-full aspect-[184/256] object-cover block"
-                            />
-                          </button>
+                            aria-label={`Poster ${idx + 1}`}
+                            onClick={() => scrollToPoster(idx)}
+                            className={`h-[4px] rounded-full transition-all ${
+                              posterSlide === idx ? 'w-[14px] bg-[#E40032]' : 'w-[5px] bg-[#D9D9D9]'
+                            }`}
+                          />
                         ))}
                       </div>
-                      <span className="pointer-events-none absolute bottom-[8px] right-[8px] h-[20px] px-[8px] rounded-full bg-black/45 text-white text-[10px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
-                        {posterSlide + 1}/10
-                      </span>
                     </div>
 
                     {leftEntries.map(({ product: p, renderKey }) => (
@@ -1139,7 +1248,6 @@ export const HomePage: React.FC = () => {
                         key={renderKey}
                         product={p}
                         variant="waterfall"
-                        showRating
                       />
                     ))}
                   </div>
@@ -1152,7 +1260,6 @@ export const HomePage: React.FC = () => {
                         product={p}
                         variant="waterfall"
                         showNewBadge={idx === 0}
-                        showRating
                       />
                     ))}
 
@@ -1217,7 +1324,6 @@ export const HomePage: React.FC = () => {
                         key={renderKey}
                         product={p}
                         variant="waterfall"
-                        showRating
                       />
                     ))}
                   </div>
