@@ -165,5 +165,8 @@ export const COMMON_TC: Record<string, string> = {
   'Seasonal Picks': '時令精選',
   'Added to favorites': '已加入收藏',
   'Removed from favorites': '已取消收藏',
+  'Reviews feature coming soon': '評價功能暫未開放',
+  'Feature coming soon': '功能暫未開放',
+  'Component Library': '組件庫總覽',
   'Coupon saved to your wallet': '優惠券已存入你的帳戶',
 };
