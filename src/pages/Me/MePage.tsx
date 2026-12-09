@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppTabBar } from '../../components/shared/AppTabBar';
 import { BrandIcon, type BrandIconName } from '../../components/shared/BrandIcon';
+import { CartCountBadge } from '../../components/shared/CartCountBadge';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
 import { ASSETS, PRODUCTS } from '../../data/catalog';
@@ -288,11 +289,10 @@ export const MePage: React.FC = () => {
                     size={24}
                     color="var(--color-icon-primary)"
                   />
-                  {item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-[4px] rounded-full text-[10px] leading-none font-bold inline-flex items-center justify-center tabular-nums ring-[1.5px] ring-white shadow-xs" style={{ backgroundColor: 'var(--color-cart-badge-bg)', color: 'var(--color-cart-badge-fg)' }}>
-                      {item.badge}
-                    </span>
-                  )}
+                  <CartCountBadge
+                    count={item.badge}
+                    className="absolute -top-1.5 -right-2 shadow-xs"
+                  />
                 </div>
                 <span className="text-[11px] leading-[14px] text-[#3D3D3D] whitespace-nowrap">
                   {t(item.label)}

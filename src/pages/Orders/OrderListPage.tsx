@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { CurvedFolderTabs } from '../../components/shared/CurvedFolderTabs';
 import { ProductCard } from '../../components/shared/ProductCard';
+import { UnderlineTabs } from '../../components/shared/UnderlineTabs';
 import { PRODUCTS } from '../../data/catalog';
 import { useI18n } from '../../i18n';
 import { useAppStore } from '../../store/useAppStore';
@@ -173,31 +174,13 @@ export const OrderListPage: React.FC = () => {
       />
 
       {/* 5 Status Tabs — Sticky directly under top nav bar (Figma _Tabs states 1532:11897) */}
-      <div className="sticky top-[calc(48px+env(safe-area-inset-top))] z-20 bg-card border-b border-[#EFEFEF] h-[48px] px-[12px] flex items-center justify-between overflow-x-auto no-scrollbar">
-        {STATUS_TABS.map((tab) => {
-          const active = statusTab === tab;
-          return (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setStatusTab(tab)}
-              className={`min-w-[52px] h-[48px] px-[10px] inline-flex flex-col items-center justify-center relative shrink-0 whitespace-nowrap text-[14px] leading-[20px] transition-colors ${
-                active
-                  ? 'text-brand font-bold'
-                  : 'text-[#3D3D3D] font-normal'
-              }`}
-            >
-              <span>{t(tab)}</span>
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-1/2 -translate-x-1/2 min-w-[28px] w-[60%] h-[2px] bg-brand"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <UnderlineTabs
+        tabs={STATUS_TABS.map((tab) => ({ id: tab, label: tab }))}
+        activeId={statusTab}
+        onChange={(id) => setStatusTab(id as (typeof STATUS_TABS)[number])}
+        layout="equal"
+        className="sticky top-[calc(48px+env(safe-area-inset-top))] z-20"
+      />
 
       {/* Order Cards */}
       <div className="mp-edge-stack px-[8px] pt-[8px] flex flex-col gap-[8px]">

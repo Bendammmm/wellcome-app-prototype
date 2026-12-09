@@ -2,8 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PRODUCTS, SEARCH_ASSETS } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { BrandIcon } from '../../components/shared/BrandIcon';
+import { CartCountBadge } from '../../components/shared/CartCountBadge';
 import { FilterPill } from '../../components/shared/FilterPill';
 import { ProductCard } from '../../components/shared/ProductCard';
+import { SearchBar } from '../../components/shared/SearchBar';
 import { FilterDrawer, productMatchesFilterOption } from './FilterDrawer';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
@@ -268,21 +270,13 @@ export const SearchResultsPage: React.FC = () => {
             <BrandIcon name="chevron-left" size={28} color="#1A1A1A" />
           </button>
 
-          <button
-            type="button"
+          <SearchBar
+            state="filled"
+            value={searchQuery}
+            placeholder="Search products"
             onClick={() => navigate('search')}
-            aria-label={tc('Search products', isTc)}
-            className="flex-1 h-[36px] bg-white border border-default rounded-input px-[12px] flex items-center gap-[8px] text-left min-w-0 active:bg-[#FAFAFA]"
-          >
-            <BrandIcon name="search" size={16} color="#858585" />
-            <span
-              className={`flex-1 min-w-0 text-[14px] leading-[20px] font-normal truncate ${
-                searchQuery ? 'text-[#1A1A1A]' : 'text-[#858585]'
-              }`}
-            >
-              {searchQuery || tc('Search products', isTc)}
-            </span>
-          </button>
+            className="flex-1"
+          />
 
           <button
             type="button"
@@ -291,14 +285,10 @@ export const SearchResultsPage: React.FC = () => {
             className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
           >
             <BrandIcon name="tab-cart" size={24} color="#1A1A1A" />
-            {cartCount > 0 && (
-              <span
-                className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[2px] rounded-full border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center"
-                style={{ backgroundColor: 'var(--color-accent-gold)' }}
-              >
-                {cartCount > 99 ? '99+' : cartCount}
-              </span>
-            )}
+            <CartCountBadge
+              count={cartCount}
+              className="absolute top-[2px] -right-[2px]"
+            />
           </button>
         </div>
 
