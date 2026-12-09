@@ -52,7 +52,7 @@ export const BuyAgainDrawer: React.FC<BuyAgainDrawerProps> = ({
   order,
   onClose,
 }) => {
-  const { isTc, isMp, t } = useI18n();
+  const { isTc, t } = useI18n();
   const addToCart = useAppStore((s) => s.addToCart);
   const showToast = useAppStore((s) => s.showToast);
   const navigate = useAppStore((s) => s.navigate);
@@ -173,18 +173,6 @@ export const BuyAgainDrawer: React.FC<BuyAgainDrawerProps> = ({
         </div>
       }
     >
-      {/* Subtitle Context Strip */}
-      <div className="bg-subtle px-[16px] py-[8px] border-b border-[var(--color-border-subtle)] flex items-center justify-between gap-[8px]">
-        <span className="text-[12px] leading-[16px] text-[#666666]">
-          {t('Select items and quantities to add to cart')}
-        </span>
-        {order && (
-          <span className="text-[11px] leading-[15px] text-[#858585] tabular-nums shrink-0">
-            #{isMp ? order.id.replace(/^WE/, 'MP') : order.id}
-          </span>
-        )}
-      </div>
-
       {/* Checked Product List Rows (`Product list - cart` spec) */}
       <div className="bg-card px-[16px] divide-y divide-[var(--color-border-subtle)]">
         {rows.map((row) => {

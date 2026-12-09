@@ -271,6 +271,7 @@ export const OrderDetailPage: React.FC = () => {
   const pickupCode = derivePickupCode(order.id);
   const displayOrderId = isMp ? order.id.replace(/^WE/, 'MP') : order.id;
   const totalParts = splitPriceParts(order.total);
+  const smallBtnRadius = isMp ? 'rounded-none' : 'rounded-[4px]';
 
   const handleCopyOrderNo = () => {
     navigator.clipboard?.writeText(displayOrderId).catch(() => {});
@@ -456,7 +457,7 @@ export const OrderDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={handleContactSupport}
-              className="h-[32px] px-[14px] rounded-btn border border-[#D9D9D9] bg-card text-[12px] font-semibold text-[#1A1A1A] active:bg-subtle"
+              className={`h-[32px] px-[14px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] font-semibold text-[#1A1A1A] active:bg-subtle`}
             >
               {t('Contact Us')}
             </button>
@@ -466,21 +467,21 @@ export const OrderDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setBuyAgainOpen(true)}
-                className="h-[32px] px-[14px] rounded-btn bg-brand text-on-brand text-[12px] font-semibold active:opacity-90"
+                className={`h-[32px] px-[14px] ${smallBtnRadius} bg-brand text-on-brand text-[12px] font-semibold active:opacity-90`}
               >
                 {t('Buy Again')}
               </button>
               <button
                 type="button"
                 onClick={handleRefundAction}
-                className="h-[32px] px-[12px] rounded-btn border border-[#D9D9D9] bg-card text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
+                className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] font-semibold text-[#1A1A1A] active:bg-subtle`}
               >
                 {t('Refunds/Returns')}
               </button>
               <button
                 type="button"
                 onClick={() => setEinvoiceOpen(true)}
-                className="h-[32px] px-[12px] rounded-btn border border-[#D9D9D9] bg-card text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
+                className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] font-semibold text-[#1A1A1A] active:bg-subtle`}
               >
                 {t('E-invoice')}
               </button>
@@ -491,21 +492,21 @@ export const OrderDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setBuyAgainOpen(true)}
-                className="h-[32px] px-[14px] rounded-btn bg-brand text-on-brand text-[12px] font-semibold active:opacity-90"
+                className={`h-[32px] px-[14px] ${smallBtnRadius} bg-brand text-on-brand text-[12px] font-semibold active:opacity-90`}
               >
                 {t('Buy Again')}
               </button>
               <button
                 type="button"
                 onClick={handleRefundAction}
-                className="h-[32px] px-[12px] rounded-btn border border-[#D9D9D9] bg-card text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
+                className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] font-semibold text-[#1A1A1A] active:bg-subtle`}
               >
                 {t('Refunds/Returns')}
               </button>
               <button
                 type="button"
                 onClick={handleContactSupport}
-                className="h-[32px] px-[12px] rounded-btn border border-[#D9D9D9] bg-card text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
+                className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] font-semibold text-[#1A1A1A] active:bg-subtle`}
               >
                 {t('Contact Us')}
               </button>
@@ -513,7 +514,7 @@ export const OrderDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openFeedbackForOrder(order.id)}
-                  className="h-[32px] px-[12px] rounded-btn border border-[#D9D9D9] bg-card text-[12px] font-medium text-[#1A1A1A] active:bg-subtle"
+                  className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] font-semibold text-[#1A1A1A] active:bg-subtle`}
                 >
                   {t('Leave Feedback')}
                 </button>
@@ -671,7 +672,7 @@ export const OrderDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setBuyAgainOpen(true)}
-                className="h-[28px] px-[10px] rounded-btn border border-brand text-brand text-[12px] leading-[16px] font-semibold shrink-0 active:bg-brand-50"
+                className={`h-[28px] px-[10px] ${smallBtnRadius} border border-brand text-brand text-[12px] leading-[16px] font-semibold shrink-0 active:bg-brand-50`}
               >
                 {t('Buy Again')}
               </button>
@@ -893,19 +894,19 @@ export const OrderDetailPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex items-center justify-between">
-            <span className="text-[#666666]">
-              {t(isInStore ? 'E-invoice' : 'E-Receipt')}
-            </span>
-            <button
-              type="button"
-              onClick={() => setEinvoiceOpen(true)}
-              className="inline-flex items-center gap-[4px] text-[#666666] active:text-[#1A1A1A]"
-            >
-              <BrandIcon name="eye" size={14} color="#666666" />
-              {t('View')}
-            </button>
-          </div>
+          {isInStore && (
+            <div className="flex items-center justify-between">
+              <span className="text-[#666666]">{t('E-invoice')}</span>
+              <button
+                type="button"
+                onClick={() => setEinvoiceOpen(true)}
+                className="inline-flex items-center gap-[4px] text-[#666666] active:text-[#1A1A1A]"
+              >
+                <BrandIcon name="eye" size={14} color="#666666" />
+                {t('View')}
+              </button>
+            </div>
+          )}
 
           {showAllInfo && (
             <div className="pt-[8px] border-t border-[#F2F2F2] space-y-[6px] text-[#666666]">
