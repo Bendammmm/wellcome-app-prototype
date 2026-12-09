@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useAppStore } from '../../store/useAppStore';
 import { useEffectiveViewport } from '../../components/director/ViewportContext';
 import { useI18n } from '../../i18n/mpTc';
+import { useAppStore } from '../../store/useAppStore';
 import { AUTH_ASSETS } from './authAssets';
 
 /**
  * Dual-brand Splash Screen:
- * - WE: Clean white canvas with #E40032 rounded-[16px] Wellcome icon + bottom yuu ID badge
- * - MP: Deep pine #28443C (Proposal) / forest green #155D2D (Baseline) editorial canvas with serif emblem & gold shimmer + yuu ID badge
+ * - WE: Clean white canvas with #E40032 rounded-[16px] Wellcome icon + borderless bottom yuuID badge
+ * - MP: Deep pine #28443C (Proposal) / forest green #155D2D (Baseline) editorial canvas with serif emblem & gold shimmer + yuuID badge
  */
 export const SplashPage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
@@ -119,7 +119,7 @@ export const SplashPage: React.FC = () => {
         )}
       </div>
 
-      {/* Bottom yuu ID circular badge (yuu brand color preserved per exemption) */}
+      {/* Bottom yuuID circular badge (borderless blue circle on WE, yuu brand color preserved per exemption) */}
       <div className="pb-[max(38px,calc(env(safe-area-inset-bottom)+24px))] flex flex-col items-center gap-3">
         <button
           type="button"
@@ -127,11 +127,11 @@ export const SplashPage: React.FC = () => {
             e.stopPropagation();
             enterApp(
               authUser ? 'home' : 'login',
-              authUser ? t('yuu ID linked') : t('Sign in to link your yuu ID')
+              authUser ? t('yuuID linked') : t('Sign in to link your yuuID')
             );
           }}
-          aria-label="yuu ID"
-          className="bg-[#2A7DE1] border-2 border-white relative rounded-full size-[64px] active:scale-95 transition-transform"
+          aria-label="yuuID"
+          className="bg-[#2A7DE1] relative rounded-full size-[64px] active:scale-95 transition-transform"
           data-node-id="6240:119384"
         >
           <span
@@ -145,7 +145,7 @@ export const SplashPage: React.FC = () => {
             />
           </span>
           <span className="absolute inset-[65.63%_12%_18%_12%] flex items-center justify-center font-black text-[12px] leading-[14px] tracking-[-0.36px] text-white whitespace-nowrap">
-            yuu ID
+            yuuID
           </span>
         </button>
       </div>

@@ -155,7 +155,7 @@ export const LoginPage: React.FC = () => {
           <div
             role="alert"
             onClick={() => setAuthAlert(null)}
-            className={`w-full rounded-card border-2 p-[16px] flex items-start gap-[8px] shadow-[0_4px_10px_rgba(0,0,0,0.12)] cursor-pointer ${
+            className={`w-full rounded-card border p-[16px] flex items-start gap-[8px] shadow-[0_4px_10px_rgba(0,0,0,0.12)] cursor-pointer ${
               authAlert.type === 'warning'
                 ? 'bg-[#FFFCF4] border-[#FFEC99]'
                 : 'bg-[#FFFBFB] border-[#FBE4E2]'
@@ -802,8 +802,8 @@ export const LoginPage: React.FC = () => {
                   onClick={handleSsoUnavailable}
                   className="w-full py-[14px] flex items-center gap-[12px] text-left active:bg-[#F5F5F5]"
                 >
-                  <div className="size-[34px] rounded-full border border-[#CCCCCC] text-[#5F6368] text-[14px] flex items-center justify-center shrink-0">
-                    +
+                  <div className="size-[34px] flex items-center justify-center shrink-0">
+                    <BrandIcon name="user-circle" size={24} color="#5F6368" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-medium text-[#1A1A1A] m-0 leading-[20px]">

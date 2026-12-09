@@ -32,7 +32,7 @@ export const TimeSlotDrawer: React.FC<TimeSlotDrawerProps> = ({
   selectedSlotId,
   onConfirm,
 }) => {
-  const { t } = useI18n();
+  const { isMp, t } = useI18n();
   const isDelivery = fulfillmentMode === 'delivery';
   const slots = isDelivery ? DELIVERY_TIME_SLOTS : PICKUP_TIME_SLOTS;
 
@@ -80,12 +80,14 @@ export const TimeSlotDrawer: React.FC<TimeSlotDrawerProps> = ({
           <BrandIcon name="close" size={24} color="#1A1A1A" />
         </button>
         <h3 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-heading font-heading truncate">
-          {isDelivery ? t('Select delivery date & time') : t('Select pick-up date & time')}
+          {isDelivery
+            ? t('Select delivery date & time')
+            : t('Select pick-up date & time')}
         </h3>
         <div className="w-[36px] h-[36px] shrink-0" />
       </div>
 
-      {/* Horizontal Date Selector */}
+      {/* Horizontal Date Selector: Selected card keeps #FFFFFF bg + 2px brand border; numbers 10..15 use 16px font-heading on MP */}
       <div className="bg-card px-[16px] pt-[8px] pb-[32px] flex items-center gap-[12px] overflow-x-auto no-scrollbar">
         {DELIVERY_DATES.map((date) => {
           const active = draftDateId === date.id;
@@ -94,16 +96,22 @@ export const TimeSlotDrawer: React.FC<TimeSlotDrawerProps> = ({
               key={date.id}
               type="button"
               onClick={() => setDraftDateId(date.id)}
-              className={`relative shrink-0 rounded-sm-token px-[20px] py-[8px] flex flex-col items-center justify-center text-center transition-colors ${
+              className={`relative shrink-0 rounded-sm-token px-[20px] py-[8px] bg-card flex flex-col items-center justify-center text-center transition-colors ${
                 active
-                  ? 'border-[2.5px] border-brand text-brand bg-brand-50'
-                  : 'border border-[#808080] text-[#666666] bg-card'
+                  ? 'border-2 border-brand text-brand'
+                  : 'border border-[#808080] text-[#666666]'
               }`}
             >
               <span className="text-[12px] leading-[16px] font-semibold">
                 {t(date.weekday)}
               </span>
-              <span className="text-[16px] leading-[24px] font-bold">{date.day}</span>
+              <span
+                className={`text-[16px] leading-[24px] font-bold ${
+                  isMp ? 'font-heading' : ''
+                }`}
+              >
+                {date.day}
+              </span>
               <span className="text-[12px] leading-[16px] font-semibold">
                 {t(date.month)}
               </span>
@@ -121,7 +129,7 @@ export const TimeSlotDrawer: React.FC<TimeSlotDrawerProps> = ({
         })}
       </div>
 
-      {/* Time Slot Radio List */}
+      {/* Time Slot Radio List (`radio-checked` center dot) */}
       <div className="bg-card border-t border-default p-[16px] flex flex-col gap-[12px]">
         {slots.map((slot) => {
           const active = draftSlotId === slot.id;
@@ -204,7 +212,7 @@ export const OrderItemsDrawer: React.FC<OrderItemsDrawerProps> = ({
               </div>
 
               <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                <p className="text-[14px] leading-[20px] font-normal text-[#1A1A1A] line-clamp-2">
+                <p className="text-[14px] leading-[20px] font-product-name text-[#1A1A1A] line-clamp-2">
                   {t(meta.title)}
                 </p>
 
@@ -303,7 +311,7 @@ export const RemarksDrawer: React.FC<RemarksDrawerProps> = ({
         </div>
 
         <div className="px-[12px] py-[8px] pb-[16px] flex flex-col gap-[8px]">
-          <div className="bg-card rounded-lg-token p-[12px] flex flex-col gap-[8px]">
+          <div className="bg-card rounded-card p-[12px] flex flex-col gap-[8px]">
             <div className="py-[4px] flex items-center justify-between gap-[8px]">
               <span className="text-[14px] leading-[20px] text-[#3D3D3D]">
                 {t('Contact me by phone.')}
@@ -339,7 +347,7 @@ export const RemarksDrawer: React.FC<RemarksDrawerProps> = ({
             </div>
           </div>
 
-          <div className="bg-card rounded-lg-token p-[12px] flex flex-col gap-[10px]">
+          <div className="bg-card rounded-card p-[12px] flex flex-col gap-[10px]">
             <label
               htmlFor="checkout-remarks-input"
               className="text-[14px] leading-[20px] text-[#3D3D3D]"
@@ -375,7 +383,7 @@ export const PaymentMethodDrawer: React.FC<PaymentMethodDrawerProps> = ({
   selectedId,
   onSelect,
 }) => {
-  const { t } = useI18n();
+  const { isMp, t } = useI18n();
 
   return (
     <BottomSheetDrawer open={open} onClose={onClose} hideHeader>
@@ -405,7 +413,7 @@ export const PaymentMethodDrawer: React.FC<PaymentMethodDrawerProps> = ({
                 onSelect(pm);
                 onClose();
               }}
-              className={`w-full rounded-lg-token p-[12px] border flex items-center gap-[12px] text-left transition-colors ${
+              className={`w-full rounded-card p-[12px] border flex items-center gap-[12px] text-left transition-colors ${
                 active ? 'border-brand bg-brand-50' : 'border-default bg-card'
               }`}
             >
@@ -416,7 +424,11 @@ export const PaymentMethodDrawer: React.FC<PaymentMethodDrawerProps> = ({
               />
               {pm.icon ? (
                 <div className="w-[28px] h-[28px] rounded-sm-token bg-white flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src={pm.icon} alt={pm.name} className="w-[24px] h-[24px] object-contain" />
+                  <img
+                    src={pm.icon}
+                    alt={pm.name}
+                    className="w-[24px] h-[24px] object-contain"
+                  />
                 </div>
               ) : (
                 <span className="w-[28px] h-[28px] rounded-sm-token bg-[#1A1A1A] text-white text-[9px] font-bold flex items-center justify-center shrink-0">
@@ -425,7 +437,11 @@ export const PaymentMethodDrawer: React.FC<PaymentMethodDrawerProps> = ({
               )}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-[4px]">
-                  <span className="text-[15px] leading-[22px] font-bold text-[#1A1A1A]">
+                  <span
+                    className={`text-[16px] leading-[24px] font-bold text-[#1A1A1A] ${
+                      isMp ? 'font-heading' : ''
+                    }`}
+                  >
                     {pm.name}
                   </span>
                   {pm.last4 && (
@@ -574,7 +590,7 @@ export const DiscountPickerDrawer: React.FC<DiscountPickerDrawerProps> = ({
                 onSelect(c);
                 onClose();
               }}
-              className={`w-full rounded-lg-token p-[12px] border flex items-center gap-[12px] text-left ${
+              className={`w-full rounded-card p-[12px] border flex items-center gap-[12px] text-left ${
                 active ? 'border-brand bg-brand-50' : 'border-default bg-card'
               }`}
             >
@@ -587,7 +603,9 @@ export const DiscountPickerDrawer: React.FC<DiscountPickerDrawerProps> = ({
                 <p className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
                   {t(localizedTitle)}
                 </p>
-                <p className="text-[12px] leading-[16px] text-[#666666]">{t(c.subtitle)}</p>
+                <p className="text-[12px] leading-[16px] text-[#666666]">
+                  {t(c.subtitle)}
+                </p>
               </div>
               {c.amount > 0 && (
                 <span className="text-[14px] font-bold text-brand shrink-0">

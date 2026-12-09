@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { BrandIcon } from '../../components/shared/BrandIcon';
-import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n';
+import { useAppStore } from '../../store/useAppStore';
+import { getOrdersWithOfflineFallback } from '../Orders/orderDemoFallback';
 import {
   PHOTO_SWATCHES,
   REFUND_REASON_OPTIONS,
@@ -16,13 +17,18 @@ function splitPrice(price: number) {
 }
 
 export const RefundRequestPage: React.FC = () => {
-  const { isTc, t } = useI18n();
+  const { isTc, isMp, t } = useI18n();
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const showToast = useAppStore((s) => s.showToast);
-  const orders = useAppStore((s) => s.orders);
+  const storeOrders = useAppStore((s) => s.orders);
   const activeOrderId = useAppStore((s) => s.activeOrderId);
   const submitRefundRequest = useAppStore((s) => s.submitRefundRequest);
+
+  const orders = useMemo(
+    () => getOrdersWithOfflineFallback(storeOrders),
+    [storeOrders]
+  );
 
   const targetOrder =
     orders.find((o) => o.id === activeOrderId) ??
@@ -43,6 +49,7 @@ export const RefundRequestPage: React.FC = () => {
 
   useEffect(() => {
     setItems(buildLocalizedDrafts());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetOrder?.id, isTc]);
 
   const selectedItems = items.filter((i) => i.selected);
@@ -50,12 +57,15 @@ export const RefundRequestPage: React.FC = () => {
   const rawItemSubtotal = Number(
     selectedItems.reduce((sum, item) => sum + item.unitPrice * item.qty, 0).toFixed(2)
   );
-  const packagingFee = selectedItems.length > 0 ? (targetOrder?.packagingFee ?? 2) : 0;
+  const packagingFee =
+    selectedItems.length > 0 ? (targetOrder?.packagingFee ?? 2) : 0;
   const uncappedRefundTotal = Number((rawItemSubtotal + packagingFee).toFixed(2));
   const cappedRefundTotal = targetOrder
     ? Math.min(targetOrder.total, uncappedRefundTotal)
     : uncappedRefundTotal;
-  const isRefundCapped = Boolean(targetOrder && uncappedRefundTotal > targetOrder.total);
+  const isRefundCapped = Boolean(
+    targetOrder && uncappedRefundTotal > targetOrder.total
+  );
   const totalFormatted = splitPrice(cappedRefundTotal);
 
   const toggleItemSelected = (id: string) => {
@@ -187,7 +197,7 @@ export const RefundRequestPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-dvh bg-canvas pb-[128px] flex flex-col">
+    <div className="min-h-dvh bg-canvas pb-[136px] flex flex-col">
       {/* Top White Navigation Bar */}
       <header className="sticky top-0 z-20 bg-card pt-[env(safe-area-inset-top)] border-b border-[#F2F2F2]">
         <div className="h-[48px] px-[12px] flex items-center">
@@ -206,20 +216,15 @@ export const RefundRequestPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Section Title: Fulfillment & Order No */}
-      <div className="bg-card border-b border-[#E6E6E6] px-[16px] py-[12px] flex items-center justify-between gap-[8px]">
+      {/* Section Title: Fulfillment (right-side Order #... removed per 1:1 spec) */}
+      <div className="bg-card border-b border-[#E6E6E6] px-[16px] py-[12px] flex items-center">
         <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
           {fulfillmentLabel}
         </h2>
-        {targetOrder && (
-          <span className="text-[12px] leading-[16px] text-[#666666] tabular-nums">
-            {t(`Order #${targetOrder.id}`)}
-          </span>
-        )}
       </div>
 
       {items.length === 0 ? (
-        <div className="m-[12px] bg-card rounded-lg-token p-[24px] text-center space-y-[12px]">
+        <div className="m-[12px] bg-card rounded-card p-[24px] text-center space-y-[12px]">
           <p className="text-[14px] font-semibold text-[#1A1A1A]">
             {t(
               targetOrder
@@ -247,17 +252,21 @@ export const RefundRequestPage: React.FC = () => {
                 {/* Product Row Card */}
                 <div className="bg-card px-[20px] py-[8px]">
                   <div className="flex items-start gap-[8px] py-[4px]">
-                    {/* Checkbox */}
+                    {/* Multi-select Checkbox (`checkbox-checked` ✓) */}
                     <button
                       type="button"
+                      role="checkbox"
+                      aria-checked={item.selected}
                       aria-label={item.selected ? 'Deselect item' : 'Select item'}
                       onClick={() => toggleItemSelected(item.id)}
                       className="self-stretch flex items-center shrink-0"
                     >
                       <BrandIcon
-                        name={item.selected ? 'radio-checked' : 'radio-blank'}
+                        name={item.selected ? 'checkbox-checked' : 'checkbox-blank'}
                         size={22}
-                        color={item.selected ? 'var(--color-brand-primary)' : '#C7C7C7'}
+                        color={
+                          item.selected ? 'var(--color-brand-primary)' : '#C7C7C7'
+                        }
                       />
                     </button>
 
@@ -273,7 +282,7 @@ export const RefundRequestPage: React.FC = () => {
                     {/* Product Info + Stepper */}
                     <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
                       <div className="flex flex-col gap-[2px]">
-                        <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
+                        <p className="text-[14px] leading-[20px] font-product-name text-[#1A1A1A]">
                           {t(item.name)}
                         </p>
                         {item.subtitle && (
@@ -287,9 +296,15 @@ export const RefundRequestPage: React.FC = () => {
                         <div className="flex flex-col items-start gap-[2px]">
                           <div className="flex items-end gap-[4px]">
                             <div className="flex items-start font-bold font-price text-price leading-none">
-                              <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
-                              <span className="text-[16px] leading-[16px]">{priceParts.intPart}</span>
-                              <span className="text-[10px] leading-[12px] mt-[1px]">{priceParts.decPart}</span>
+                              <span className="text-[10px] leading-[12px] mt-[1px]">
+                                $
+                              </span>
+                              <span className="text-[16px] leading-[16px]">
+                                {priceParts.intPart}
+                              </span>
+                              <span className="text-[10px] leading-[12px] mt-[1px]">
+                                {priceParts.decPart}
+                              </span>
                             </div>
                             {item.originalPrice && (
                               <span className="text-[10px] leading-[12px] text-[#969696] line-through">
@@ -353,9 +368,13 @@ export const RefundRequestPage: React.FC = () => {
                         </div>
                         <div className="flex items-center justify-between">
                           <div className="flex items-start font-bold font-price text-price leading-none">
-                            <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
+                            <span className="text-[10px] leading-[12px] mt-[1px]">
+                              $
+                            </span>
                             <span className="text-[14px] leading-[14px]">0</span>
-                            <span className="text-[10px] leading-[12px] mt-[1px]">.00</span>
+                            <span className="text-[10px] leading-[12px] mt-[1px]">
+                              .00
+                            </span>
                           </div>
                           <span className="text-[14px] text-[#1A1A1A]">
                             x{item.gift.qty}
@@ -366,15 +385,14 @@ export const RefundRequestPage: React.FC = () => {
                   )}
                 </div>
 
-                {/* Expanded Refund Form Cards when item is selected */}
+                {/* Expanded Refund Form Cards (`var(--radius-card)`, semantic red `#E40032` required asterisks) */}
                 {item.selected && (
                   <>
                     {/* Card 1: Reason, Refund Amount, Refund Method */}
-                    <div className="mx-[8px] bg-card rounded-lg-token p-[12px] flex flex-col gap-[14px]">
-                      {/* Reason row */}
+                    <div className="mx-[8px] bg-card rounded-card p-[12px] flex flex-col gap-[14px]">
                       <div className="flex items-center justify-between gap-[8px]">
                         <span className="text-[14px] leading-[20px] text-[#1A1A1A] shrink-0 w-[96px]">
-                          {t('Reason')} <span className="text-brand">*</span>
+                          {t('Reason')} <span className="text-[#E40032]">*</span>
                         </span>
                         <button
                           type="button"
@@ -384,13 +402,17 @@ export const RefundRequestPage: React.FC = () => {
                           <span className="text-[14px] leading-[20px] text-[#1A1A1A] truncate">
                             {t(item.reason)}
                           </span>
-                          <BrandIcon name="chevron-right" size={16} color="#858585" className="shrink-0" />
+                          <BrandIcon
+                            name="chevron-right"
+                            size={16}
+                            color="#858585"
+                            className="shrink-0"
+                          />
                         </button>
                       </div>
 
                       <div className="h-px bg-[#E6E6E6] w-full" />
 
-                      {/* Refund amount row */}
                       <div className="flex items-center text-[14px] leading-[20px]">
                         <span className="text-[#6B6B6B] w-[118px] shrink-0">
                           {t('Refund amount')}
@@ -402,7 +424,6 @@ export const RefundRequestPage: React.FC = () => {
 
                       <div className="h-px bg-[#E6E6E6] w-full" />
 
-                      {/* Refund method row */}
                       <div className="flex items-start text-[14px] leading-[20px]">
                         <span className="text-[#6B6B6B] w-[118px] shrink-0">
                           {t('Refund method')}
@@ -414,14 +435,17 @@ export const RefundRequestPage: React.FC = () => {
                     </div>
 
                     {/* Card 2: Issue Details & Upload Proof */}
-                    <div className="mx-[8px] bg-card rounded-lg-token p-[12px] flex flex-col gap-[12px]">
+                    <div className="mx-[8px] bg-card rounded-card p-[12px] flex flex-col gap-[12px]">
                       <div className="flex flex-col gap-[6px]">
                         <label className="text-[14px] leading-[20px] text-[#1A1A1A]">
-                          {t('Issue details')} <span className="text-brand">*</span>
+                          {t('Issue details')}{' '}
+                          <span className="text-[#E40032]">*</span>
                         </label>
                         <textarea
                           value={item.issueDetails}
-                          onChange={(e) => updateItemDetails(item.id, e.target.value)}
+                          onChange={(e) =>
+                            updateItemDetails(item.id, e.target.value)
+                          }
                           rows={3}
                           placeholder={t('Describe the issue with this item...')}
                           className="w-full h-[76px] bg-subtle border border-[#D9D9D9] rounded-input px-[12px] py-[8px] text-[14px] leading-[20px] text-[#1A1A1A] resize-none outline-none focus:border-brand"
@@ -433,7 +457,8 @@ export const RefundRequestPage: React.FC = () => {
 
                       <div className="flex flex-col gap-[8px]">
                         <span className="text-[14px] leading-[20px] text-[#1A1A1A]">
-                          {t('Upload proof')} <span className="text-brand">*</span>
+                          {t('Upload proof')}{' '}
+                          <span className="text-[#E40032]">*</span>
                         </span>
                         <div className="flex flex-wrap gap-[8px]">
                           {item.photos.map((photo) => (
@@ -483,15 +508,19 @@ export const RefundRequestPage: React.FC = () => {
           <div className="flex items-center justify-between gap-[8px]">
             <button
               type="button"
+              role="checkbox"
+              aria-checked={allSelected}
               onClick={toggleSelectAll}
               className="flex items-center gap-[6px] shrink-0 active:opacity-75"
             >
               <BrandIcon
-                name={allSelected ? 'radio-checked' : 'radio-blank'}
+                name={allSelected ? 'checkbox-checked' : 'checkbox-blank'}
                 size={22}
                 color={allSelected ? 'var(--color-brand-primary)' : '#C7C7C7'}
               />
-              <span className="text-[14px] leading-[20px] text-[#666666]">{t('All')}</span>
+              <span className="text-[14px] leading-[20px] text-[#666666]">
+                {t('All')}
+              </span>
             </button>
 
             <div className="flex flex-col items-end gap-[2px]">
@@ -504,8 +533,12 @@ export const RefundRequestPage: React.FC = () => {
                 </span>
                 <div className="flex items-start font-bold font-price text-price leading-none tabular-nums">
                   <span className="text-[14px] leading-[18px]">$</span>
-                  <span className="text-[18px] leading-[20px]">{totalFormatted.intPart}</span>
-                  <span className="text-[12px] leading-[16px]">{totalFormatted.decPart}</span>
+                  <span className="text-[18px] leading-[20px]">
+                    {totalFormatted.intPart}
+                  </span>
+                  <span className="text-[12px] leading-[16px]">
+                    {totalFormatted.decPart}
+                  </span>
                 </div>
               </div>
               <span className="text-[11px] leading-[15px] text-[#6B6B6B]">
@@ -524,7 +557,11 @@ export const RefundRequestPage: React.FC = () => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full h-[38px] rounded-btn bg-brand text-on-brand text-[13px] leading-[18px] font-semibold flex items-center justify-center active:opacity-90 transition-opacity"
+            className={`w-full rounded-btn bg-brand text-on-brand flex items-center justify-center active:opacity-90 transition-opacity ${
+              isMp
+                ? 'h-[48px] text-[16px] leading-[24px] font-bold'
+                : 'h-[38px] text-[13px] leading-[18px] font-semibold'
+            }`}
           >
             {t('Submit')}
           </button>
@@ -562,7 +599,13 @@ export const RefundRequestPage: React.FC = () => {
                 }`}
               >
                 <span>{t(option)}</span>
-                {active && <BrandIcon name="check" size={16} color="var(--color-brand-primary)" />}
+                {active && (
+                  <BrandIcon
+                    name="check"
+                    size={16}
+                    color="var(--color-brand-primary)"
+                  />
+                )}
               </button>
             );
           })}

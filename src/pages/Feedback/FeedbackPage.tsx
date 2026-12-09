@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { BrandIcon } from '../../components/shared/BrandIcon';
+import { FilterPill } from '../../components/shared/FilterPill';
 import { getProductById } from '../../data/catalog';
+import { useI18n } from '../../i18n';
 import { useAppStore } from '../../store/useAppStore';
 import type { OrderRecord } from '../../types';
+import { getOrdersWithOfflineFallback } from '../Orders/orderDemoFallback';
 import { FEEDBACK_ASSETS } from './feedbackAssets';
-import { useI18n } from '../../i18n';
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Poor',
@@ -32,15 +34,15 @@ function getTagsForProduct(productId: string): string[] {
   const category = getProductById(productId).category;
   switch (category) {
     case 'Fruit & Vegetable':
-      return ['Delicious', 'Fresh', 'Juicy', 'Sweet and crisp'];
+      return ['Delicious', 'Fresh', 'Sweet and sour', 'Juicy'];
     case 'Meat & Seafood':
       return ['Tender', 'Fresh', 'Good value', 'Well chilled'];
     case 'Wine & Spirits':
-      return ['Rich aroma', 'Smooth', 'Great value', 'Intact bottle'];
+      return ['Rich aroma', 'Smooth', 'Sweet and sour', 'Great value'];
     case 'Noodles & Pantry':
       return ['Delicious', 'Convenient', 'Good value', 'Fresh stock'];
     default:
-      return ['Great taste', 'Fresh', 'Good value', 'Well packed'];
+      return ['Great taste', 'Fresh', 'Sweet and sour', 'Well packed'];
   }
 }
 
@@ -52,12 +54,12 @@ function buildProductFeedbackDrafts(order: OrderRecord): ProductFeedbackDraft[] 
       productId: li.productId,
       name: li.name,
       image: li.image,
-      rating: idx === 0 ? 5 : 0,
+      rating: 0,
       expanded: idx === 0,
       tags,
-      selectedTags: idx === 0 ? [tags[0]] : [],
+      selectedTags: [],
       comment: '',
-      photos: idx === 0 ? [{ id: `ph-${li.key}-1`, src: li.image }] : [],
+      photos: [],
     };
   });
 }
@@ -97,14 +99,19 @@ const StarRow: React.FC<StarRowProps> = ({ value, onChange, t }) => (
 );
 
 export const FeedbackPage: React.FC = () => {
-  const { isTc, isMp, t } = useI18n();
+  const { isTc, t } = useI18n();
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const openOrderDetail = useAppStore((s) => s.openOrderDetail);
   const showToast = useAppStore((s) => s.showToast);
-  const orders = useAppStore((s) => s.orders);
+  const storeOrders = useAppStore((s) => s.orders);
   const activeOrderId = useAppStore((s) => s.activeOrderId);
   const submitOrderFeedback = useAppStore((s) => s.submitOrderFeedback);
+
+  const orders = useMemo(
+    () => getOrdersWithOfflineFallback(storeOrders),
+    [storeOrders]
+  );
 
   const targetOrder =
     orders.find((o) => o.id === activeOrderId) ??
@@ -113,8 +120,8 @@ export const FeedbackPage: React.FC = () => {
     null;
 
   const [overallRating, setOverallRating] = useState(5);
-  const [deliveryRating, setDeliveryRating] = useState(5);
-  const [packagingRating, setPackagingRating] = useState(5);
+  const [deliveryRating, setDeliveryRating] = useState(0);
+  const [packagingRating, setPackagingRating] = useState(0);
   const [products, setProducts] = useState<ProductFeedbackDraft[]>(() =>
     targetOrder ? buildProductFeedbackDrafts(targetOrder) : []
   );
@@ -122,6 +129,9 @@ export const FeedbackPage: React.FC = () => {
   const [submittedModalOpen, setSubmittedModalOpen] = useState(false);
 
   useEffect(() => {
+    setOverallRating(5);
+    setDeliveryRating(0);
+    setPackagingRating(0);
     setProducts(targetOrder ? buildProductFeedbackDrafts(targetOrder) : []);
   }, [targetOrder?.id]);
 
@@ -143,9 +153,7 @@ export const FeedbackPage: React.FC = () => {
 
   const handleProductRate = (id: string, rating: number) => {
     setProducts((prev) =>
-      prev.map((p) =>
-        p.id === id ? { ...p, rating, expanded: true } : p
-      )
+      prev.map((p) => (p.id === id ? { ...p, rating, expanded: true } : p))
     );
   };
 
@@ -272,10 +280,11 @@ export const FeedbackPage: React.FC = () => {
   }
 
   const isDelivery =
-    targetOrder.channel === 'online' && targetOrder.fulfillmentMode === 'delivery';
+    targetOrder.channel === 'online' &&
+    targetOrder.fulfillmentMode === 'delivery';
   const fulfillmentText = t(
     targetOrder.channel === 'instore'
-      ? 'In-store'
+      ? 'In-store orders'
       : isDelivery
         ? 'Home Delivery'
         : 'Click & collect'
@@ -304,7 +313,13 @@ export const FeedbackPage: React.FC = () => {
       <div className="bg-card px-[20px] py-[12px] flex items-center justify-between">
         <div className="bg-subtle px-[8px] py-[4px] rounded-xs-token flex items-center gap-[4px]">
           <BrandIcon
-            name={isDelivery ? 'truck' : 'cnc-bag'}
+            name={
+              targetOrder.channel === 'instore'
+                ? 'store'
+                : isDelivery
+                  ? 'truck'
+                  : 'cnc-bag'
+            }
             size={15}
             color="var(--color-brand-primary)"
             className="shrink-0"
@@ -319,16 +334,18 @@ export const FeedbackPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Yuu Points Reward Banner (yuu artwork preserved per spec) */}
+      {/* Yuu Points Reward Banner (`100 yuu points` + `--color-brand-50` token fix) */}
       <div className="p-[8px]">
         <button
           type="button"
           onClick={() =>
-            showToast(t('Complete your order & product feedback to earn 50 yuu points!'))
+            showToast(
+              t('Complete your order & product feedback to earn 100 yuu points!')
+            )
           }
-          className="w-full h-[52px] rounded-lg-token border-2 border-white bg-gradient-to-r from-white to-[var(--color-brand-primary-50)] relative overflow-hidden flex items-center pl-[104px] pr-[8px] text-left active:opacity-90"
+          className="w-full h-[52px] rounded-card border-2 border-white bg-gradient-to-r from-white to-[var(--color-brand-50)] relative overflow-hidden flex items-center pl-[104px] pr-[8px] text-left active:opacity-90"
         >
-          <div className="absolute left-px top-[-2px] w-[91px] h-[52px] rounded-lg-token overflow-hidden pointer-events-none">
+          <div className="absolute left-px top-[-2px] w-[91px] h-[52px] rounded-card overflow-hidden pointer-events-none">
             <img
               src={FEEDBACK_ASSETS.yuuBannerArtwork}
               alt=""
@@ -340,25 +357,32 @@ export const FeedbackPage: React.FC = () => {
               {t('Share your feedback and earn')}
             </span>
             <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
-              {t('50 yuu points')}
+              {t('100 yuu points')}
             </span>
           </div>
-          <BrandIcon name="chevron-right" size={16} color="#666666" className="shrink-0" />
+          <BrandIcon
+            name="chevron-right"
+            size={16}
+            color="#666666"
+            className="shrink-0"
+          />
         </button>
       </div>
 
       {/* Order Feedback Section */}
-      <section className="px-[8px] py-[8px] flex flex-col gap-[8px]">
+      <section className="mp-edge-stack px-[8px] py-[8px] flex flex-col gap-[8px]">
         <div className="px-[12px] pt-[8px] pb-[4px] flex flex-col gap-[4px]">
           <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
             {t('Order Feedback')}
           </h2>
           <p className="text-[12px] leading-[16px] text-[#666666]">
-            {t('Rate the overall service of the order. Your feedback helps us improve our service.')}
+            {t(
+              'Rate the overall service of the order. Your feedback helps us improve our service.'
+            )}
           </p>
         </div>
 
-        <div className="bg-card rounded-lg-token px-[12px] py-[12px] flex flex-col gap-[16px]">
+        <div className="bg-card rounded-card px-[12px] py-[12px] flex flex-col gap-[16px]">
           <div className="flex flex-col gap-[8px]">
             <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
               {t('Overall satisfaction')}
@@ -377,13 +401,17 @@ export const FeedbackPage: React.FC = () => {
             <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
               {t('Intact packaging')}
             </p>
-            <StarRow value={packagingRating} onChange={setPackagingRating} t={t} />
+            <StarRow
+              value={packagingRating}
+              onChange={setPackagingRating}
+              t={t}
+            />
           </div>
         </div>
       </section>
 
       {/* Product Feedback Section */}
-      <section className="px-[8px] py-[8px] flex flex-col gap-[8px]">
+      <section className="mp-edge-stack px-[8px] py-[8px] flex flex-col gap-[8px]">
         <div className="px-[12px] pt-[8px] pb-[4px] flex items-center justify-between">
           <div className="flex items-center gap-[4px]">
             <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
@@ -423,7 +451,7 @@ export const FeedbackPage: React.FC = () => {
                   />
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                  <p className="text-[14px] leading-[20px] text-[#1A1A1A] truncate">
+                  <p className="text-[14px] leading-[20px] font-product-name text-[#1A1A1A] truncate">
                     {t(prod.name)}
                   </p>
                   <StarRow
@@ -434,34 +462,28 @@ export const FeedbackPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Expanded Detail Panel */}
+              {/* Expanded Detail Panel — Tags powered by `<FilterPill />` */}
               {prod.expanded && (
                 <div className="flex flex-col gap-[12px]">
                   <div className="flex flex-wrap gap-[8px]">
                     {prod.tags.map((tag) => {
                       const active = prod.selectedTags.includes(tag);
                       return (
-                        <button
+                        <FilterPill
                           key={tag}
-                          type="button"
+                          label={tag}
+                          selected={active}
                           onClick={() => handleToggleTag(prod.id, tag)}
-                          className={`h-[32px] min-w-[64px] px-[12px] ${
-                            isMp ? 'rounded-xs-token' : 'rounded-full'
-                          } text-[12px] leading-[16px] transition-colors ${
-                            active
-                              ? 'bg-brand-50 border border-brand text-brand font-bold'
-                              : 'bg-subtle border border-transparent text-[#1A1A1A] font-normal'
-                          }`}
-                        >
-                          {t(tag)}
-                        </button>
+                        />
                       );
                     })}
                   </div>
 
                   <textarea
                     value={prod.comment}
-                    onChange={(e) => handleCommentChange(prod.id, e.target.value)}
+                    onChange={(e) =>
+                      handleCommentChange(prod.id, e.target.value)
+                    }
                     placeholder={t('Share your feedback of the product')}
                     className="w-full h-[120px] rounded-input border border-[#E0E0E0] bg-card px-[12px] py-[8px] text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#666666] resize-none outline-none focus:border-brand"
                   />
@@ -511,22 +533,24 @@ export const FeedbackPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Fixed Bottom Sticky Footer */}
+      {/* Fixed Bottom Sticky Footer (`Continue` CTA + `checkbox-checked` anonymous toggle) */}
       <div className="app-fixed-bar bottom-0 z-30 bg-card shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))] flex flex-col gap-[8px]">
         <button
           type="button"
           onClick={handleSubmit}
           className="w-full h-[48px] rounded-btn bg-brand text-on-brand text-[16px] leading-[24px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
         >
-          {t('Submit Feedback')}
+          {t('Continue')}
         </button>
         <button
           type="button"
+          role="checkbox"
+          aria-checked={anonymous}
           onClick={() => setAnonymous((prev) => !prev)}
           className="flex items-center gap-[6px] self-start active:opacity-75"
         >
           <BrandIcon
-            name={anonymous ? 'radio-checked' : 'radio-blank'}
+            name={anonymous ? 'checkbox-checked' : 'checkbox-blank'}
             size={20}
             color={anonymous ? 'var(--color-brand-primary)' : '#C7C7C7'}
           />
@@ -548,7 +572,7 @@ export const FeedbackPage: React.FC = () => {
           </div>
           <div className="flex flex-col gap-[4px]">
             <p className="text-[16px] font-bold font-heading text-heading">
-              {t('+50 yuu points credited!')}
+              {t('+100 yuu points credited!')}
             </p>
             <p className="text-[13px] text-[#666666]">
               {isTc
