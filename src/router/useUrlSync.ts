@@ -162,9 +162,23 @@ function parseLangParam(raw: string | null): AppLang | undefined {
   return undefined;
 }
 
+const ROUTE_PAGE_ALIASES: Record<string, RoutePage> = {
+  orders: 'order-list',
+  order: 'order-detail',
+  'refund-request': 'refund',
+  recipes: 'recipes-list',
+  recipe: 'recipes-detail',
+  '3hreesixty': 'pre-order',
+  preorder: 'pre-order',
+};
+
 function parseRoutePageParam(raw: string | null): RoutePage | undefined {
   if (!raw) return undefined;
-  const v = raw.trim().toLowerCase() as RoutePage;
+  const normalized = raw.trim().toLowerCase();
+  if (normalized in ROUTE_PAGE_ALIASES) {
+    return ROUTE_PAGE_ALIASES[normalized];
+  }
+  const v = normalized as RoutePage;
   return VALID_ROUTE_PAGES.has(v) ? v : undefined;
 }
 

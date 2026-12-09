@@ -309,8 +309,8 @@ export const OrderListPage: React.FC = () => {
                     e.stopPropagation();
                     showToast(
                       isTc
-                        ? `正在查看電子收據 #${order.id}`
-                        : `Viewing E-Receipt #${order.id}`
+                        ? `正在查看電子收據 #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
+                        : `Viewing E-Receipt #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
                     );
                   }}
                   className="h-[30px] px-[10px] rounded-btn border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-subtle"

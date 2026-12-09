@@ -214,78 +214,78 @@ export const SmartTipsPage: React.FC = () => {
             }}
           >
             <div className="flex items-center justify-between gap-[8px]">
-              <div className="flex items-center gap-[8px] min-w-0 flex-1">
-                <PromoTag
-                  label={isTc ? activeRule.tagLabelTc : activeRule.tagLabel}
-                  applied={activePromoProgress.met}
-                />
-                <p className="text-[13px] leading-[18px] font-bold text-[#1A1A1A] truncate">
-                  {activePromoProgress.met
-                    ? isTc
-                      ? `已享優惠！已省 $${activePromoProgress.savedAmount.toFixed(2)}`
-                      : `${activeRule.tagLabel} unlocked! Saved $${activePromoProgress.savedAmount.toFixed(2)}`
-                    : isTc
-                      ? `再選 ${activePromoProgress.shortfallQty} 件即享 ${activeRule.tagLabelTc}`
-                      : `Pick ${activePromoProgress.shortfallQty} more ${
-                          activePromoProgress.shortfallQty === 1 ? 'item' : 'items'
-                        }`}
-                </p>
-              </div>
-
-              <span
-                className="px-[8px] py-[2px] rounded-full text-[11px] leading-[15px] font-bold tabular-nums shrink-0"
-                style={{
-                  backgroundColor: activePromoProgress.met
-                    ? 'var(--color-brand-primary)'
-                    : 'var(--color-surface-card)',
-                  color: activePromoProgress.met
-                    ? 'var(--color-brand-on-primary)'
-                    : 'var(--color-brand-primary)',
-                }}
-              >
-                {`${activePromoProgress.selectedQty} / ${activeRule.minQty}`}
-              </span>
-            </div>
-
-            <div className="mt-[8px] pt-[8px] border-t border-black/8 flex items-center justify-between gap-[8px] flex-wrap">
-              <span className="text-[12px] leading-[16px] text-[#666666] min-w-0 flex-1">
-                {isTc ? activeRule.shortRuleTc : activeRule.shortRuleEn}
-              </span>
+              <PromoTag
+                label={isTc ? activeRule.tagLabelTc : activeRule.tagLabel}
+                applied={activePromoProgress.met}
+              />
 
               <div className="flex items-center gap-[8px] shrink-0">
+                <span
+                  className="px-[8px] py-[2px] rounded-full text-[11px] leading-[15px] font-bold tabular-nums shrink-0"
+                  style={{
+                    backgroundColor: activePromoProgress.met
+                      ? 'var(--color-brand-primary)'
+                      : 'var(--color-surface-card)',
+                    color: activePromoProgress.met
+                      ? 'var(--color-brand-on-primary)'
+                      : 'var(--color-brand-primary)',
+                  }}
+                >
+                  {`${activePromoProgress.selectedQty} / ${activeRule.minQty}`}
+                </span>
+
                 <button
                   type="button"
                   onClick={() => {
                     setActivePromoGroupFilter(null);
                     setRange('all');
                   }}
-                  className="text-[12px] leading-[16px] font-medium text-[#666666] underline underline-offset-2 active:opacity-75"
+                  className="text-[12px] leading-[16px] font-medium text-[#666666] underline underline-offset-2 whitespace-nowrap active:opacity-75"
                 >
                   {isTc ? '查看全部商品' : 'Show all items'}
                 </button>
-
-                {activePromoProgress.met && (
-                  <button
-                    type="button"
-                    onClick={handleBackToCart}
-                    className="h-[26px] px-[10px] rounded-full text-[11px] leading-[15px] font-bold inline-flex items-center gap-[3px] active:opacity-85 transition-opacity"
-                    style={{
-                      backgroundColor: 'var(--color-brand-primary)',
-                      color: 'var(--color-brand-on-primary)',
-                    }}
-                  >
-                    <span>
-                      {isTc ? '已享優惠！返回購物車' : 'Offer applied! Back to Cart'}
-                    </span>
-                    <BrandIcon
-                      name="chevron-right"
-                      size={12}
-                      color="var(--color-brand-on-primary)"
-                    />
-                  </button>
-                )}
               </div>
             </div>
+
+            <div className="mt-[8px] space-y-[2px]">
+              <p className="text-[13px] leading-[18px] font-bold text-[#1A1A1A]">
+                {activePromoProgress.met
+                  ? isTc
+                    ? `已享優惠！已省 $${activePromoProgress.savedAmount.toFixed(2)}`
+                    : `${activeRule.tagLabel} unlocked! Saved $${activePromoProgress.savedAmount.toFixed(2)}`
+                  : isTc
+                    ? `再選 ${activePromoProgress.shortfallQty} 件即享 ${activeRule.tagLabelTc}`
+                    : `Pick ${activePromoProgress.shortfallQty} more ${
+                        activePromoProgress.shortfallQty === 1 ? 'item' : 'items'
+                      } to unlock ${activeRule.tagLabel}`}
+              </p>
+              <p className="text-[12px] leading-[16px] text-[#666666]">
+                {isTc ? activeRule.shortRuleTc : activeRule.shortRuleEn}
+              </p>
+            </div>
+
+            {activePromoProgress.met && (
+              <div className="mt-[10px] pt-[8px] border-t border-black/8 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleBackToCart}
+                  className="h-[30px] px-[12px] rounded-btn text-[12px] leading-[16px] font-bold inline-flex items-center gap-[4px] active:opacity-85 transition-opacity"
+                  style={{
+                    backgroundColor: 'var(--color-brand-primary)',
+                    color: 'var(--color-brand-on-primary)',
+                  }}
+                >
+                  <span>
+                    {isTc ? '已享優惠！返回購物車' : 'Offer applied! Back to Cart'}
+                  </span>
+                  <BrandIcon
+                    name="chevron-right"
+                    size={13}
+                    color="var(--color-brand-on-primary)"
+                  />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       ) : (

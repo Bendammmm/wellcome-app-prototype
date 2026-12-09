@@ -229,6 +229,7 @@ export const App: React.FC = () => {
             <>
               {/* Outgoing previous page: parallax -30% + dim scrim */}
               <div
+                aria-hidden="true"
                 className="ios-nav-layer ios-push-out pointer-events-none"
                 style={{ backgroundColor: canvasBg }}
               >
@@ -261,6 +262,7 @@ export const App: React.FC = () => {
               </div>
               {/* Outgoing secondary page: slides out to right */}
               <div
+                aria-hidden="true"
                 className="ios-nav-layer ios-pop-out ios-nav-edge-shadow pointer-events-none"
                 style={{ backgroundColor: canvasBg }}
               >
@@ -274,6 +276,7 @@ export const App: React.FC = () => {
           {navTransition === 'modal' && (
             <>
               <div
+                aria-hidden="true"
                 className="ios-nav-layer ios-modal-bg-in pointer-events-none"
                 style={{ backgroundColor: canvasBg }}
               >
@@ -301,6 +304,7 @@ export const App: React.FC = () => {
                 </div>
               </div>
               <div
+                aria-hidden="true"
                 className="ios-nav-layer ios-modal-out shadow-2xl pointer-events-none"
                 style={{ backgroundColor: canvasBg }}
               >

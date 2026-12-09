@@ -259,7 +259,7 @@ export const PaymentSuccessPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <span className="text-[#666666]">{t('Payment Method')}</span>
               <span className="font-semibold text-[#1A1A1A]">
-                {latestOrder?.paymentMethod ?? 'AMEXcard (7833)'}
+                {latestOrder?.paymentMethod ?? 'AMEX Card (7833)'}
               </span>
             </div>
             {latestOrder?.remarks && (

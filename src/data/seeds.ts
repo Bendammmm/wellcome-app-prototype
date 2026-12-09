@@ -239,7 +239,7 @@ function buildDefaultOrdersAndRefunds(): {
       total: Number((ord2Sum.subtotal + 52).toFixed(2)),
       saved: ord2Sum.retailSaved,
       deliverySlot: 'Tomorrow 18:00 - 21:00',
-      paymentMethod: 'AMEXcard (7833)',
+      paymentMethod: 'AMEX Card (7833)',
       yuuPoints: Math.round((ord2Sum.subtotal + 52) / 10),
       stamps: Math.floor((ord2Sum.subtotal + 52) / 100),
       reviewed: false,

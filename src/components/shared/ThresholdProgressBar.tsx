@@ -158,11 +158,11 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
     if (!hasMaxReward) {
       return (
         <>
-          {freeLabel} earned. Add{' '}
+          {freeLabel} earned! Add{' '}
           <span className="font-bold" style={{ color: accentTextColor }}>
             &#36;{toMax}
           </span>{' '}
-          for 12% savings
+          for 12% off
         </>
       );
     }
@@ -280,22 +280,7 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
 
   return (
     <div
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={
-        onClick
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick();
-              }
-            }
-          : undefined
-      }
-      className={`w-full px-[12px] py-[8px] flex items-center gap-[8px] text-left transition-colors ${
-        onClick ? 'cursor-pointer' : ''
-      } ${className}`}
+      className={`w-full px-[12px] py-[8px] flex items-center gap-[8px] text-left transition-colors ${className}`}
       style={{
         backgroundColor: bgColor,
         borderTop: isMp ? `1px solid ${borderColor}` : undefined,
@@ -303,7 +288,10 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
     >
       {/* Left 24x24 circular addmore-cart badge */}
       <div
-        className="w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0"
+        onClick={onClick}
+        className={`w-[24px] h-[24px] rounded-full flex items-center justify-center shrink-0 ${
+          onClick ? 'cursor-pointer' : ''
+        }`}
         style={{ backgroundColor: barColor }}
       >
         <BrandIcon name="addmore-cart" size={14} color={iconColor} />
@@ -311,15 +299,59 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
 
       {/* Right vertical 2-layer stack (gap-4px) */}
       <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
-        {/* Upper layer: message + .buttonlink ("Add more >" or "Get Coupon") */}
-        <div className="flex items-center justify-between gap-[8px] min-w-0">
-          <p
-            className={`text-[12px] leading-[16px] text-[var(--color-addmore-message)] flex-1 min-w-0 ${
-              hasMaxReward ? 'line-clamp-2 whitespace-normal' : 'truncate'
-            }`}
-          >
-            {renderMessage()}
-          </p>
+        {/* Upper layer: message + sibling action button/link (zero nested ARIA buttons) */}
+        <div className="flex items-center justify-between gap-[6px] min-w-0">
+          {onClick ? (
+            <button
+              type="button"
+              onClick={onClick}
+              className="flex-1 min-w-0 flex items-center justify-between gap-[6px] text-left active:opacity-80"
+            >
+              <span
+                className={`text-[12px] leading-[16px] text-[var(--color-addmore-message)] flex-1 min-w-0 ${
+                  hasMaxReward ? 'line-clamp-2 whitespace-normal' : 'truncate'
+                }`}
+              >
+                {renderMessage()}
+              </span>
+              {resolvedActionMode === 'add-more' && (
+                <span
+                  className="inline-flex items-center gap-[1px] text-[10px] leading-[14px] font-medium whitespace-nowrap shrink-0"
+                  style={{ color: 'var(--color-brand-primary)' }}
+                >
+                  <span>{isTc ? '去湊單' : 'Add more'}</span>
+                  <BrandIcon
+                    name="chevron-right"
+                    size={12}
+                    color="var(--color-brand-primary)"
+                  />
+                </span>
+              )}
+            </button>
+          ) : (
+            <>
+              <p
+                className={`text-[12px] leading-[16px] text-[var(--color-addmore-message)] flex-1 min-w-0 ${
+                  hasMaxReward ? 'line-clamp-2 whitespace-normal' : 'truncate'
+                }`}
+              >
+                {renderMessage()}
+              </p>
+              {resolvedActionMode === 'add-more' && (
+                <span
+                  className="inline-flex items-center gap-[1px] text-[10px] leading-[14px] font-medium whitespace-nowrap shrink-0"
+                  style={{ color: 'var(--color-brand-primary)' }}
+                >
+                  <span>{isTc ? '去湊單' : 'Add more'}</span>
+                  <BrandIcon
+                    name="chevron-right"
+                    size={12}
+                    color="var(--color-brand-primary)"
+                  />
+                </span>
+              )}
+            </>
+          )}
 
           {resolvedActionMode === 'get-coupon' && (
             <button
@@ -333,20 +365,6 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
             >
               {isTc ? '領取優惠券' : 'Get Coupon'}
             </button>
-          )}
-
-          {resolvedActionMode === 'add-more' && (
-            <span
-              className="inline-flex items-center gap-[1px] text-[10px] leading-[14px] font-medium whitespace-nowrap shrink-0"
-              style={{ color: 'var(--color-brand-primary)' }}
-            >
-              <span>{isTc ? '去湊單' : 'Add more'}</span>
-              <BrandIcon
-                name="chevron-right"
-                size={12}
-                color="var(--color-brand-primary)"
-              />
-            </span>
           )}
         </div>
 

@@ -72,7 +72,7 @@ export interface PaymentMethodOption {
 export const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
     id: 'amex-7833',
-    name: 'AMEXcard',
+    name: 'AMEX Card',
     last4: '(7833)',
     subtitle: 'Instant $40 off on orders over $200',
     discountAmount: 40,

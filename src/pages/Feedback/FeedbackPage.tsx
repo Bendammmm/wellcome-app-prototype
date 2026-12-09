@@ -99,7 +99,7 @@ const StarRow: React.FC<StarRowProps> = ({ value, onChange, t }) => (
 );
 
 export const FeedbackPage: React.FC = () => {
-  const { isTc, t } = useI18n();
+  const { isTc, isMp, t } = useI18n();
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const openOrderDetail = useAppStore((s) => s.openOrderDetail);
@@ -330,7 +330,9 @@ export const FeedbackPage: React.FC = () => {
         </div>
         <div className="flex items-center gap-[4px] text-[12px] leading-[16px] text-[#3D3D3D]">
           <span>{t('Order No:')}</span>
-          <span className="tabular-nums font-medium">{targetOrder.id}</span>
+          <span className="tabular-nums font-medium">
+            {isMp ? targetOrder.id.replace(/^WE/, 'MP') : targetOrder.id}
+          </span>
         </div>
       </div>
 
@@ -576,8 +578,8 @@ export const FeedbackPage: React.FC = () => {
             </p>
             <p className="text-[13px] text-[#666666]">
               {isTc
-                ? `你為訂單 #${targetOrder.id}（已評價 ${ratedProductCount} 款貨品）提交的${anonymous ? '匿名' : ''}評價已儲存。`
-                : `Your ${anonymous ? 'anonymous ' : ''}review for Order #${targetOrder.id} (${ratedProductCount} ${ratedProductCount === 1 ? 'product' : 'products'} rated) has been saved.`}
+                ? `你為訂單 #${isMp ? targetOrder.id.replace(/^WE/, 'MP') : targetOrder.id}（已評價 ${ratedProductCount} 款貨品）提交的${anonymous ? '匿名' : ''}評價已儲存。`
+                : `Your ${anonymous ? 'anonymous ' : ''}review for Order #${isMp ? targetOrder.id.replace(/^WE/, 'MP') : targetOrder.id} (${ratedProductCount} ${ratedProductCount === 1 ? 'product' : 'products'} rated) has been saved.`}
             </p>
           </div>
           <div className="w-full flex flex-col gap-[8px]">

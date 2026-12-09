@@ -180,7 +180,7 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         id: '1lt',
-        label: '1LT',
+        label: '750ML',
         fullTitle: 'Grant Burge GB51 Cabernet Shiraz 750ML',
         price: 128.0,
         originalPrice: 150.0,

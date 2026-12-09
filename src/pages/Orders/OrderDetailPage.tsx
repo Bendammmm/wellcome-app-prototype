@@ -269,10 +269,11 @@ export const OrderDetailPage: React.FC = () => {
   const packagingFee = order.packagingFee ?? 0;
   const discountTotal = order.discountTotal ?? 0;
   const pickupCode = derivePickupCode(order.id);
+  const displayOrderId = isMp ? order.id.replace(/^WE/, 'MP') : order.id;
   const totalParts = splitPriceParts(order.total);
 
   const handleCopyOrderNo = () => {
-    navigator.clipboard?.writeText(order.id).catch(() => {});
+    navigator.clipboard?.writeText(displayOrderId).catch(() => {});
     showToast(t('Order number copied'));
   };
 
@@ -863,7 +864,7 @@ export const OrderDetailPage: React.FC = () => {
             <span className="text-[#666666]">{t('Order Number')}</span>
             <div className="inline-flex items-center gap-[8px]">
               <span className="font-medium text-[#1A1A1A] tabular-nums">
-                {order.id}
+                {displayOrderId}
               </span>
               <button
                 type="button"
@@ -1044,8 +1045,8 @@ export const OrderDetailPage: React.FC = () => {
               setEinvoiceOpen(false);
               showToast(
                 isTc
-                  ? `已下載電子發票 #INV-${order.id}`
-                  : `E-invoice #INV-${order.id} saved`
+                  ? `已下載電子發票 #INV-${displayOrderId}`
+                  : `E-invoice #INV-${displayOrderId} saved`
               );
             }}
             className="w-full h-[48px] rounded-btn bg-brand text-on-brand text-[16px] leading-[24px] font-bold active:opacity-90"
@@ -1072,7 +1073,7 @@ export const OrderDetailPage: React.FC = () => {
               <div className="flex justify-between">
                 <span>{t('Invoice No.')}</span>
                 <span className="text-[#1A1A1A] font-medium tabular-nums">
-                  INV-{order.id}
+                  INV-{displayOrderId}
                 </span>
               </div>
               <div className="flex justify-between">

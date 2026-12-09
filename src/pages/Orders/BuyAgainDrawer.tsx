@@ -52,7 +52,7 @@ export const BuyAgainDrawer: React.FC<BuyAgainDrawerProps> = ({
   order,
   onClose,
 }) => {
-  const { isTc, t } = useI18n();
+  const { isTc, isMp, t } = useI18n();
   const addToCart = useAppStore((s) => s.addToCart);
   const showToast = useAppStore((s) => s.showToast);
   const navigate = useAppStore((s) => s.navigate);
@@ -180,7 +180,7 @@ export const BuyAgainDrawer: React.FC<BuyAgainDrawerProps> = ({
         </span>
         {order && (
           <span className="text-[11px] leading-[15px] text-[#858585] tabular-nums shrink-0">
-            #{order.id}
+            #{isMp ? order.id.replace(/^WE/, 'MP') : order.id}
           </span>
         )}
       </div>

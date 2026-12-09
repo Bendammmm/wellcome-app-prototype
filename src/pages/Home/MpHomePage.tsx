@@ -706,13 +706,30 @@ export const MpHomePage: React.FC = () => {
           <div className="relative z-10 pt-4 pb-2 px-4 flex items-end justify-between">
             <div>
               <p className="text-[10px] tracking-[0.06em] uppercase text-[#724300] font-normal mb-0.5">
-                CURATED FOR YOU
+                {isTc ? '為你嚴選' : 'CURATED FOR YOU'}
               </p>
-              <img
-                src={MP_ASSETS.qualityTitle}
-                alt="Quality Picks"
-                className="h-[44px] w-auto object-contain"
-              />
+              <h2
+                className="text-[22px] leading-[23px] font-bold font-heading tracking-[-0.01em]"
+                style={{
+                  background: 'linear-gradient(180deg, #BA761A 0%, #372507 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}
+              >
+                {isTc ? (
+                  <>
+                    嚴選
+                    <br />
+                    好物
+                  </>
+                ) : (
+                  <>
+                    Quality
+                    <br />
+                    Picks
+                  </>
+                )}
+              </h2>
             </div>
             <button
               type="button"

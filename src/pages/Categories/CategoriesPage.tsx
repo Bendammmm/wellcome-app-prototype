@@ -124,7 +124,7 @@ const EXPANDED_GRID_CATEGORIES: { id: string; label: string; image: string }[] =
 const QUICK_CHIPS = [
   { id: 'Bestsellers', en: 'Bestsellers', tc: '熱賣榜' },
   { id: 'Offers', en: 'Offers', tc: '優惠' },
-  { id: 'SeasonalPicks', en: 'SeasonalPicks', tc: '時令精選' },
+  { id: 'SeasonalPicks', en: 'Seasonal Picks', tc: '時令精選' },
   { id: 'Champagne', en: 'Champagne', tc: '香檳' },
 ] as const;
 
@@ -548,7 +548,7 @@ export const CategoriesPage: React.FC = () => {
 
           {/* Sticky Quick Filter Row (<FilterPill /> 4 items + [funnel icon] [Filter] [count]) */}
           <div className="sticky top-[48px] z-20 bg-white px-[10px] py-[10px] flex items-center justify-between gap-[6px]">
-            <div className="flex items-center gap-[6px] overflow-x-auto no-scrollbar flex-1 min-w-0">
+            <div className="flex items-center gap-[6px] overflow-x-auto no-scrollbar flex-1 min-w-0 pr-[8px]">
               {QUICK_CHIPS.map((chip) => (
                 <FilterPill
                   key={chip.id}
@@ -564,7 +564,7 @@ export const CategoriesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setFilterDrawerOpen(true)}
-              className={`inline-flex items-center gap-[4px] pl-[6px] bg-white text-[12px] leading-[16px] font-medium shrink-0 ${
+              className={`inline-flex items-center gap-[4px] pl-[8px] border-l border-[#EEEEEE] bg-white text-[12px] leading-[16px] font-medium shrink-0 ${
                 activeDrawerFilterCount > 0 ? 'text-brand' : 'text-[#1A1A1A]'
               }`}
             >
