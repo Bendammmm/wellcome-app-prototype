@@ -137,7 +137,7 @@ export const MePage: React.FC = () => {
   return (
     <div className="min-h-dvh bg-canvas pb-[118px]">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-xs pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 bg-canvas pt-[env(safe-area-inset-top)]" style={{ backgroundColor: 'var(--color-surface-canvas)' }}>
         <div className="h-[48px] px-[12px] flex items-center justify-between">
           <div className="w-[36px]" />
           <h1 className="text-[16px] leading-[24px] font-bold text-heading font-heading">
@@ -289,7 +289,7 @@ export const MePage: React.FC = () => {
                     color="var(--color-icon-primary)"
                   />
                   {item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-[4px] rounded-full bg-brand text-on-brand text-[9px] leading-none font-bold flex items-center justify-center tabular-nums shadow-xs">
+                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-[4px] rounded-full text-[10px] leading-none font-bold inline-flex items-center justify-center tabular-nums ring-[1.5px] ring-white shadow-xs" style={{ backgroundColor: 'var(--color-cart-badge-bg)', color: 'var(--color-cart-badge-fg)' }}>
                       {item.badge}
                     </span>
                   )}
