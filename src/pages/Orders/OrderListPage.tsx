@@ -82,6 +82,8 @@ export const OrderListPage: React.FC = () => {
     return t(branded);
   };
 
+  const smallBtnRadius = isMp ? 'rounded-none' : 'rounded-[4px]';
+
   const handleOpenBuyAgain = (e: React.MouseEvent, order: OrderRecord) => {
     e.stopPropagation();
     setBuyAgainOrder(order);
@@ -155,41 +157,47 @@ export const OrderListPage: React.FC = () => {
             <BrandIcon name="help-agent" size={22} color="#1A1A1A" />
           </button>
         </div>
-
-        {/* Channel Switch: Online Order / In-store */}
-        <CurvedFolderTabs
-          tabs={[
-            { id: 'online', label: 'Online Order' },
-            { id: 'instore', label: 'In-store' },
-          ]}
-          activeId={channel}
-          onChange={(id) => {
-            setChannel(id as 'online' | 'instore');
-            setStatusTab('All');
-          }}
-        />
-
-        {/* 5 Status Tabs — Preserved across BOTH Online Order & In-store channels */}
-        <div className="flex items-center justify-between px-[12px] border-b border-[#EFEFEF]">
-          {STATUS_TABS.map((tab) => {
-            const active = statusTab === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setStatusTab(tab)}
-                className={`py-[10px] text-[13px] leading-[18px] border-b-2 transition-colors whitespace-nowrap ${
-                  active
-                    ? 'border-brand text-brand font-bold'
-                    : 'border-transparent text-[#3D3D3D] font-normal'
-                }`}
-              >
-                {t(tab)}
-              </button>
-            );
-          })}
-        </div>
       </header>
+
+      {/* Channel Switch: Online Order / In-store (scrolls naturally, non-sticky) */}
+      <CurvedFolderTabs
+        tabs={[
+          { id: 'online', label: 'Online Order' },
+          { id: 'instore', label: 'In-store' },
+        ]}
+        activeId={channel}
+        onChange={(id) => {
+          setChannel(id as 'online' | 'instore');
+          setStatusTab('All');
+        }}
+      />
+
+      {/* 5 Status Tabs — Sticky directly under top nav bar (Figma _Tabs states 1532:11897) */}
+      <div className="sticky top-[calc(48px+env(safe-area-inset-top))] z-20 bg-card border-b border-[#EFEFEF] h-[48px] px-[12px] flex items-center justify-between overflow-x-auto no-scrollbar">
+        {STATUS_TABS.map((tab) => {
+          const active = statusTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusTab(tab)}
+              className={`min-w-[52px] h-[48px] px-[10px] inline-flex flex-col items-center justify-center relative shrink-0 whitespace-nowrap text-[14px] leading-[20px] transition-colors ${
+                active
+                  ? 'text-brand font-bold'
+                  : 'text-[#3D3D3D] font-normal'
+              }`}
+            >
+              <span>{t(tab)}</span>
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-1/2 -translate-x-1/2 min-w-[28px] w-[60%] h-[2px] bg-brand"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Order Cards */}
       <div className="mp-edge-stack px-[8px] pt-[8px] flex flex-col gap-[8px]">
@@ -211,7 +219,7 @@ export const OrderListPage: React.FC = () => {
             <article
               key={order.id}
               onClick={() => openOrderDetail(order.id)}
-              className="bg-card rounded-card p-[16px] space-y-[10px] cursor-pointer active:opacity-95"
+              className="bg-card rounded-card p-[16px] cursor-pointer active:opacity-95"
             >
               <div className="flex items-center justify-between gap-[8px]">
                 <h2 className="text-[15px] leading-[20px] font-bold font-heading text-heading truncate">
@@ -223,7 +231,7 @@ export const OrderListPage: React.FC = () => {
               </div>
 
               {/* Fulfillment / Channel Capsule + Status Tags */}
-              <div className="flex items-center gap-[6px] flex-wrap">
+              <div className="mt-[6px] flex items-center gap-[6px] flex-wrap">
                 <span className="inline-flex items-center gap-[4px] bg-subtle px-[6px] py-[2px] rounded-xs-token text-[11px] leading-[14px] text-[#3D3D3D]">
                   <BrandIcon
                     name={
@@ -257,7 +265,7 @@ export const OrderListPage: React.FC = () => {
               </div>
 
               {/* 56x56 Borderless Thumbnails + Split Price */}
-              <div className="flex items-center justify-between gap-[8px]">
+              <div className="mt-[12px] flex items-center justify-between gap-[8px]">
                 <div className="flex items-center gap-[8px] overflow-x-auto no-scrollbar">
                   {order.lineItems.map((li) => (
                     <div
@@ -297,26 +305,28 @@ export const OrderListPage: React.FC = () => {
               </div>
 
               {/* Timestamp Row (order # removed per 1:1 spec) */}
-              <div className="flex items-center text-[11px] leading-[14px] text-[#858585] tabular-nums">
+              <div className="mt-[10px] flex items-center text-[11px] leading-[14px] text-[#858585] tabular-nums">
                 <span>{order.createdAt}</span>
               </div>
 
               {/* Card Action Buttons */}
-              <div className="flex items-center justify-end gap-[6px] pt-[2px] flex-wrap">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    showToast(
-                      isTc
-                        ? `正在查看電子收據 #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
-                        : `Viewing E-Receipt #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
-                    );
-                  }}
-                  className="h-[30px] px-[10px] rounded-btn border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-subtle"
-                >
-                  {t(isOffline ? 'E-invoice' : 'E-Receipt')}
-                </button>
+              <div className="mt-[12px] flex items-center justify-end gap-[6px] flex-wrap">
+                {isOffline && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showToast(
+                        isTc
+                          ? `正在查看電子發票 #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
+                          : `Viewing E-invoice #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
+                      );
+                    }}
+                    className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] text-[#1A1A1A] font-semibold active:bg-subtle`}
+                  >
+                    {t('E-invoice')}
+                  </button>
+                )}
 
                 {hasRefundCases ? (
                   <button
@@ -327,7 +337,7 @@ export const OrderListPage: React.FC = () => {
                         order.refundCaseIds![order.refundCaseIds!.length - 1];
                       openRefundDetail(latestCase);
                     }}
-                    className="h-[30px] px-[10px] rounded-btn border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-subtle"
+                    className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] text-[#1A1A1A] font-semibold active:bg-subtle`}
                   >
                     {t('Refund Details')}
                   </button>
@@ -339,7 +349,7 @@ export const OrderListPage: React.FC = () => {
                         e.stopPropagation();
                         openRefundForOrder(order.id);
                       }}
-                      className="h-[30px] px-[10px] rounded-btn border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-subtle"
+                      className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] text-[#1A1A1A] font-semibold active:bg-subtle`}
                     >
                       {t('Refund')}
                     </button>
@@ -353,7 +363,7 @@ export const OrderListPage: React.FC = () => {
                       e.stopPropagation();
                       openFeedbackForOrder(order.id);
                     }}
-                    className="h-[30px] px-[10px] rounded-btn border border-[#E0E0E0] text-[12px] text-[#1A1A1A] font-medium active:bg-subtle"
+                    className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] text-[#1A1A1A] font-semibold active:bg-subtle`}
                   >
                     {t('Review')}
                   </button>
@@ -362,7 +372,7 @@ export const OrderListPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={(e) => handleOpenBuyAgain(e, order)}
-                  className="h-[30px] px-[12px] rounded-btn bg-brand text-on-brand text-[12px] font-semibold active:opacity-90"
+                  className={`h-[32px] px-[12px] ${smallBtnRadius} bg-brand text-on-brand text-[12px] font-semibold active:opacity-90`}
                 >
                   {t('Buy Again')}
                 </button>
