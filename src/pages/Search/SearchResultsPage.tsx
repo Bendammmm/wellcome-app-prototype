@@ -109,7 +109,6 @@ export const SearchResultsPage: React.FC = () => {
     ? { fontFamily: t.headingFont, color: t.headingColor, fontWeight: 700 }
     : undefined;
 
-  const [inputValue, setInputValue] = useState(searchQuery);
   const [sortMode, setSortMode] = useState<SortMode>('relevance');
   const [activeQuickFilter, setActiveQuickFilter] = useState<string | null>(null);
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
@@ -119,7 +118,6 @@ export const SearchResultsPage: React.FC = () => {
   const resultsSentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setInputValue(searchQuery);
     setActiveQuickFilter(null);
     setSelectedFilters({});
     setSortMode('relevance');
@@ -208,16 +206,6 @@ export const SearchResultsPage: React.FC = () => {
     }
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = inputValue.trim();
-    if (!trimmed) {
-      navigate('search');
-      return;
-    }
-    submitSearch(trimmed);
-  };
-
   useEffect(() => {
     const sentinel = resultsSentinelRef.current;
     if (!sentinel) return;
@@ -267,13 +255,10 @@ export const SearchResultsPage: React.FC = () => {
 
   return (
     <div className="min-h-dvh pb-[36px]" style={{ backgroundColor: t.canvasBg }}>
-      {/* Sticky Header: Navigation search bar + Filter bar (Figma 8506:261799 + Sticky note 8506:261761) */}
+      {/* Sticky Header: Navigation search bar (SearchBar / State=Filled 257:14790) + Filter bar */}
       <header className="sticky top-0 z-40 bg-white pt-[env(safe-area-inset-top)]">
-        {/* Navigation row (h-[48px]) with embedded barcode scan & Search button */}
-        <form
-          onSubmit={handleSearchSubmit}
-          className="h-[48px] px-[12px] flex items-center gap-[8px]"
-        >
+        {/* Navigation row (h-[48px]) — Filled state: only 16px #858585 search icon + 14px #1A1A1A query text */}
+        <div className="h-[48px] px-[12px] flex items-center gap-[8px]">
           <button
             type="button"
             onClick={goBack}
@@ -283,67 +268,21 @@ export const SearchResultsPage: React.FC = () => {
             <BrandIcon name="chevron-left" size={28} color="#1A1A1A" />
           </button>
 
-          <div className="flex-1 h-[36px] bg-white border border-default rounded-input flex items-center overflow-hidden min-w-0">
-            <div className="flex-1 h-full flex items-center gap-[6px] pl-[10px] pr-[4px] min-w-0">
-              <BrandIcon
-                name="search"
-                size={16}
-                color={t.isMp ? '#858585' : '#1A1A1A'}
-              />
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder={tc('Search products', isTc)}
-                aria-label={tc('Search products', isTc)}
-                className="flex-1 min-w-0 bg-transparent text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] outline-none"
-              />
-              {inputValue.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInputValue('');
-                    navigate('search');
-                  }}
-                  aria-label="Clear search"
-                  className="w-[16px] h-[16px] rounded-full bg-[#E0E0E0] text-[#666666] flex items-center justify-center shrink-0"
-                >
-                  <BrandIcon name="close" size={10} color="#666666" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() =>
-                  showToast(isTc ? '條碼掃描已準備就緒' : 'Barcode scanner ready')
-                }
-                aria-label={isTc ? '掃描條碼' : 'Scan barcode'}
-                className="w-[22px] h-[22px] flex items-center justify-center shrink-0 active:opacity-70"
-              >
-                <BrandIcon
-                  name="qr-scan"
-                  size={17}
-                  color={t.isMp ? '#666666' : '#1A1A1A'}
-                />
-              </button>
-            </div>
-
-            <div
-              className={`h-full flex items-center shrink-0 ${
-                t.isMp ? 'pr-[2px] py-[2px]' : 'pr-[3px] py-[3px]'
+          <button
+            type="button"
+            onClick={() => navigate('search')}
+            aria-label={tc('Search products', isTc)}
+            className="flex-1 h-[36px] bg-white border border-default rounded-input px-[12px] flex items-center gap-[8px] text-left min-w-0 active:bg-[#FAFAFA]"
+          >
+            <BrandIcon name="search" size={16} color="#858585" />
+            <span
+              className={`flex-1 min-w-0 text-[14px] leading-[20px] font-normal truncate ${
+                searchQuery ? 'text-[#1A1A1A]' : 'text-[#858585]'
               }`}
             >
-              <button
-                type="submit"
-                className={
-                  t.isMp
-                    ? 'h-[30px] px-[10px] rounded-sm-token bg-brand-50 text-brand text-[12px] leading-[16px] font-medium flex items-center justify-center active:opacity-80 whitespace-nowrap'
-                    : 'h-[28px] px-[10px] rounded-sm-token bg-brand-50 text-brand text-[12px] leading-[16px] font-semibold flex items-center justify-center active:opacity-80 whitespace-nowrap'
-                }
-              >
-                {tc('Search', isTc)}
-              </button>
-            </div>
-          </div>
+              {searchQuery || tc('Search products', isTc)}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -361,7 +300,7 @@ export const SearchResultsPage: React.FC = () => {
               </span>
             )}
           </button>
-        </form>
+        </div>
 
         {/* Filter & Sort Bar */}
         {showFilterBar && (
