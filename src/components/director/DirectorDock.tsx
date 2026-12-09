@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import type { AppLang, BrandId, DesignVariant, RoutePage, SeedPresetId } from '../../types';
+import type { AppLang, BrandId, RoutePage, SeedPresetId } from '../../types';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { SEED_PRESETS } from '../../data/seeds';
 import {
@@ -173,16 +173,14 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   onSetDockOpen,
   compareMode,
   onToggleCompare,
-  compareAxis,
+  compareAxis: _compareAxis,
   onChangeCompareAxis,
   syncScroll,
   onToggleSyncScroll,
 }) => {
   const brand = useAppStore((s) => s.brand);
-  const variant = useAppStore((s) => s.variant);
   const lang = useAppStore((s) => s.lang);
   const setBrand = useAppStore((s) => s.setBrand);
-  const setVariant = useAppStore((s) => s.setVariant);
   const setLang = useAppStore((s) => s.setLang);
 
   const activeFlowId = useAppStore((s) => s.activeFlowId);
@@ -225,12 +223,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   const qaAccess = useMemo(() => getQaInspectorAccess(), []);
   const envBadgeStyle = ENV_BADGE_STYLES[APP_ENV_CONFIG.badge.tone];
 
-  const brandAccentDot =
-    brand === 'we'
-      ? '#E40032'
-      : variant === 'baseline'
-        ? '#155D2D'
-        : '#28443C';
+  const brandAccentDot = brand === 'we' ? '#E40032' : '#28443C';
 
   const handleFlowSelect = (nextValue: string) => {
     if (!nextValue) {
@@ -268,10 +261,6 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   const handleBrandChange = (nextBrand: BrandId) => {
     if (isBrandLocked) return;
     setBrand(nextBrand);
-  };
-
-  const handleVariantChange = (nextVariant: DesignVariant) => {
-    setVariant(nextVariant);
   };
 
   const handleLangChange = (nextLang: AppLang) => {
@@ -314,7 +303,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
               style={{
                 backgroundColor: brandAccentDot,
                 boxShadow:
-                  brand === 'mp' && variant === 'proposal'
+                  brand === 'mp'
                     ? '0 0 0 2px #DDB97D'
                     : '0 0 0 2px rgba(255,255,255,0.18)',
               }}
@@ -410,17 +399,17 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                 {activeFlow.summary}
               </p>
 
-              {activeFlow.recommendedCompare && !compareMode && (
+              {activeFlow.recommendedCompare && !compareMode && !isBrandLocked && (
                 <button
                   type="button"
                   onClick={() => {
-                    onChangeCompareAxis('variant');
+                    onChangeCompareAxis('brand');
                     onToggleCompare(true);
                   }}
                   className="w-full px-2.5 py-1.5 rounded-[8px] bg-[#DDB97D]/15 hover:bg-[#DDB97D]/25 border border-[#DDB97D]/30 text-[#F1D5A5] text-[10.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3 shrink-0" />
-                  <span>推荐：开启 Baseline vs Proposal 对比</span>
+                  <span>推荐：开启双品牌同屏对比 (WE vs MP)</span>
                 </button>
               )}
 
@@ -491,11 +480,11 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
           )}
         </section>
 
-        {/* Module B: Brand x Variant x Language Live Matrix + Split View */}
+        {/* Module B: Brand x Language Live Matrix + Split View */}
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              B · 品牌 × 版本 × 语言
+              B · 品牌 × 语言
             </span>
             <span className="text-[10px] text-white/40 font-mono">
               {brand.toUpperCase()} · {lang.toUpperCase()}
@@ -535,35 +524,6 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
             </div>
           </div>
 
-          {/* Variant Segmented */}
-          <div className="space-y-1">
-            <span className="text-[10px] text-white/50">方案版本 Variant</span>
-            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[9px] bg-[#0B0D11]/80 border border-white/[0.06]">
-              <button
-                type="button"
-                onClick={() => handleVariantChange('baseline')}
-                className={`h-7 rounded-[7px] text-[11px] font-semibold transition-all cursor-pointer ${
-                  variant === 'baseline'
-                    ? 'bg-white text-[#12141A] shadow-xs'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                Baseline 旧版
-              </button>
-              <button
-                type="button"
-                onClick={() => handleVariantChange('proposal')}
-                className={`h-7 rounded-[7px] text-[11px] font-semibold transition-all cursor-pointer ${
-                  variant === 'proposal'
-                    ? 'bg-white text-[#12141A] shadow-xs'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                Proposal 新版
-              </button>
-            </div>
-          </div>
-
           {/* Language Segmented */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] text-white/50">语言 Language</span>
@@ -593,12 +553,16 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
             </div>
           </div>
 
-          {/* Split View Compare Toggle & Axis */}
+          {/* Split View Compare Toggle (Fixed to Wellcome WE vs Market Place MP) */}
           <div className="pt-1.5 border-t border-white/[0.08] space-y-2">
             <button
               type="button"
-              onClick={() => onToggleCompare(!compareMode)}
-              className={`w-full h-8 px-2.5 rounded-[9px] text-[11.5px] font-semibold inline-flex items-center justify-between transition-all cursor-pointer ${
+              disabled={isBrandLocked}
+              onClick={() => {
+                onChangeCompareAxis('brand');
+                onToggleCompare(!compareMode);
+              }}
+              className={`w-full h-8 px-2.5 rounded-[9px] text-[11.5px] font-semibold inline-flex items-center justify-between transition-all cursor-pointer disabled:opacity-40 ${
                 compareMode
                   ? 'bg-[#DDB97D] text-[#12141A] shadow-[0_4px_14px_rgba(221,185,125,0.28)]'
                   : 'bg-white/[0.08] hover:bg-white/[0.14] text-white'
@@ -606,7 +570,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
             >
               <span className="inline-flex items-center gap-1.5">
                 <Columns2 className="w-3.5 h-3.5 shrink-0" />
-                {compareMode ? '关闭左右同屏对比' : '开启左右同屏对比'}
+                {compareMode ? '关闭双品牌同屏对比' : '开启双品牌同屏对比'}
               </span>
               <span
                 className={`text-[9.5px] px-1.5 py-0.5 rounded font-bold ${
@@ -621,30 +585,8 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
 
             {compareMode && (
               <div className="space-y-1.5 pt-0.5">
-                <div className="grid grid-cols-1 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => onChangeCompareAxis('variant')}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[10.5px] font-medium border transition-colors cursor-pointer ${
-                      compareAxis === 'variant'
-                        ? 'bg-white/15 border-white/30 text-white'
-                        : 'bg-white/[0.03] border-white/[0.06] text-white/60 hover:text-white'
-                    }`}
-                  >
-                    Baseline vs Proposal（新旧对比）
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isBrandLocked}
-                    onClick={() => onChangeCompareAxis('brand')}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[10.5px] font-medium border transition-colors cursor-pointer disabled:opacity-40 ${
-                      compareAxis === 'brand'
-                        ? 'bg-white/15 border-white/30 text-white'
-                        : 'bg-white/[0.03] border-white/[0.06] text-white/60 hover:text-white'
-                    }`}
-                  >
-                    WE vs MP（双品牌换肤对比）
-                  </button>
+                <div className="w-full text-left px-2.5 py-1.5 rounded-[8px] text-[10.5px] font-medium border bg-white/12 border-white/20 text-white/90">
+                  Wellcome (WE) vs Market Place (MP)
                 </div>
 
                 <label className="flex items-center justify-between px-2 py-1 rounded-[7px] bg-white/[0.03] text-[10.5px] text-white/75 cursor-pointer">

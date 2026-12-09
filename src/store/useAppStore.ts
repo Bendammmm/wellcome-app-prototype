@@ -129,13 +129,10 @@ export interface RouteSnapshot {
 
 export function computeAppTheme(
   brand: BrandId,
-  variant: DesignVariant,
+  _variant: DesignVariant,
   lang: AppLang
 ): AppTheme {
   if (brand === 'we') return 'we';
-  if (variant === 'baseline') {
-    return lang === 'tc' ? 'mp-before-tc' : 'mp-before';
-  }
   return lang === 'tc' ? 'mp-opt1-tc' : 'mp-opt1';
 }
 
@@ -148,9 +145,8 @@ export function parseAppTheme(theme: AppTheme): {
     case 'we':
       return { brand: 'we', variant: 'proposal', lang: 'en' };
     case 'mp-before':
-      return { brand: 'mp', variant: 'baseline', lang: 'en' };
+      return { brand: 'mp', variant: 'proposal', lang: 'en' };
     case 'mp-before-tc':
-      return { brand: 'mp', variant: 'baseline', lang: 'tc' };
     case 'mp-opt1-tc':
       return { brand: 'mp', variant: 'proposal', lang: 'tc' };
     case 'mp-opt1':
@@ -432,15 +428,15 @@ function getInitialThemeFromUrl(): AppTheme {
   if (typeof window === 'undefined') return LOCKED_BRAND === 'mp' ? 'mp-opt1' : 'we';
   const pathname = window.location.pathname.toLowerCase();
   if (LOCKED_BRAND === 'mp') {
-    if (pathname.startsWith('/mp-before-tc')) return 'mp-before-tc';
-    if (pathname.startsWith('/mp-before')) return 'mp-before';
-    if (pathname.startsWith('/mp-tc')) return 'mp-opt1-tc';
+    if (pathname.startsWith('/mp-before-tc') || pathname.startsWith('/mp-tc')) {
+      return 'mp-opt1-tc';
+    }
     return 'mp-opt1';
   }
   if (pathname.startsWith('/wellcome-hk')) return 'we';
-  if (pathname.startsWith('/mp-before-tc')) return 'mp-before-tc';
-  if (pathname.startsWith('/mp-before')) return 'mp-before';
-  if (pathname.startsWith('/mp-tc')) return 'mp-opt1-tc';
+  if (pathname.startsWith('/mp-before-tc') || pathname.startsWith('/mp-tc')) {
+    return 'mp-opt1-tc';
+  }
   if (pathname.startsWith('/mp')) return 'mp-opt1';
   return 'mp-opt1';
 }
@@ -454,17 +450,14 @@ function syncBrowserThemeMeta(theme: AppTheme) {
       ? LOCKED_BRAND === 'we'
         ? '/'
         : '/wellcome-hk'
-      : theme === 'mp-opt1-tc'
+      : theme === 'mp-opt1-tc' || theme === 'mp-before-tc'
         ? '/mp-tc'
-        : theme === 'mp-opt1'
-          ? '/mp'
-          : theme === 'mp-before-tc'
-            ? '/mp-before-tc'
-            : '/mp-before';
+        : '/mp';
   const url = new URL(window.location.href);
   url.pathname = targetPath;
   url.searchParams.delete('theme');
   url.searchParams.delete('brand');
+  url.searchParams.delete('variant');
   window.history.replaceState({}, '', url.toString());
 }
 
@@ -483,25 +476,26 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       brand: INITIAL_TRIPLET.brand,
-      variant: INITIAL_TRIPLET.variant,
+      variant: 'proposal' as DesignVariant,
       lang: INITIAL_TRIPLET.lang,
       appTheme: INITIAL_APP_THEME,
 
       setBrand: (brand) => {
         const s = get();
-        const nextTheme = computeAppTheme(brand, s.variant, s.lang);
+        const nextTheme = computeAppTheme(brand, 'proposal', s.lang);
         set({
           brand,
+          variant: 'proposal',
           appTheme: nextTheme,
         });
         syncBrowserThemeMeta(nextTheme);
       },
 
-      setVariant: (variant) => {
+      setVariant: (_variant) => {
         const s = get();
-        const nextTheme = computeAppTheme(s.brand, variant, s.lang);
+        const nextTheme = computeAppTheme(s.brand, 'proposal', s.lang);
         set({
-          variant,
+          variant: 'proposal',
           appTheme: nextTheme,
         });
         syncBrowserThemeMeta(nextTheme);
@@ -509,9 +503,10 @@ export const useAppStore = create<AppState>()(
 
       setLang: (lang) => {
         const s = get();
-        const nextTheme = computeAppTheme(s.brand, s.variant, lang);
+        const nextTheme = computeAppTheme(s.brand, 'proposal', lang);
         set({
           lang,
+          variant: 'proposal',
           appTheme: nextTheme,
         });
         syncBrowserThemeMeta(nextTheme);
@@ -520,12 +515,11 @@ export const useAppStore = create<AppState>()(
       setThemeTriplet: (next) => {
         const s = get();
         const brand = next.brand ?? s.brand;
-        const variant = next.variant ?? s.variant;
         const lang = next.lang ?? s.lang;
-        const nextTheme = computeAppTheme(brand, variant, lang);
+        const nextTheme = computeAppTheme(brand, 'proposal', lang);
         set({
           brand,
-          variant,
+          variant: 'proposal',
           lang,
           appTheme: nextTheme,
         });
@@ -535,15 +529,15 @@ export const useAppStore = create<AppState>()(
       setAppTheme: (theme) => {
         const s = get();
         const parsed = parseAppTheme(theme);
-        const nextVariant = theme === 'we' ? s.variant : parsed.variant;
         const nextLang = theme === 'we' ? s.lang : parsed.lang;
+        const normalizedTheme = computeAppTheme(parsed.brand, 'proposal', nextLang);
         set({
           brand: parsed.brand,
-          variant: nextVariant,
+          variant: 'proposal',
           lang: nextLang,
-          appTheme: theme,
+          appTheme: normalizedTheme,
         });
-        syncBrowserThemeMeta(theme);
+        syncBrowserThemeMeta(normalizedTheme);
       },
 
       activeFlowId: null,
@@ -1237,6 +1231,15 @@ export const useAppStore = create<AppState>()(
           typeof persistedState === 'object' && persistedState !== null
             ? (persistedState as Record<string, unknown>)
             : {};
+        const normalizedBase: Record<string, unknown> = {
+          ...stateObj,
+          variant: 'proposal' as DesignVariant,
+        };
+        if (stateObj.appTheme === 'mp-before') {
+          normalizedBase.appTheme = 'mp-opt1';
+        } else if (stateObj.appTheme === 'mp-before-tc') {
+          normalizedBase.appTheme = 'mp-opt1-tc';
+        }
         if (version < 2) {
           let hasExplicitNonEmptyUrlSeed = false;
           if (typeof window !== 'undefined') {
@@ -1254,13 +1257,29 @@ export const useAppStore = create<AppState>()(
           }
           if (!hasExplicitNonEmptyUrlSeed) {
             return {
-              ...stateObj,
+              ...normalizedBase,
               activeSeedId: 'default' as SeedPresetId,
               cartItems: [] as CartItem[],
             };
           }
         }
-        return stateObj;
+        return normalizedBase;
+      },
+      merge: (persistedState: unknown, currentState: AppState) => {
+        const persisted =
+          typeof persistedState === 'object' && persistedState !== null
+            ? (persistedState as Partial<AppState>)
+            : {};
+        return {
+          ...currentState,
+          ...persisted,
+          variant: 'proposal' as DesignVariant,
+          appTheme: computeAppTheme(
+            persisted.brand ?? currentState.brand,
+            'proposal',
+            persisted.lang ?? currentState.lang
+          ),
+        };
       },
       partialize: (state) => ({
         activeSeedId: state.activeSeedId,

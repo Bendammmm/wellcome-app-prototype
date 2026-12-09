@@ -149,8 +149,15 @@ function parseBrandParam(raw: string | null): BrandId | undefined {
 function parseVariantParam(raw: string | null): DesignVariant | undefined {
   if (!raw) return undefined;
   const v = raw.trim().toLowerCase();
-  if (v === 'baseline' || v === 'before') return 'baseline';
-  if (v === 'proposal' || v === 'opt1' || v === 'new') return 'proposal';
+  if (
+    v === 'baseline' ||
+    v === 'before' ||
+    v === 'proposal' ||
+    v === 'opt1' ||
+    v === 'new'
+  ) {
+    return 'proposal';
+  }
   return undefined;
 }
 
@@ -248,12 +255,12 @@ export function parseLocationToUrlState(locationLike?: {
     lowerPath.startsWith('/mp-before-tc/')
   ) {
     pathBrand = 'mp';
-    pathVariant = 'baseline';
+    pathVariant = 'proposal';
     pathLang = 'tc';
     isLegacyPath = true;
   } else if (lowerPath === '/mp-before' || lowerPath.startsWith('/mp-before/')) {
     pathBrand = 'mp';
-    pathVariant = 'baseline';
+    pathVariant = 'proposal';
     pathLang = 'en';
     isLegacyPath = true;
   } else if (lowerPath === '/mp-tc' || lowerPath.startsWith('/mp-tc/')) {
@@ -363,9 +370,9 @@ export function setUrlViewFlags(partial: Partial<UrlViewFlags>): void {
 // ============================================================================
 // Document title, <meta name="theme-color">, and URL builder
 // ============================================================================
-function getThemeColorHex(brand: BrandId, variant: DesignVariant): string {
+function getThemeColorHex(brand: BrandId, _variant: DesignVariant): string {
   if (brand === 'we') return '#E40032';
-  return variant === 'baseline' ? '#155D2D' : '#28443C';
+  return '#28443C';
 }
 
 export function syncDocumentMeta(params: {
@@ -431,7 +438,6 @@ function buildCanonicalPathAndSearch(input: CanonicalUrlInput): string {
   const params = new URLSearchParams();
 
   params.set('brand', input.brand);
-  params.set('variant', input.variant);
   params.set('lang', input.lang);
 
   if (input.page !== 'home' || flow) {
@@ -474,9 +480,7 @@ export function buildShareUrl(overrides: ShareUrlOverrides = {}): string {
   const brand = resolveBrandLock(
     overrides.brand ?? (isSwitchingFlow && flow ? flow.defaultBrand : state.brand)
   );
-  const variant =
-    overrides.variant ??
-    (isSwitchingFlow && flow ? flow.defaultVariant : state.variant);
+  const variant: DesignVariant = 'proposal';
   const lang =
     overrides.lang ??
     (isSwitchingFlow && flow?.defaultLang ? flow.defaultLang : state.lang);
@@ -662,8 +666,7 @@ export function hydrateStoreFromUrl(): void {
   const resolvedBrand = resolveBrandLock(
     parsed.brand ?? flow?.defaultBrand ?? current.brand
   );
-  const resolvedVariant =
-    parsed.variant ?? flow?.defaultVariant ?? current.variant;
+  const resolvedVariant: DesignVariant = 'proposal';
   const resolvedLang = parsed.lang ?? flow?.defaultLang ?? current.lang;
   const resolvedAppTheme = computeAppTheme(
     resolvedBrand,
@@ -752,8 +755,7 @@ function handlePopState(event: PopStateEvent): void {
     const resolvedBrand = resolveBrandLock(
       parsed.brand ?? flow?.defaultBrand ?? latest.brand
     );
-    const resolvedVariant =
-      parsed.variant ?? flow?.defaultVariant ?? latest.variant;
+    const resolvedVariant: DesignVariant = 'proposal';
     const resolvedLang = parsed.lang ?? flow?.defaultLang ?? latest.lang;
     const resolvedAppTheme = computeAppTheme(
       resolvedBrand,

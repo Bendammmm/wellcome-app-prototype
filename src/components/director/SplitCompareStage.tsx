@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowUpDown, Columns2, Link2 } from 'lucide-react';
-import type { BrandId, DesignVariant } from '../../types';
 import { computeAppTheme, useAppStore } from '../../store/useAppStore';
 import { getThemeTokens } from '../../theme/themeConfig';
 import { FulfillmentSheet } from '../shared/FulfillmentSheet';
@@ -30,92 +29,46 @@ interface ComparePaneSpec {
   tokenBadge: string;
 }
 
-function buildPaneSpecs(
-  compareAxis: CompareAxis,
-  brand: BrandId,
-  variant: DesignVariant
-): [ComparePaneSpec, ComparePaneSpec] {
-  if (compareAxis === 'brand') {
-    const mpDot = variant === 'baseline' ? '#155D2D' : '#28443C';
-    const mpRing = variant === 'proposal' ? '#DDB97D' : undefined;
-    return [
-      {
-        key: 'left',
-        override: {
-          brand: 'we',
-          variant,
-          slot: 'left',
-          isFramed: true,
-        },
-        title: 'Wellcome (WE)',
-        subtitle: '惠康红 · 8px 圆角规范',
-        dotColor: '#E40032',
-        tokenBadge: '#E40032 · R8',
-      },
-      {
-        key: 'right',
-        override: {
-          brand: 'mp',
-          variant,
-          slot: 'right',
-          isFramed: true,
-        },
-        title: 'Market Place (MP)',
-        subtitle:
-          variant === 'baseline'
-            ? 'Baseline · 改版前绿黑'
-            : 'Proposal · 新版规范',
-        dotColor: mpDot,
-        dotRing: mpRing,
-        tokenBadge:
-          variant === 'baseline' ? '#155D2D · R0' : '#28443C · R0',
-      },
-    ];
-  }
-
-  // Default axis: Baseline vs Proposal
-  const isMp = brand === 'mp';
+function buildPaneSpecs(): [ComparePaneSpec, ComparePaneSpec] {
   return [
     {
       key: 'left',
       override: {
-        brand,
-        variant: 'baseline',
+        brand: 'we',
+        variant: 'proposal',
         slot: 'left',
         isFramed: true,
       },
-      title: 'Baseline · 改版前',
-      subtitle: isMp ? 'Market Place 旧版视觉' : 'Wellcome 基准版本',
-      dotColor: isMp ? '#155D2D' : '#E40032',
-      tokenBadge: isMp ? '#155D2D · #000' : '#E40032 · Base',
+      title: 'Wellcome (WE)',
+      subtitle: '惠康红 · 8px 圆角规范',
+      dotColor: '#E40032',
+      tokenBadge: '#E40032 · R8',
     },
     {
       key: 'right',
       override: {
-        brand,
+        brand: 'mp',
         variant: 'proposal',
         slot: 'right',
         isFramed: true,
       },
-      title: 'Proposal · 本次方案',
-      subtitle: isMp ? 'Market Place 新版视觉' : 'Wellcome 升级方案',
-      dotColor: isMp ? '#28443C' : '#E40032',
-      dotRing: isMp ? '#DDB97D' : undefined,
-      tokenBadge: isMp ? '#28443C · #DDB97D' : '#E40032 · New',
+      title: 'Market Place (MP)',
+      subtitle: 'Market Place · 0px 建筑锐角规范',
+      dotColor: '#28443C',
+      dotRing: '#DDB97D',
+      tokenBadge: '#28443C · R0',
     },
   ];
 }
 
 export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
-  compareAxis,
+  compareAxis: _compareAxis,
   syncScroll,
   dockOpen,
-  onChangeCompareAxis,
+  onChangeCompareAxis: _onChangeCompareAxis,
   onToggleSyncScroll,
   renderPhoneContent,
 }) => {
-  const brand = useAppStore((s) => s.brand);
-  const variant = useAppStore((s) => s.variant);
   const lang = useAppStore((s) => s.lang);
   const activePage = useAppStore((s) => s.activePage);
   const activeProductId = useAppStore((s) => s.activeProductId);
@@ -175,7 +128,7 @@ export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
     });
   };
 
-  const [leftPane, rightPane] = buildPaneSpecs(compareAxis, brand, variant);
+  const [leftPane, rightPane] = buildPaneSpecs();
 
   const panes = [
     { spec: leftPane, ref: leftScrollerRef },
@@ -192,41 +145,12 @@ export const SplitCompareStage: React.FC<SplitCompareStageProps> = ({
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 text-[11.5px]">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md border border-black/[0.07] shadow-[0_2px_10px_rgba(0,0,0,0.05)] text-[#1A1A1A] font-semibold">
           <Columns2 className="w-3.5 h-3.5 text-[#28443C]" />
-          <span>
-            {compareAxis === 'brand'
-              ? '双品牌换肤同屏对比'
-              : '新旧方案同屏对比'}
-          </span>
+          <span>双品牌换肤同屏对比 (WE vs MP)</span>
           <span className="text-black/25">·</span>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#666666]">
             <Link2 className="w-3 h-3" />
             路由与购物车实时联动
           </span>
-        </div>
-
-        <div className="inline-flex items-center p-0.5 rounded-full bg-white/80 border border-black/[0.07] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <button
-            type="button"
-            onClick={() => onChangeCompareAxis('variant')}
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-              compareAxis === 'variant'
-                ? 'bg-[#12141A] text-white'
-                : 'text-[#666666] hover:text-[#1A1A1A]'
-            }`}
-          >
-            Baseline vs Proposal
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeCompareAxis('brand')}
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-              compareAxis === 'brand'
-                ? 'bg-[#12141A] text-white'
-                : 'text-[#666666] hover:text-[#1A1A1A]'
-            }`}
-          >
-            WE vs MP
-          </button>
         </div>
 
         <button

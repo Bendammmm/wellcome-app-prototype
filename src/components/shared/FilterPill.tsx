@@ -17,7 +17,7 @@ export interface FilterPillProps
 /**
  * 1:1 Figma `◉ Pill` (`554:78230`):
  * - Always `rounded-full` across WE, MP Baseline & MP New (`proposal`).
- * - Sizes: `md` (`h-[32px] px-[12px]`) | `sm` (`h-[28px] px-[10px]`).
+ * - Sizes: `md` (`h-[32px] min-w-[64px] px-[12px]`) | `sm` (`h-[28px] min-w-[52px] px-[10px]`).
  * - Consumes `--color-pill-*` tokens:
  *   - WE selected: `#FFFFFF` bg + `1px solid #E40032` + `#E40032` text; default `#F7F7F7` + `#1A1A1A`
  *   - MP Baseline selected: `#155D2D` bg + `#155D2D` border + `#FFFFFF` text; default `#F7F5F0` + `#1A1A1A`
@@ -41,8 +41,8 @@ export const FilterPill: React.FC<FilterPillProps> = ({
 
   const sizeClass =
     size === 'sm'
-      ? 'h-[28px] px-[10px] text-[12px] leading-[16px]'
-      : 'h-[32px] px-[12px] text-[12px] leading-[16px]';
+      ? 'h-[28px] min-w-[52px] px-[10px] text-[12px] leading-[16px] text-center'
+      : 'h-[32px] min-w-[64px] px-[12px] text-[12px] leading-[16px] text-center';
 
   const fgColor = selected
     ? 'var(--color-pill-selected-fg)'

@@ -16,10 +16,8 @@ const LOCKED_BRAND = (
 export const ThemeSwitcherPill: React.FC = () => {
   const { clean } = useUrlViewFlags();
   const brand = useAppStore((s) => s.brand);
-  const variant = useAppStore((s) => s.variant);
   const lang = useAppStore((s) => s.lang);
   const setBrand = useAppStore((s) => s.setBrand);
-  const setVariant = useAppStore((s) => s.setVariant);
   const setLang = useAppStore((s) => s.setLang);
   const activePage = useAppStore((s) => s.activePage);
 
@@ -30,7 +28,6 @@ export const ThemeSwitcherPill: React.FC = () => {
 
   const isBrandLocked = LOCKED_BRAND === 'we' || LOCKED_BRAND === 'mp';
   const isMp = brand === 'mp';
-  const isBefore = variant === 'baseline';
   const isTc = lang === 'tc';
 
   const bottomOffsetClass =
@@ -40,16 +37,10 @@ export const ThemeSwitcherPill: React.FC = () => {
         ? 'bottom-[78px]'
         : 'bottom-[126px]';
 
-  const currentLabel = !isMp
-    ? 'WE'
-    : isBefore
-      ? 'MP · Before'
-      : 'MP · New';
+  const currentLabel = isMp ? 'MP' : 'WE';
   const currentDotStyle: React.CSSProperties = !isMp
     ? { backgroundColor: '#E40032' }
-    : isBefore
-      ? { backgroundColor: '#155D2D' }
-      : { backgroundColor: '#28443C', boxShadow: '0 0 0 1.5px #DDB97D' };
+    : { backgroundColor: '#28443C', boxShadow: '0 0 0 1.5px #DDB97D' };
 
   if (collapsed) {
     return (
@@ -105,80 +96,24 @@ export const ThemeSwitcherPill: React.FC = () => {
             <button
               type="button"
               onClick={() => setBrand(isMp ? 'we' : 'mp')}
-              className="h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap bg-white/12 text-white active:scale-95"
+              aria-label="Switch brand between Wellcome and Market Place"
+              className="h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap bg-white/12 text-white hover:bg-white/20 active:scale-95"
             >
               <span
                 className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: isMp ? '#28443C' : '#E40032' }}
+                style={currentDotStyle}
               />
-              <span>{isMp ? 'MP' : 'WE'}</span>
+              <span className={!isMp ? 'text-white font-bold' : 'text-white/55'}>
+                WE
+              </span>
+              <span className="text-white/35">↔</span>
+              <span className={isMp ? 'text-[#DDB97D] font-bold' : 'text-white/55'}>
+                MP
+              </span>
             </button>
             <span className="w-[1px] h-[16px] bg-white/20 mx-0.5 shrink-0" />
           </>
         )}
-
-        {/* Variant Switcher */}
-        {isMp ? (
-          <>
-            <button
-              type="button"
-              onClick={() => setVariant('baseline')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                isBefore
-                  ? 'bg-white text-[#1A1A1A] shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              <span className="w-2 h-2 rounded-full shrink-0 bg-[#155D2D]" />
-              <span>Before</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setVariant('proposal')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                !isBefore
-                  ? 'bg-white text-[#1A1A1A] shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              <span
-                className="w-2 h-2 rounded-full shrink-0 bg-[#28443C]"
-                style={{
-                  boxShadow: !isBefore ? '0 0 0 1.5px #DDB97D' : undefined,
-                }}
-              />
-              <span>New</span>
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => setVariant('baseline')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold transition-all whitespace-nowrap ${
-                isBefore
-                  ? 'bg-white text-[#1A1A1A] shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              Baseline
-            </button>
-            <button
-              type="button"
-              onClick={() => setVariant('proposal')}
-              className={`h-[28px] px-2.5 rounded-full text-[11px] leading-none font-semibold transition-all whitespace-nowrap ${
-                !isBefore
-                  ? 'bg-white text-[#1A1A1A] shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              Proposal
-            </button>
-          </>
-        )}
-
-        <span className="w-[1px] h-[16px] bg-white/20 mx-0.5 shrink-0" />
 
         {/* Independent EN / 繁 switch */}
         <button

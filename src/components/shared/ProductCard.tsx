@@ -67,8 +67,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     !isOutOfStock && !isComingSoon ? resolveProductBadgeSpec(rawBadge) : null;
 
   const isFavorited = wishlistIds.includes(product.id);
-  const shouldShowRating =
-    (showRating ?? variant === 'grid') && Boolean(product.highlights?.rating);
+  const shouldShowRating = false;
 
   const handleOpen = () => {
     if (onCardClick) {
@@ -144,7 +143,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       onClick={handleOpen}
       className={`bg-card rounded-card flex flex-col overflow-hidden relative cursor-pointer ${
         isCompact ? '' : 'shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
-      } active:scale-[0.99] transition-transform ${className}`}
+      } ${className}`}
     >
       {/* Square Product Image (full-bleed edge-to-edge) */}
       <div className="w-full aspect-square relative rounded-sm-token bg-card flex items-center justify-center overflow-hidden shrink-0">
