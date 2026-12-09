@@ -20,6 +20,8 @@ import { RefundRequestPage } from './pages/Refund/RefundRequestPage';
 import { RefundSuccessPage } from './pages/Refund/RefundSuccessPage';
 import { FeedbackPage } from './pages/Feedback/FeedbackPage';
 import { PreOrderPage } from './pages/PreOrder/PreOrderPage';
+import { RecipesListPage } from './pages/Recipes/RecipesListPage';
+import { RecipesDetailPage } from './pages/Recipes/RecipesDetailPage';
 import { SplashPage } from './pages/Auth/SplashPage';
 import { LoginPage } from './pages/Auth/LoginPage';
 import { FulfillmentSheet } from './components/shared/FulfillmentSheet';
@@ -79,6 +81,10 @@ function renderPage(page: RoutePage, isMp: boolean): React.ReactNode {
       return <FeedbackPage />;
     case 'pre-order':
       return <PreOrderPage />;
+    case 'recipes-list':
+      return isMp ? <RecipesListPage /> : <SearchPage />;
+    case 'recipes-detail':
+      return isMp ? <RecipesDetailPage /> : <SearchPage />;
     default:
       return isMp ? <MpHomePage /> : <HomePage />;
   }
@@ -98,6 +104,7 @@ function isEditableElement(el: Element | null): boolean {
 
 export const App: React.FC = () => {
   const activePage = useAppStore((s) => s.activePage);
+  const navigate = useAppStore((s) => s.navigate);
   const goBack = useAppStore((s) => s.goBack);
   const historyLength = useAppStore((s) => s.history.length);
   const navTransition = useAppStore((s) => s.navTransition);
@@ -151,6 +158,17 @@ export const App: React.FC = () => {
   }, []);
 
   const isSplitActive = isDesktop && urlFlags.compare;
+
+  // Brand isolation guard: recipes are strictly MP-exclusive; redirect to 'search' if brand switches to WE
+  useEffect(() => {
+    if (
+      !isSplitActive &&
+      brand === 'we' &&
+      (activePage === 'recipes-list' || activePage === 'recipes-detail')
+    ) {
+      navigate('search');
+    }
+  }, [brand, activePage, isSplitActive, navigate]);
 
   // Clean up dual-layer transition stage after iOS duration completes and restore scroll position
   useEffect(() => {

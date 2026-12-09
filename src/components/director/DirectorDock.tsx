@@ -45,6 +45,7 @@ interface QuickJumpItem {
   label: string;
   subLabel: string;
   productId?: string;
+  mpOnly?: boolean;
 }
 
 interface QuickJumpGroup {
@@ -64,6 +65,8 @@ const QUICK_JUMP_GROUPS: readonly QuickJumpGroup[] = [
       { id: 'search-results', label: '搜索结果', subLabel: 'Milk' },
       { id: 'pdp', label: '商品详情', subLabel: 'Wine PDP', productId: 'belena-shiraz' },
       { id: 'pre-order', label: '新鲜预订', subLabel: 'Pre-Order' },
+      { id: 'recipes-list', label: '精选食谱', subLabel: 'MP Only', mpOnly: true },
+      { id: 'recipes-detail', label: '食谱详情', subLabel: 'MP Only', mpOnly: true },
     ],
   },
   {
@@ -658,11 +661,11 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
           </div>
         </section>
 
-        {/* Module C: Global Quick Jump (4 Collapsible Groups, 21 Pages) & Fulfillment */}
+        {/* Module C: Global Quick Jump (4 Collapsible Groups, 23 Pages) & Fulfillment */}
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              C · 全局页面速跳 (21)
+              C · 全局页面速跳 (23)
             </span>
             <span className="text-[10px] text-white/45 font-mono truncate max-w-[100px]">
               {activePage}
@@ -705,12 +708,24 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                   {isExpanded && (
                     <div className="px-1.5 pb-1.5 grid grid-cols-2 gap-1">
                       {group.items.map((item) => {
+                        if (item.mpOnly && LOCKED_BRAND === 'we') return null;
                         const isActive = activePage === item.id;
                         return (
                           <button
                             key={item.id}
                             type="button"
-                            onClick={() => navigate(item.id, item.productId)}
+                            title={
+                              item.mpOnly && brand === 'we'
+                                ? `${item.label} (MP Only — 点击自动切换至 Market Place)`
+                                : undefined
+                            }
+                            onClick={() => {
+                              if (item.mpOnly && brand === 'we' && !isBrandLocked) {
+                                setBrand('mp');
+                                showToast('食谱为 MP 专属，已自动切换至 Market Place');
+                              }
+                              navigate(item.id, item.productId);
+                            }}
                             className={`px-2 py-1.5 rounded-[7px] text-left transition-all cursor-pointer flex items-center justify-between gap-1 ${
                               isActive
                                 ? 'bg-white text-[#12141A] font-semibold shadow-xs'
@@ -720,6 +735,17 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                             <span className="text-[10.5px] leading-[13px] truncate">
                               {item.label}
                             </span>
+                            {item.mpOnly && (
+                              <span
+                                className={`text-[8.5px] leading-[11px] font-bold px-1 py-[1px] rounded shrink-0 ${
+                                  isActive
+                                    ? 'bg-[#28443C] text-[#DDB97D]'
+                                    : 'bg-[#DDB97D]/18 text-[#DDB97D]'
+                                }`}
+                              >
+                                MP
+                              </span>
+                            )}
                             {item.id === 'cart' && cartCount > 0 && (
                               <span
                                 className={`text-[9px] font-bold px-1 rounded-full tabular-nums shrink-0 ${

@@ -231,7 +231,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
                   className="w-full px-[16px] py-[12px] flex items-center gap-[6px] text-left active:bg-[#FAFAFA] transition-colors"
                 >
                   <BrandIcon
-                    name={checked ? 'radio-checked' : 'radio-blank'}
+                    name={checked ? 'checkbox-checked' : 'checkbox-blank'}
                     size={22}
                     color={checked ? 'var(--color-brand-primary)' : '#858585'}
                   />
