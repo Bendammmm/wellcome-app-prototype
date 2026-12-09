@@ -26,7 +26,6 @@ export const PdpPage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const submitSearch = useAppStore((s) => s.submitSearch);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
-  const setFulfillment = useAppStore((s) => s.setFulfillment);
   const addToCart = useAppStore((s) => s.addToCart);
   const wishlistIds = useAppStore((s) => s.wishlistIds);
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
@@ -473,14 +472,18 @@ export const PdpPage: React.FC = () => {
 
           <div className={`${padX} pb-[12px] pt-[4px] space-y-[12px]`}>
             {product.promoTags && product.promoTags.length > 0 && (
-              <div className="flex items-center justify-between gap-[8px]">
+              <button
+                type="button"
+                onClick={() => handleScrollTo('pdp-offers')}
+                className="w-full flex items-center justify-between gap-[8px] text-left cursor-pointer active:opacity-75"
+              >
                 <div className="flex flex-wrap gap-[4px]">
                   {product.promoTags.map((tag) => (
                     <PromoTag key={tag} label={tag} />
                   ))}
                 </div>
                 <BrandIcon name="chevron-right" size={16} color="#666666" />
-              </div>
+              </button>
             )}
 
             <div className="space-y-[4px]">
@@ -584,7 +587,7 @@ export const PdpPage: React.FC = () => {
         </section>
 
         {/* 5. Offers + Stamp + Bundle Discount */}
-        <section id="pdp-offers" className="space-y-[8px]">
+        <section id="pdp-offers" className="scroll-mt-[96px] space-y-[8px]">
           <div className="bg-card rounded-lg-token overflow-hidden">
             <div className={padAll}>
               <h2
@@ -744,7 +747,13 @@ export const PdpPage: React.FC = () => {
 
         {/* 6. Reviews */}
         <section id="pdp-reviews" className="bg-card rounded-lg-token overflow-hidden">
-          <div className={`${padAll} flex items-center gap-[8px]`}>
+          <button
+            type="button"
+            onClick={() =>
+              showToast(isTc ? '評價功能暫未開放' : 'Reviews feature coming soon')
+            }
+            className={`w-full ${padAll} flex items-center gap-[8px] text-left cursor-pointer active:opacity-75`}
+          >
             <div className="flex-1 flex items-center gap-[4px] min-w-0">
               <h2
                 className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]"
@@ -761,7 +770,7 @@ export const PdpPage: React.FC = () => {
               <BrandIcon name="star-solid" size={18} color="#FFB800" />
             </div>
             <BrandIcon name="chevron-right" size={16} color="#666666" />
-          </div>
+          </button>
 
           <div className={`${padX} pt-[4px] pb-[8px] space-y-[8px]`}>
             <div className="flex flex-wrap gap-[8px]">
@@ -1178,98 +1187,37 @@ export const PdpPage: React.FC = () => {
         </div>
       </BottomSheetDrawer>
 
-      {/* Drawer 2: Delivery Method (tap card directly to select & close; single-line subtitle) */}
+      {/* Drawer 2: Delivery Method (read-only informational sheet matching Figma 8510:336377) */}
       <BottomSheetDrawer
         open={deliveryDrawerOpen}
         onClose={() => setDeliveryDrawerOpen(false)}
         title={i18n('Delivery method')}
-        headerVariant="transparent"
-        sheetBgClass="bg-canvas"
+        headerVariant="white"
+        hideHeaderBorder
+        sheetBgClass="bg-white"
       >
-        <div className="px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-1 space-y-3 bg-canvas">
-          <button
-            type="button"
-            onClick={() => {
-              setFulfillment('delivery');
-              setDeliveryDrawerOpen(false);
-            }}
-            className={`w-full text-left bg-card rounded-lg-token p-4 border flex items-center justify-between gap-3 transition-colors active:opacity-90 ${
-              fulfillmentMode === 'delivery' ? 'border-brand' : 'border-transparent'
-            }`}
-          >
-            <div className="flex items-start gap-3 min-w-0">
-              <BrandIcon
-                name="truck"
-                size={22}
-                color="var(--color-brand-primary)"
-                className="mt-0.5"
-              />
-              <div className="min-w-0">
-                <p className="text-[15px] leading-[22px] font-bold text-[#1A1A1A]">
-                  {i18n('Home Delivery')}
-                </p>
-                <p className="text-[13px] leading-[18px] text-[#666666] mt-0.5">
-                  {isTc
-                    ? '買滿 $399 即享免費送貨上門。'
-                    : 'Free delivery on orders over $399.'}
-                </p>
-              </div>
-            </div>
-            <BrandIcon
-              name={fulfillmentMode === 'delivery' ? 'radio-checked' : 'radio-blank'}
-              size={20}
-              color={
-                fulfillmentMode === 'delivery'
-                  ? 'var(--color-brand-primary)'
-                  : '#B8B8B8'
-              }
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setFulfillment('click_and_collect');
-              setDeliveryDrawerOpen(false);
-            }}
-            className={`w-full text-left bg-card rounded-lg-token p-4 border flex items-center justify-between gap-3 transition-colors active:opacity-90 ${
-              fulfillmentMode === 'click_and_collect'
-                ? 'border-brand'
-                : 'border-transparent'
-            }`}
-          >
-            <div className="flex items-start gap-3 min-w-0">
-              <BrandIcon
-                name="cnc-bag"
-                size={22}
-                color="var(--color-brand-primary)"
-                className="mt-0.5"
-              />
-              <div className="min-w-0">
-                <p className="text-[15px] leading-[22px] font-bold text-[#1A1A1A]">
-                  {i18n('Click & Collect')}
-                </p>
-                <p className="text-[13px] leading-[18px] text-[#666666] mt-0.5">
-                  {isTc
-                    ? '買滿 $50 即享免費網購店取。'
-                    : 'Free Pick-up on orders over $50.'}
-                </p>
-              </div>
-            </div>
-            <BrandIcon
-              name={
-                fulfillmentMode === 'click_and_collect'
-                  ? 'radio-checked'
-                  : 'radio-blank'
-              }
-              size={20}
-              color={
-                fulfillmentMode === 'click_and_collect'
-                  ? 'var(--color-brand-primary)'
-                  : '#B8B8B8'
-              }
-            />
-          </button>
+        <div className="px-4 pt-2 pb-[max(24px,env(safe-area-inset-bottom))] bg-white">
+          <div>
+            <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+              {i18n('Home Delivery')}
+            </p>
+            <p className="mt-[4px] text-[14px] leading-[20px] text-[#666666]">
+              {isTc
+                ? '買滿 $399 即享免費送貨上門。'
+                : 'Free delivery on orders over $399.'}
+            </p>
+          </div>
+          <div className="my-[16px] h-[1px] bg-[#EEEEEE]" />
+          <div>
+            <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+              {i18n('Click & Collect')}
+            </p>
+            <p className="mt-[4px] text-[14px] leading-[20px] text-[#666666]">
+              {isTc
+                ? '買滿 $50 即享免費網購店取。'
+                : 'Free Pick-up on orders over $50.'}
+            </p>
+          </div>
         </div>
       </BottomSheetDrawer>
 

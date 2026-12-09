@@ -391,9 +391,7 @@ export const CategoriesPage: React.FC = () => {
                 className="w-[78px] shrink-0 flex flex-col items-center gap-[4px]"
               >
                 <div
-                  className={`w-[54px] h-[54px] rounded-full flex items-center justify-center overflow-hidden transition-all ${
-                    active ? 'ring-2 ring-[var(--color-brand-primary)]' : ''
-                  }`}
+                  className="w-[54px] h-[54px] rounded-full flex items-center justify-center overflow-hidden"
                   style={{ backgroundColor: cat.bg }}
                 >
                   <img
@@ -406,7 +404,7 @@ export const CategoriesPage: React.FC = () => {
                   <span
                     className={`text-[12px] leading-[16px] text-center line-clamp-2 transition-colors ${
                       active
-                        ? 'px-[8px] py-[1px] rounded-full bg-brand text-on-brand font-bold'
+                        ? 'text-[#1A1A1A] font-bold'
                         : 'font-normal text-[#3D3D3D]'
                     }`}
                   >
@@ -564,7 +562,7 @@ export const CategoriesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setFilterDrawerOpen(true)}
-              className={`inline-flex items-center gap-[4px] pl-[8px] border-l border-[#EEEEEE] bg-white text-[12px] leading-[16px] font-medium shrink-0 ${
+              className={`relative z-10 inline-flex items-center gap-[4px] pl-[10px] py-[4px] shadow-[-8px_0_12px_-6px_rgba(0,0,0,0.12)] bg-white text-[12px] leading-[16px] font-medium shrink-0 ${
                 activeDrawerFilterCount > 0 ? 'text-brand' : 'text-[#1A1A1A]'
               }`}
             >
@@ -627,7 +625,7 @@ export const CategoriesPage: React.FC = () => {
                   </button>
 
                   <div className="flex-1 min-w-0 min-h-[84px] flex flex-col justify-between gap-[4px]">
-                    <div className="flex flex-col gap-[2px] pr-[4px]">
+                    <div className="flex flex-col pr-[4px]">
                       <button
                         type="button"
                         onClick={() => navigate('pdp', item.catalogProductId)}
@@ -637,11 +635,11 @@ export const CategoriesPage: React.FC = () => {
                           {displayTitle}
                         </p>
                       </button>
-                      <p className="text-[11px] leading-[16px] text-[#666666]">
+                      <p className="mt-[2px] text-[11px] leading-[16px] text-[#666666]">
                         {tc(getRealisticSoldText(item.id), isTc)}
                       </p>
                       {item.promoTag && (
-                        <div className="mt-[2px]">
+                        <div className="mt-[4px] flex items-center">
                           <PromoTag label={item.promoTag} />
                         </div>
                       )}

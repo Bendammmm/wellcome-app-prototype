@@ -8,6 +8,12 @@ import type {
 } from '../types';
 import { PRODUCTS, getEffectiveItemMeta } from './catalog';
 
+/**
+ * Active storefront promo tags are converged to 2 standard forms:
+ * - Type A (2-for-price): e.g. "Buy 2 for $30" / "Buy 2 for $100"
+ * - Type B (percentage off): e.g. "20% Off" / "2 for 20% off" / "10% Off"
+ * All `PromoGroupId` keys remain registered below for cart engine compatibility.
+ */
 export const PROMO_RULES: Record<PromoGroupId, PromoRule> = {
   '2-for-20-off': {
     id: '2-for-20-off',
