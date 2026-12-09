@@ -159,4 +159,11 @@ export const COMMON_TC: Record<string, string> = {
   'Sat 6 May, 21:00-22:00': '5月6日（週六）21:00-22:00',
   '24 Aug 18:00 - 21:00': '8月24日 18:00 - 21:00',
   '21 Aug 15:00 - 18:00': '8月21日 15:00 - 18:00',
+  '2nd Half Price': '第2件半價',
+  '2 For 20% Off': '買2件8折',
+  'Buy 2 For $30': '任選2件$30',
+  'Seasonal Picks': '時令精選',
+  'Added to favorites': '已加入收藏',
+  'Removed from favorites': '已取消收藏',
+  'Coupon saved to your wallet': '優惠券已存入你的帳戶',
 };

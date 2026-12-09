@@ -172,7 +172,6 @@ export const MpHomePage: React.FC = () => {
         originalPrice: 198.0,
         promo: '20% off',
         saved: 'Saved $20.00',
-        badge: 'New' as const,
         tag: 'Healthy Choice',
       },
       {
@@ -676,7 +675,7 @@ export const MpHomePage: React.FC = () => {
                       key={`${group.title}-${idx}`}
                       type="button"
                       onClick={() => navigate('pdp', item.id)}
-                      className="aspect-square bg-white overflow-hidden active:scale-95 transition-transform"
+                      className="aspect-square bg-white overflow-hidden"
                     >
                       <img src={item.img} alt="" className="w-full h-full object-cover" />
                     </button>
@@ -788,11 +787,6 @@ export const MpHomePage: React.FC = () => {
 
                     <div className="relative w-[82px] h-[82px] bg-white overflow-hidden shrink-0">
                       <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
-                      {'badge' in p && p.badge && (
-                        <div className="absolute top-0 right-0 z-10">
-                          <ProductBadge type={p.badge} />
-                        </div>
-                      )}
                     </div>
 
                     <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
