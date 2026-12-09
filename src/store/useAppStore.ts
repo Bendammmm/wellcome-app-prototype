@@ -6,12 +6,14 @@ import type {
   AuthUser,
   BrandId,
   CartItem,
+  CartPromoEvaluation,
   Coupon,
   DesignVariant,
   FeedbackRecord,
   FulfillmentMode,
   OrderLineItem,
   OrderRecord,
+  PromoGroupId,
   RefundLineItem,
   RefundRecord,
   RoutePage,
@@ -25,6 +27,8 @@ import {
   getEffectiveItemMeta,
   getProductById,
 } from '../data/catalog';
+import { evaluateCartPromotions } from '../data/promotions';
+import { getRecipeById } from '../data/recipes';
 import { SEED_PRESETS, cloneSeedSnapshot } from '../data/seeds';
 
 export interface ThresholdConfig {
@@ -71,6 +75,7 @@ export interface PricingSummary {
   stamps: number;
   hasExtraLeadTimeSelected: boolean;
   earliestDateLabel: string;
+  promoEvaluation?: CartPromoEvaluation;
 }
 
 export interface ToastMessage {
@@ -197,6 +202,8 @@ interface AppState {
   // Routing & iOS Native Transition State
   activePage: RoutePage;
   activeProductId: string;
+  activeRecipeId: string;
+  activePromoGroupFilter: PromoGroupId | null;
   activeOrderId: string | null;
   activeRefundCaseNumber: string | null;
   activeOrderContext: ActiveOrderContext | null;
@@ -242,6 +249,10 @@ interface AppState {
   // Navigation actions
   navigate: (page: RoutePage, productId?: string) => void;
   goBack: () => void;
+  openRecipeDetail: (recipeId: string) => void;
+  addAllRecipeItemsToCart: (recipeId: string) => number;
+  setActivePromoGroupFilter: (promoGroupId: PromoGroupId | null) => void;
+  openSmartTipsForPromo: (promoGroupId: PromoGroupId | null) => void;
   openOrderDetail: (orderId: string) => void;
   openRefundForOrder: (orderId: string) => void;
   openRefundDetail: (caseNumber: string) => void;
@@ -313,7 +324,6 @@ export function computePricingSummary(
 
   let rawSubtotal = 0;
   let originalCompareTotal = 0;
-  let promoDiscount = 0;
   let hasExtraLeadTimeSelected = false;
 
   for (const item of selectedItems) {
@@ -324,18 +334,10 @@ export function computePricingSummary(
     if (meta.isExtraLeadTime) {
       hasExtraLeadTimeSelected = true;
     }
-
-    // Group promo rules matching Figma Cart labels
-    if (meta.product.promoGroupId === '10-off') {
-      promoDiscount += Number((lineRaw * 0.1).toFixed(2));
-    } else if (meta.product.promoGroupId === 'buy2-30' && item.qty >= 2) {
-      const pairs = Math.floor(item.qty / 2);
-      const pairDiscount = Math.max(0, pairs * (meta.price * 2 - 30));
-      promoDiscount += Number(pairDiscount.toFixed(2));
-    } else if (meta.product.promoGroupId === '2-for-20-off' && item.qty >= 2) {
-      promoDiscount += Number((lineRaw * 0.2).toFixed(2));
-    }
   }
+
+  const promoEvaluation = evaluateCartPromotions(cartItems);
+  const promoDiscount = promoEvaluation.totalPromoDiscount;
 
   const subtotalAfterPromo = Math.max(0, Number((rawSubtotal - promoDiscount).toFixed(2)));
   const meetsMinimum = subtotalAfterPromo >= config.minOrder;
@@ -407,6 +409,7 @@ export function computePricingSummary(
     stamps: Math.floor(finalTotal / 100),
     hasExtraLeadTimeSelected,
     earliestDateLabel: hasExtraLeadTimeSelected ? '15 Jun 18:00' : '12 Jun 14:00',
+    promoEvaluation,
   };
 }
 
@@ -569,6 +572,7 @@ export const useAppStore = create<AppState>()(
           activeOrderId: snap.activeOrderId,
           activeRefundCaseNumber: snap.activeRefundCaseNumber,
           activeOrderContext: firstOrder ? toActiveOrderContext(firstOrder) : null,
+          activePromoGroupFilter: null,
         });
         if (!silent) {
           get().showToast(`Scenario loaded: ${SEED_PRESETS[seedId].label}`);
@@ -583,6 +587,8 @@ export const useAppStore = create<AppState>()(
 
       activePage: 'home',
       activeProductId: 'belena-shiraz',
+      activeRecipeId: 'grilled-chicken-avocado-salad',
+      activePromoGroupFilter: null,
       activeOrderId: INITIAL_SEED.activeOrderId,
       activeRefundCaseNumber: INITIAL_SEED.activeRefundCaseNumber,
       activeOrderContext: INITIAL_SEED.orders[0]
@@ -697,6 +703,37 @@ export const useAppStore = create<AppState>()(
             restoreScrollY: 0,
           });
         }
+      },
+
+      openRecipeDetail: (recipeId) => {
+        set({ activeRecipeId: recipeId });
+        get().navigate('recipes-detail');
+      },
+
+      addAllRecipeItemsToCart: (recipeId) => {
+        const recipe = getRecipeById(recipeId);
+        const rows = [...recipe.ingredients, ...recipe.seasonings];
+        let addedCount = 0;
+        for (const row of rows) {
+          const qty = Math.max(1, row.qty ?? 1);
+          get().addToCart(row.productId, qty, undefined, true);
+          addedCount += 1;
+        }
+        const isTc = get().lang === 'tc';
+        get().showToast(
+          isTc
+            ? `已將食譜全部 ${addedCount} 款食材及調料加入購物車`
+            : `Added all ${addedCount} recipe items to cart`
+        );
+        return addedCount;
+      },
+
+      setActivePromoGroupFilter: (promoGroupId) =>
+        set({ activePromoGroupFilter: promoGroupId }),
+
+      openSmartTipsForPromo: (promoGroupId) => {
+        set({ activePromoGroupFilter: promoGroupId });
+        get().navigate('smart-tips');
       },
 
       openOrderDetail: (orderId) => {
@@ -851,11 +888,13 @@ export const useAppStore = create<AppState>()(
       resetDemoCart: () => {
         const seedCart = cloneSeedSnapshot(get().activeSeedId).cartItems;
         set({
-          cartItems: seedCart.length > 0 ? seedCart : cloneSeedSnapshot('default').cartItems,
+          cartItems: seedCart.length > 0 ? seedCart : cloneSeedSnapshot('demo-cart').cartItems,
           appliedPromoCode: null,
           promoCodeDiscount: 0,
         });
-        get().showToast('Demo cart restored');
+        get().showToast(
+          get().lang === 'tc' ? '已載入示範購物車商品' : 'Demo cart restored'
+        );
       },
 
       claimCoupon: (couponId) => {
@@ -1192,8 +1231,40 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'wellcome-prototype-v2',
+      version: 2,
+      migrate: (persistedState: unknown, version: number) => {
+        const stateObj =
+          typeof persistedState === 'object' && persistedState !== null
+            ? (persistedState as Record<string, unknown>)
+            : {};
+        if (version < 2) {
+          let hasExplicitNonEmptyUrlSeed = false;
+          if (typeof window !== 'undefined') {
+            const seedParam = new URLSearchParams(window.location.search)
+              .get('seed')
+              ?.trim()
+              .toLowerCase();
+            if (
+              seedParam &&
+              seedParam !== 'default' &&
+              seedParam !== 'fresh-guest'
+            ) {
+              hasExplicitNonEmptyUrlSeed = true;
+            }
+          }
+          if (!hasExplicitNonEmptyUrlSeed) {
+            return {
+              ...stateObj,
+              activeSeedId: 'default' as SeedPresetId,
+              cartItems: [] as CartItem[],
+            };
+          }
+        }
+        return stateObj;
+      },
       partialize: (state) => ({
         activeSeedId: state.activeSeedId,
+        activeRecipeId: state.activeRecipeId,
         fulfillmentMode: state.fulfillmentMode,
         selectedAddressId: state.selectedAddressId,
         selectedStoreId: state.selectedStoreId,

@@ -356,6 +356,7 @@ function buildAftersalesReadyOrder(): OrderRecord {
 }
 
 // Cart totaling exactly $464.00 after promo -> $36 away from $500 free delivery
+// ($240 wine case + ($120 beef + $80 ham) * 0.80 [2-for-20-off = $160] + $64 flash tea = $464.00)
 const NEAR_FREE_CART_ITEMS: CartItem[] = [
   {
     key: 'belena-shiraz::6x750ml',
@@ -382,9 +383,61 @@ const NEAR_FREE_CART_ITEMS: CartItem[] = [
   {
     key: 'flash-tea::default',
     productId: 'flash-tea',
-    qty: 3,
+    qty: 8,
     selected: true,
     section: 'main',
+  },
+];
+
+// Full-feature showcase cart for 'demo-cart' preset:
+// - Unmet '2-for-20-off' (1x US Beef Blade -> "Add 1 more item to get 20% off")
+// - Met 'buy2-30' mix & match (1x Zespri Kiwi + 1x Jumbo Blueberry -> $30 pair)
+// - Free-gift wine row (Grant Burge Shiraz + Blueberry sample gift)
+// - 3-item gourmet bundle row (A5 Wagyu + Shiraz + Emina Cheese -> Bundle save 15%)
+// - Pre-order case section item (Nissin 30-pack case)
+const DEMO_CART_ITEMS: CartItem[] = [
+  {
+    key: 'us-beef-blade::default',
+    productId: 'us-beef-blade',
+    qty: 1,
+    selected: true,
+    section: 'main',
+  },
+  {
+    key: 'zespri-kiwi::default',
+    productId: 'zespri-kiwi',
+    qty: 1,
+    selected: true,
+    section: 'main',
+  },
+  {
+    key: 'jumbo-blueberry::default',
+    productId: 'jumbo-blueberry',
+    qty: 1,
+    selected: true,
+    section: 'main',
+  },
+  {
+    key: 'belena-shiraz::1lt',
+    productId: 'belena-shiraz',
+    variantId: '1lt',
+    qty: 1,
+    selected: true,
+    section: 'main',
+  },
+  {
+    key: 'wagyu-shiraz-dinner-bundle::default',
+    productId: 'wagyu-shiraz-dinner-bundle',
+    qty: 1,
+    selected: true,
+    section: 'main',
+  },
+  {
+    key: 'nissin-case::default',
+    productId: 'nissin-case',
+    qty: 1,
+    selected: false,
+    section: 'preorder',
   },
 ];
 
@@ -394,19 +447,41 @@ const aftersalesLeadOrder = buildAftersalesReadyOrder();
 export const SEED_PRESETS: Record<SeedPresetId, SeedSnapshot> = {
   default: {
     id: 'default',
-    label: 'Default Member (Lucy)',
+    label: 'Default Member (Lucy · Empty Cart)',
     description:
-      'Signed-in member Lucy (12,480 yuu pts), pre-loaded cart, 5 realistic orders, 1 refund record, and 4 in-store shopping list items.',
+      'Signed-in member Lucy (12,480 yuu pts) starting with a clean empty cart, 5 realistic orders, 1 refund record, and 4 in-store shopping list items.',
     authUser: LUCY_AUTH_USER,
     userProfile: LUCY_PROFILE,
     fulfillmentMode: 'delivery',
     selectedAddressId: DELIVERY_ADDRESSES[0].id,
     selectedStoreId: PICKUP_STORES[0].id,
-    cartItems: INITIAL_CART_ITEMS,
+    cartItems: [],
     coupons: HOME_COUPONS,
     appliedPromoCode: null,
     promoCodeDiscount: 0,
     wishlistIds: ['belena-shiraz', 'zespri-kiwi'],
+    orders: defaultData.orders,
+    refunds: defaultData.refunds,
+    feedbacks: [],
+    shoppingList: DEFAULT_SHOPPING_LIST,
+    activeOrderId: defaultData.orders[0].id,
+    activeRefundCaseNumber: defaultData.refunds[0].caseNumber,
+  },
+  'demo-cart': {
+    id: 'demo-cart',
+    label: 'Demo Cart (Multi-Buy & Bundle)',
+    description:
+      'Showcase cart with applied Buy 2 for $30 mix-and-match, 1-item unmet 2 for 20% off prompt, a free-gift wine row, and an A5 Wagyu 3-item bundle.',
+    authUser: LUCY_AUTH_USER,
+    userProfile: LUCY_PROFILE,
+    fulfillmentMode: 'delivery',
+    selectedAddressId: DELIVERY_ADDRESSES[0].id,
+    selectedStoreId: PICKUP_STORES[0].id,
+    cartItems: DEMO_CART_ITEMS,
+    coupons: HOME_COUPONS,
+    appliedPromoCode: null,
+    promoCodeDiscount: 0,
+    wishlistIds: ['belena-shiraz', 'zespri-kiwi', 'wagyu-ribeye-200g'],
     orders: defaultData.orders,
     refunds: defaultData.refunds,
     feedbacks: [],

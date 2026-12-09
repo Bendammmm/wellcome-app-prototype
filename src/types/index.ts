@@ -3,6 +3,7 @@ export type DesignVariant = 'baseline' | 'proposal'; // MP: baseline=mp-before, 
 export type AppLang = 'en' | 'tc';
 export type SeedPresetId =
   | 'default'
+  | 'demo-cart'
   | 'fresh-guest'
   | 'smart-tips-near-free'
   | 'aftersales-ready';
@@ -30,7 +31,9 @@ export type RoutePage =
   | 'refund'
   | 'refund-success'
   | 'feedback'
-  | 'pre-order';
+  | 'pre-order'
+  | 'recipes-list'
+  | 'recipes-detail';
 
 export interface AuthUser {
   method: 'phone' | 'google' | 'apple';
@@ -60,18 +63,48 @@ export interface ProductVariant {
   extraLeadTime?: boolean;
 }
 
+export type ProductBadgeType =
+  | 'New'
+  | 'Quality Pick'
+  | 'Best Seller'
+  | 'Only Here'
+  | 'Signature'
+  | 'Limited Edition'
+  | 'Our Own Brand'
+  | 'Everyday Value'
+  | 'Try it!'
+  | 'Coming soon'
+  | 'Out of stock';
+
+export type PromoGroupId =
+  | '2-for-20-off'
+  | 'buy2-30'
+  | '3-for-25-off'
+  | '10-off'
+  | 'bundle-wagyu-wine';
+
+export interface ProductBundleItem {
+  productId: string;
+  name: string;
+  nameTc?: string;
+  image: string;
+  qty: number;
+}
+
 export interface Product {
   id: string;
   name: string;
+  nameTc?: string;
   shortSpec?: string;
   description?: string;
+  descriptionTc?: string;
   image: string;
   gallery?: string[];
   price: number;
   originalPrice?: number;
   unitPriceText?: string;
   soldText?: string;
-  badge?: 'New' | 'Coming soon' | 'Out of stock';
+  badge?: ProductBadgeType;
   promoTags?: string[];
   savedText?: string;
   category: 'Fruit & Vegetable' | 'Meat & Seafood' | 'Wine & Spirits' | 'Noodles & Pantry' | 'Snacks & Dairy';
@@ -80,7 +113,8 @@ export interface Product {
   isExtraLeadTime?: boolean;
   isOutOfStock?: boolean;
   priceBannerType?: PriceBannerType;
-  promoGroupId?: '10-off' | 'buy2-30' | '2-for-20-off';
+  promoGroupId?: PromoGroupId;
+  bundleItems?: ProductBundleItem[];
   giftItem?: {
     name: string;
     image: string;
@@ -270,4 +304,93 @@ export interface ShoppingListItem {
   productId: string;
   qty: number;
   checked: boolean;
+}
+
+export type PromoMechanicType =
+  | 'percent_off_min_qty'
+  | 'fixed_pair_price'
+  | 'bundle_percent_off';
+
+export interface PromoRule {
+  id: PromoGroupId;
+  mechanic: PromoMechanicType;
+  tagLabel: string;
+  tagLabelTc: string;
+  minQty: number;
+  discountRate?: number;
+  bundlePrice?: number;
+  bundleSize?: number;
+  shortRuleEn: string;
+  shortRuleTc: string;
+}
+
+export interface EvaluatedPromoGroup {
+  key: string;
+  promoGroupId?: PromoGroupId;
+  tagLabel?: string;
+  tagLabelTc?: string;
+  met: boolean;
+  shortfallQty: number;
+  selectedQty: number;
+  totalQty: number;
+  rawSubtotal: number;
+  savedAmount: number;
+  statusTextEn: string;
+  statusTextTc: string;
+  items: CartItem[];
+}
+
+export interface CartPromoEvaluation {
+  groups: EvaluatedPromoGroup[];
+  lineSavingsByKey: Record<string, number>;
+  totalPromoDiscount: number;
+}
+
+export type RecipeCategory =
+  | 'Recommend'
+  | 'One-person meal'
+  | 'Quick dish'
+  | 'Healthy eating';
+
+export interface RecipeIngredientRow {
+  productId: string;
+  qty?: number;
+  amountLabel?: string;
+  amountLabelTc?: string;
+}
+
+export interface RecipeStep {
+  stepNumber: number;
+  title: string;
+  titleTc: string;
+  description: string;
+  descriptionTc: string;
+  image: string;
+}
+
+export interface RecipeItem {
+  id: string;
+  title: string;
+  titleTc: string;
+  category: RecipeCategory;
+  categories?: RecipeCategory[];
+  heroImage: string;
+  prepTime: string;
+  prepTimeTc?: string;
+  cookTime: string;
+  cookTimeTc?: string;
+  calories: string;
+  caloriesTc?: string;
+  difficulty: string;
+  difficultyTc?: string;
+  servingsTag: string;
+  servingsTagTc?: string;
+  tags?: string[];
+  tagsTc?: string[];
+  summary: string;
+  summaryTc: string;
+  ingredients: RecipeIngredientRow[];
+  seasonings: RecipeIngredientRow[];
+  steps: RecipeStep[];
+  pairingProductIds: string[];
 }
