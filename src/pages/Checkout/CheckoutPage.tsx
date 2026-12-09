@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { BrandIcon } from '../../components/shared/BrandIcon';
+import { CurvedFolderTabs } from '../../components/shared/CurvedFolderTabs';
 import {
   DELIVERY_ADDRESSES,
   PICKUP_STORES,
   getEffectiveItemMeta,
 } from '../../data/catalog';
-import { computePricingSummary, useAppStore } from '../../store/useAppStore';
-import { useEffectiveTheme } from '../../theme/themeConfig';
 import { useI18n } from '../../i18n/mpTc';
+import { computePricingSummary, useAppStore } from '../../store/useAppStore';
+import type { FulfillmentMode } from '../../types';
 import {
   CHECKOUT_ASSETS,
   CHECKOUT_CASH_VOUCHERS,
@@ -32,6 +33,7 @@ export const CheckoutPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
+  const setFulfillment = useAppStore((s) => s.setFulfillment);
   const selectedAddressId = useAppStore((s) => s.selectedAddressId);
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
   const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
@@ -40,9 +42,7 @@ export const CheckoutPage: React.FC = () => {
   const applyPromoCode = useAppStore((s) => s.applyPromoCode);
   const submitMockOrder = useAppStore((s) => s.submitMockOrder);
   const showToast = useAppStore((s) => s.showToast);
-  const t = useEffectiveTheme();
   const { isMp, isTc, t: i18n } = useI18n();
-  const isMpOpt1 = t.isMpOpt1;
 
   const isDelivery = fulfillmentMode === 'delivery';
   const currentAddr =
@@ -94,7 +94,8 @@ export const CheckoutPage: React.FC = () => {
   const activeDeliverySlot =
     slotMode === 'custom' && customSlotLabel ? customSlotLabel : recommendedLabel;
 
-  const couponAmount = pricing.couponDiscount > 0 ? pricing.couponDiscount : selectedCoupon.amount;
+  const couponAmount =
+    pricing.couponDiscount > 0 ? pricing.couponDiscount : selectedCoupon.amount;
   const voucherAmount = selectedVoucher.amount;
   const cashVoucherAmount = selectedCashVoucher.amount;
   const paymentDiscountAmount = paymentMethod.discountAmount;
@@ -117,7 +118,9 @@ export const CheckoutPage: React.FC = () => {
     if (allowPhone) parts.push(i18n('Allow phone notification'));
     if (allowKnock) parts.push(i18n('Allow knocking'));
     if (remarksNote) parts.push(remarksNote);
-    return parts.length > 0 ? parts.join(isTc ? '；' : '; ') : i18n('No special instructions');
+    return parts.length > 0
+      ? parts.join(isTc ? '；' : '; ')
+      : i18n('No special instructions');
   }, [allowPhone, allowKnock, remarksNote, isTc]);
 
   const outOfStockLabel = i18n(
@@ -146,7 +149,7 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="min-h-dvh bg-canvas pb-[96px]">
-      {/* Sticky Top Header */}
+      {/* Sticky Top Header (`Checkout` stays #1A1A1A across WE & MP) */}
       <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
         <div className="h-[48px] flex items-center justify-between px-[16px]">
           <button
@@ -157,7 +160,10 @@ export const CheckoutPage: React.FC = () => {
           >
             <BrandIcon name="chevron-left" size={28} color="#1A1A1A" />
           </button>
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-heading font-heading truncate">
+          <h1
+            className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading truncate"
+            style={{ color: '#1A1A1A' }}
+          >
             {i18n('Checkout')}
           </h1>
           <div className="w-[32px] h-[32px] shrink-0" />
@@ -166,73 +172,99 @@ export const CheckoutPage: React.FC = () => {
 
       {/* Main Content Stack */}
       <div className="mp-edge-stack px-[8px] pt-[4px] flex flex-col gap-[8px]">
-        {/* 1. Deliver & Recipient Card */}
-        <section className="bg-card rounded-lg-token p-[12px] flex flex-col gap-[12px] text-left">
-          <button
-            type="button"
-            onClick={openFulfillmentSheet}
-            className="flex flex-col gap-[12px] text-left w-full active:opacity-80 transition-opacity"
-          >
-            <div className="bg-subtle rounded-sm-token px-[8px] py-[4px] inline-flex items-center gap-[4px] self-start">
-              <BrandIcon
-                name={isDelivery ? 'truck' : 'cnc-bag'}
-                size={16}
-                color="var(--color-brand-primary)"
-              />
-              <span className="text-[12px] leading-[16px] font-normal text-[#1A1A1A]">
-                {isDelivery ? i18n('Home Delivery') : i18n('Click & Collect')}
-              </span>
-            </div>
+        {/* 1. Fulfillment Switcher + Address / Store Recipient Card */}
+        <section className="bg-card rounded-card overflow-hidden text-left">
+          <CurvedFolderTabs
+            tabs={[
+              { id: 'delivery', label: 'Delivery', iconName: 'truck' },
+              {
+                id: 'click_and_collect',
+                label: 'Click & Collect',
+                iconName: 'cnc-bag',
+              },
+            ]}
+            activeId={fulfillmentMode}
+            onChange={(id) => setFulfillment(id as FulfillmentMode)}
+          />
 
-            {isDelivery ? (
-              <div className="flex flex-col gap-[2px]">
-                <div className="flex items-center gap-[6px] min-w-0">
-                  <span className="h-[16px] px-[4px] rounded-sm-token border border-brand bg-card text-[10px] leading-[14px] text-brand inline-flex items-center justify-center shrink-0">
-                    {(() => {
-                      const tag = currentAddr.tag || 'Home';
-                      if (!isTc) return tag;
-                      if (tag === 'Home') return '住宅';
-                      if (tag === 'Office') return '公司';
-                      return i18n(tag);
-                    })()}
-                  </span>
-                  <p
-                    className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate"
-                    style={isMpOpt1 ? { fontFamily: t.headingFont } : undefined}
-                  >
-                    {i18n(currentAddr.title)}
+          <div className="p-[12px] flex flex-col gap-[12px]">
+            <button
+              type="button"
+              onClick={openFulfillmentSheet}
+              className="flex flex-col gap-[10px] text-left w-full active:opacity-80 transition-opacity"
+            >
+              <div className="bg-subtle rounded-sm-token px-[8px] py-[4px] inline-flex items-center gap-[4px] self-start">
+                <BrandIcon
+                  name={isDelivery ? 'truck' : 'cnc-bag'}
+                  size={16}
+                  color="var(--color-brand-primary)"
+                />
+                <span className="text-[12px] leading-[16px] font-normal text-[#1A1A1A]">
+                  {isDelivery ? i18n('Home Delivery') : i18n('Click & collect')}
+                </span>
+              </div>
+
+              {isDelivery ? (
+                <div className="flex flex-col gap-[2px]">
+                  <div className="flex items-center gap-[6px] min-w-0">
+                    <span className="h-[16px] px-[4px] rounded-sm-token border border-brand bg-card text-[10px] leading-[14px] text-brand inline-flex items-center justify-center shrink-0">
+                      {(() => {
+                        const tag = currentAddr.tag || 'Home';
+                        if (!isTc) return tag;
+                        if (tag === 'Home') return '住宅';
+                        if (tag === 'Office') return '公司';
+                        return i18n(tag);
+                      })()}
+                    </span>
+                    <p
+                      className={`text-[16px] leading-[24px] font-bold text-[#1A1A1A] truncate ${
+                        isMp ? 'font-heading' : ''
+                      }`}
+                    >
+                      {i18n(currentAddr.title)}
+                    </p>
+                  </div>
+                  <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
+                    {i18n(currentAddr.address)}
                   </p>
                 </div>
-                <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                  {i18n(currentAddr.address)}
-                </p>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-[4px]">
-                <p className="text-[16px] leading-[24px] font-bold text-[#1A1A1A] uppercase">
-                  {i18n(currentStore.name)}
-                </p>
-                <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
-                  {i18n(currentStore.address)}
-                </p>
-              </div>
-            )}
-          </button>
+              ) : (
+                <div className="flex flex-col gap-[4px]">
+                  <p
+                    className={`text-[16px] leading-[24px] font-bold text-[#1A1A1A] uppercase ${
+                      isMp ? 'font-heading' : ''
+                    }`}
+                  >
+                    {i18n(currentStore.name)}
+                  </p>
+                  <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
+                    {i18n(currentStore.address)}
+                  </p>
+                </div>
+              )}
+            </button>
 
-          <div className="flex items-center justify-between gap-[16px] h-[16px]">
-            <div className="flex items-center gap-[16px] text-[12px] leading-[16px] text-[#666666]">
-              <span>{currentAddr.recipient}</span>
-              <span>{currentAddr.phone}</span>
-            </div>
-            <BrandIcon name="chevron-right" size={16} color="#858585" />
+            <button
+              type="button"
+              onClick={openFulfillmentSheet}
+              className="flex items-center justify-between gap-[16px] h-[16px] w-full text-left"
+            >
+              <div className="flex items-center gap-[16px] text-[12px] leading-[16px] text-[#666666]">
+                <span>{currentAddr.recipient}</span>
+                <span>{currentAddr.phone}</span>
+              </div>
+              <BrandIcon name="chevron-right" size={16} color="#858585" />
+            </button>
           </div>
         </section>
 
-        {/* 2. Delivery / Pick-up Time + Order Items Preview Card */}
-        <section className="bg-card rounded-lg-token p-[12px] flex flex-col gap-[12px]">
+        {/* 2. Delivery / Estimated Arrival Time + Order Items Preview Card */}
+        <section className="bg-card rounded-card p-[12px] flex flex-col gap-[12px]">
           <div className="border-b border-default pb-[12px] flex flex-col gap-[8px]">
             <p className="text-[14px] leading-[20px] font-normal text-[#3D3D3D]">
-              {isDelivery ? i18n('Deliver time:') : i18n('Pick-up time:')}
+              {isDelivery
+                ? i18n('Deliver time:')
+                : i18n('Estimated arrival time:')}
             </p>
             <div className="grid grid-cols-2 gap-[8px]">
               <button
@@ -247,7 +279,11 @@ export const CheckoutPage: React.FC = () => {
                 <span className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
                   {i18n('Recommended')}
                 </span>
-                <span className="text-[15px] leading-[22px] font-bold text-[#1A1A1A]">
+                <span
+                  className={`text-[16px] leading-[24px] font-bold text-[#1A1A1A] ${
+                    isMp ? 'font-heading' : ''
+                  }`}
+                >
                   {i18n(recommendedLabel)}
                 </span>
               </button>
@@ -269,9 +305,11 @@ export const CheckoutPage: React.FC = () => {
                 </div>
                 <span
                   className={`font-bold truncate w-full ${
+                    isMp ? 'font-heading' : ''
+                  } ${
                     slotMode === 'custom' && customSlotLabel
-                      ? 'text-[13px] leading-[22px] text-[#1A1A1A]'
-                      : 'text-[15px] leading-[22px] text-[#858585]'
+                      ? 'text-[14px] leading-[24px] text-[#1A1A1A]'
+                      : 'text-[16px] leading-[24px] text-[#858585]'
                   }`}
                 >
                   {slotMode === 'custom' && customSlotLabel
@@ -303,7 +341,9 @@ export const CheckoutPage: React.FC = () => {
                   );
                 })
               ) : (
-                <span className="text-[12px] text-[#858585] py-4">{i18n('No items selected')}</span>
+                <span className="text-[12px] text-[#858585] py-4">
+                  {i18n('No items selected')}
+                </span>
               )}
             </div>
 
@@ -323,7 +363,7 @@ export const CheckoutPage: React.FC = () => {
         </section>
 
         {/* 3. Payment Method Card */}
-        <section className="bg-card rounded-lg-token p-[12px] flex flex-col gap-[12px]">
+        <section className="bg-card rounded-card p-[12px] flex flex-col gap-[12px]">
           <button
             type="button"
             onClick={() => setPaymentDrawerOpen(true)}
@@ -348,7 +388,11 @@ export const CheckoutPage: React.FC = () => {
                   </span>
                 )}
                 <div className="flex items-baseline gap-[4px] truncate">
-                  <span className="text-[16px] leading-[24px] font-bold text-[#1A1A1A]">
+                  <span
+                    className={`text-[16px] leading-[24px] font-bold text-[#1A1A1A] ${
+                      isMp ? 'font-heading' : ''
+                    }`}
+                  >
                     {paymentMethod.name}
                   </span>
                   {paymentMethod.last4 && (
@@ -384,7 +428,7 @@ export const CheckoutPage: React.FC = () => {
         </section>
 
         {/* 4. Order Summary Card */}
-        <section className="bg-card rounded-lg-token px-[12px] py-[16px] flex flex-col gap-[12px]">
+        <section className="bg-card rounded-card px-[12px] py-[16px] flex flex-col gap-[12px]">
           <div className="flex flex-col gap-[12px]">
             <div className="flex items-center justify-between text-[14px] leading-[20px]">
               <button
@@ -401,7 +445,9 @@ export const CheckoutPage: React.FC = () => {
                   className="w-[14px] h-[14px] shrink-0"
                 />
               </button>
-              <span className="text-[#1A1A1A]">&#36;{pricing.rawSubtotal.toFixed(2)}</span>
+              <span className="text-[#1A1A1A]">
+                &#36;{pricing.rawSubtotal.toFixed(2)}
+              </span>
             </div>
 
             <div className="flex items-center justify-between text-[14px] leading-[20px]">
@@ -416,7 +462,7 @@ export const CheckoutPage: React.FC = () => {
                 }
                 className="inline-flex items-center gap-[2px] text-[#3D3D3D]"
               >
-                <span>{isDelivery ? i18n('Delivery Fee') : i18n('Pick-up Fee')}</span>
+                <span>{i18n('Delivery Fee')}</span>
                 <img
                   src={CHECKOUT_ASSETS.infoOutlineSm}
                   alt=""
@@ -426,10 +472,10 @@ export const CheckoutPage: React.FC = () => {
               <span className="inline-flex items-center gap-[4px] text-[#1A1A1A]">
                 {pricing.deliveryFee === 0 ? (
                   <>
-                    {isDelivery && (
-                      <span className="text-[#858585] line-through">$50.00</span>
-                    )}
-                    <span className="text-[#1A1A1A]">$0.00</span>
+                    <span className="text-[#858585] line-through">
+                      &#36;{isDelivery ? '50.00' : '20.00'}
+                    </span>
+                    <span className="text-[#1A1A1A]">&#36;0.00</span>
                   </>
                 ) : (
                   `$${pricing.deliveryFee.toFixed(2)}`
@@ -441,7 +487,9 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() =>
-                  showToast(i18n('Standard plastic bag & chilled packaging handling fee'))
+                  showToast(
+                    i18n('Standard plastic bag & chilled packaging handling fee')
+                  )
                 }
                 className="inline-flex items-center gap-[2px] text-[#3D3D3D]"
               >
@@ -468,7 +516,9 @@ export const CheckoutPage: React.FC = () => {
 
             {pricing.tier12Discount > 0 && (
               <div className="flex items-center justify-between text-[14px] leading-[20px]">
-                <span className="text-[#3D3D3D]">{i18n('12% Order Reward ($800+)')}</span>
+                <span className="text-[#3D3D3D]">
+                  {i18n('12% Order Reward ($800+)')}
+                </span>
                 <span className="text-brand">
                   -&#36;{pricing.tier12Discount.toFixed(2)}
                 </span>
@@ -477,13 +527,18 @@ export const CheckoutPage: React.FC = () => {
 
             <div className="h-[1px] bg-[#EFEFEF] w-full" />
 
+            {/* Dark-gray linear discount icons from CHECKOUT_ASSETS */}
             <button
               type="button"
               onClick={() => setDiscountDrawerKind('coupon')}
               className="w-full flex items-center justify-between text-[14px] leading-[20px]"
             >
               <span className="inline-flex items-center gap-[8px] text-[#3D3D3D]">
-                <BrandIcon name="promo-outline" size={20} color="var(--color-brand-primary)" />
+                <img
+                  src={CHECKOUT_ASSETS.couponIcon}
+                  alt=""
+                  className="w-[20px] h-[20px] object-contain shrink-0"
+                />
                 <span>{i18n('Coupon')}</span>
               </span>
               <span className="inline-flex items-center gap-[4px]">
@@ -502,12 +557,18 @@ export const CheckoutPage: React.FC = () => {
               className="w-full flex items-center justify-between text-[14px] leading-[20px]"
             >
               <span className="inline-flex items-center gap-[8px] text-[#3D3D3D]">
-                <BrandIcon name="wallet" size={20} color="var(--color-brand-primary)" />
+                <img
+                  src={CHECKOUT_ASSETS.voucherIcon}
+                  alt=""
+                  className="w-[20px] h-[20px] object-contain shrink-0"
+                />
                 <span>{i18n('Voucher')}</span>
               </span>
               <span className="inline-flex items-center gap-[4px]">
                 {voucherAmount > 0 ? (
-                  <span className="text-brand">-&#36;{voucherAmount.toFixed(2)}</span>
+                  <span className="text-brand">
+                    -&#36;{voucherAmount.toFixed(2)}
+                  </span>
                 ) : (
                   <span className="text-[#858585]">{i18n('choose')}</span>
                 )}
@@ -548,7 +609,11 @@ export const CheckoutPage: React.FC = () => {
               className="w-full flex items-center justify-between text-[14px] leading-[20px]"
             >
               <span className="inline-flex items-center gap-[8px] text-[#3D3D3D]">
-                <BrandIcon name="credit-card" size={20} color="var(--color-brand-primary)" />
+                <img
+                  src={CHECKOUT_ASSETS.paymentDiscountIcon}
+                  alt=""
+                  className="w-[20px] h-[20px] object-contain shrink-0"
+                />
                 <span>{i18n('Payment discount')}</span>
               </span>
               <span className="inline-flex items-center gap-[4px]">
@@ -566,9 +631,7 @@ export const CheckoutPage: React.FC = () => {
             <div className="h-[1px] bg-[#EFEFEF] w-full" />
           </div>
 
-          <div
-            className="flex items-center justify-end text-[16px] leading-[24px] font-bold text-[#1A1A1A] font-price"
-          >
+          <div className="flex items-center justify-end text-[16px] leading-[24px] font-bold text-[#1A1A1A] font-price">
             <span>
               {i18n('Total:')} &#36;{payableTotal.toFixed(2)}
             </span>
@@ -576,7 +639,7 @@ export const CheckoutPage: React.FC = () => {
         </section>
 
         {/* 5. Will Be Rewarded Card */}
-        <section className="bg-card rounded-lg-token px-[12px] py-[16px] flex flex-col gap-[12px]">
+        <section className="bg-card rounded-card px-[12px] py-[16px] flex flex-col gap-[12px]">
           <p className="text-[14px] leading-[20px] font-normal text-[#3D3D3D]">
             {i18n('Will Be Rewarded')}
           </p>
@@ -592,7 +655,7 @@ export const CheckoutPage: React.FC = () => {
                 </span>
                 <span>{i18n('yuu Points')}</span>
               </span>
-              <span className="text-[14px] leading-[20px] text-[#1A1A1A]">
+              <span className="text-[14px] leading-[20px] text-[#1A1A1A] tabular-nums">
                 +{pricing.yuuPoints}
               </span>
             </div>
@@ -600,11 +663,15 @@ export const CheckoutPage: React.FC = () => {
             <div className="flex items-center justify-between gap-[12px]">
               <span className="inline-flex items-center gap-[8px] text-[14px] leading-[20px] text-[#3D3D3D]">
                 <span className="w-[24px] h-[24px] flex items-center justify-center shrink-0">
-                  <BrandIcon name="promo-outline" size={20} color="var(--color-brand-primary)" />
+                  <img
+                    src={CHECKOUT_ASSETS.stampsIcon}
+                    alt=""
+                    className="w-[20px] h-[20px] object-contain"
+                  />
                 </span>
                 <span>{i18n('Tourister CLEVA Collection Stamps')}</span>
               </span>
-              <span className="text-[14px] leading-[20px] text-[#1A1A1A]">
+              <span className="text-[14px] leading-[20px] text-[#1A1A1A] tabular-nums">
                 +{pricing.stamps}
               </span>
             </div>
@@ -615,7 +682,7 @@ export const CheckoutPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setRemarksDrawerOpen(true)}
-          className="bg-card rounded-lg-token p-[12px] flex items-center gap-[4px] w-full text-left active:bg-[#FAFAFA]"
+          className="bg-card rounded-card p-[12px] flex items-center gap-[4px] w-full text-left active:bg-[#FAFAFA]"
         >
           <span className="text-[14px] leading-[20px] font-normal text-[#3D3D3D] shrink-0">
             {i18n('Remarks')}
@@ -630,7 +697,7 @@ export const CheckoutPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setOutOfStockDrawerOpen(true)}
-          className="bg-card rounded-lg-token p-[12px] flex items-center gap-[4px] w-full text-left active:bg-[#FAFAFA]"
+          className="bg-card rounded-card p-[12px] flex items-center gap-[4px] w-full text-left active:bg-[#FAFAFA]"
         >
           <span className="text-[14px] leading-[20px] font-normal text-[#3D3D3D] shrink-0">
             {i18n('If Out of Stock')}
@@ -641,9 +708,12 @@ export const CheckoutPage: React.FC = () => {
           <BrandIcon name="chevron-right" size={16} color="#1A1A1A" />
         </button>
 
-        {/* 8. Worry-Free Shopping Card */}
-        <section className="bg-card rounded-lg-token p-[12px] flex flex-col gap-[12px]">
-          <h2 className="text-[16px] leading-[24px] font-bold text-heading font-heading">
+        {/* 8. Worry-Free Shopping Card (`#1A1A1A` heading + unified green outline checkmark circle) */}
+        <section className="bg-card rounded-card p-[12px] flex flex-col gap-[12px]">
+          <h2
+            className="text-[16px] leading-[24px] font-bold font-heading"
+            style={{ color: '#1A1A1A' }}
+          >
             {i18n('Worry-Free Shopping')}
           </h2>
           {WORRY_FREE_GUARANTEES.map((item) => {
@@ -652,18 +722,11 @@ export const CheckoutPage: React.FC = () => {
               : item.description;
             return (
               <div key={item.title} className="flex items-center gap-[8px]">
-                <span
-                  className="w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: isMp ? 'var(--color-brand-tint)' : '#EAF7EF',
-                  }}
-                >
-                  <BrandIcon
-                    name="check"
-                    size={13}
-                    color={isMp ? 'var(--color-brand-primary)' : '#2C8232'}
-                  />
-                </span>
+                <img
+                  src={CHECKOUT_ASSETS.checkGreenOutline}
+                  alt=""
+                  className="w-[22px] h-[22px] shrink-0 object-contain"
+                />
                 <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
                   <div className="flex items-center gap-[2px]">
                     <span className="text-[14px] leading-[20px] font-semibold text-[#1A1A1A]">
@@ -693,7 +756,9 @@ export const CheckoutPage: React.FC = () => {
           onClick={handlePay}
           className="w-full h-[48px] rounded-btn bg-brand text-on-brand text-[16px] leading-[24px] font-bold active:opacity-90 disabled:opacity-40 transition-opacity"
         >
-          {isTc ? `立即付款 $${payableTotal.toFixed(2)}` : `Pay $${payableTotal.toFixed(2)}`}
+          {isTc
+            ? `立即付款 $${payableTotal.toFixed(2)}`
+            : `Pay $${payableTotal.toFixed(2)}`}
         </button>
       </footer>
 

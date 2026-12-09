@@ -88,6 +88,32 @@ export function tc(text: string | undefined, isTc: boolean): string {
   const dotPlaceMatch = trimmed.match(/^·\s*(.+)$/);
   if (dotPlaceMatch) return `· ${tc(dotPlaceMatch[1], true)}`;
 
+  // "Add to Cart (5)"
+  const addCartCountMatch = trimmed.match(/^Add to Cart\s*\((\d+)\)$/i);
+  if (addCartCountMatch) return `加入購物車 (${addCartCountMatch[1]})`;
+
+  // "Selected: 5"
+  const selectedCountMatch = trimmed.match(/^Selected:\s*(\d+)$/i);
+  if (selectedCountMatch) return `已選：${selectedCountMatch[1]}`;
+
+  // "Pick up at Lok Ma Chau"
+  const pickUpAtMatch = trimmed.match(/^Pick up at\s+(.+)$/i);
+  if (pickUpAtMatch) return `自取分店：${tc(pickUpAtMatch[1], true)}`;
+
+  // "Add N more item(s) to get X% off"
+  const addMorePctMatch = trimmed.match(/^Add\s+(\d+)\s+more\s+items?\s+to\s+get\s+(\d+)%\s+off$/i);
+  if (addMorePctMatch) {
+    const pct = Number(addMorePctMatch[2]);
+    const fold = pct === 20 ? '8' : pct === 25 ? '75' : pct === 10 ? '9' : pct === 15 ? '85' : `${100 - pct}`;
+    return `再買 ${addMorePctMatch[1]} 件即享 ${fold} 折`;
+  }
+
+  // "Add N (more) item(s) for Buy 2 for $30"
+  const addMoreBuy2Match = trimmed.match(/^Add\s+(\d+)\s+(?:more\s+)?items?\s+for\s+Buy\s+2\s+for\s+\$(\d+)$/i);
+  if (addMoreBuy2Match) {
+    return `再買 ${addMoreBuy2Match[1]} 件即享 $${addMoreBuy2Match[2]} 優惠`;
+  }
+
   return text;
 }
 

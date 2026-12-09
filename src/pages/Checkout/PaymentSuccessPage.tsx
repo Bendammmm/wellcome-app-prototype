@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { BrandIcon } from '../../components/shared/BrandIcon';
-import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n/mpTc';
+import { useAppStore } from '../../store/useAppStore';
 import { CHECKOUT_ASSETS } from './checkoutAssets';
 
 const NEXT_ORDER_COUPONS = [
@@ -52,22 +52,22 @@ export const PaymentSuccessPage: React.FC = () => {
         {/* Main Result Summary */}
         <section className="flex flex-col items-center gap-[24px] pt-[8px] pb-[24px] px-[16px]">
           <div className="w-full max-w-[320px] flex flex-col items-center gap-[16px]">
-            {/* Success Check Circle */}
-            <div
-              className="w-[52px] h-[52px] rounded-full flex items-center justify-center"
-              style={{
-                backgroundColor: isMp ? 'var(--color-brand-primary)' : '#2C8232',
-              }}
-            >
-              <BrandIcon name="check" size={26} color="#FFFFFF" />
-            </div>
+            {/* 52x52 Semantic Green Success Check Circle across WE & MP */}
+            <img
+              src={CHECKOUT_ASSETS.successCheckFilled}
+              alt=""
+              className="w-[52px] h-[52px] object-contain"
+            />
 
-            {/* Thank you & Amount */}
+            {/* Thank you & 18px Bold #1A1A1A Paid Amount (MP Lora Bold) */}
             <div className="flex flex-col items-center gap-[4px] text-[#1A1A1A] font-bold">
               <p className="text-[16px] leading-[24px] font-heading">
                 {t('Thank you for your purchase')}
               </p>
-              <p className="text-[20px] leading-[28px] text-price font-price tabular-nums">
+              <p
+                className="text-[18px] leading-[26px] font-bold font-price tabular-nums"
+                style={{ color: '#1A1A1A' }}
+              >
                 &#36;{displayTotal}
               </p>
             </div>
@@ -109,14 +109,18 @@ export const PaymentSuccessPage: React.FC = () => {
       <section className="flex-1 bg-canvas py-[8px] pb-[32px]">
         <div className="px-[24px] py-[12px] flex items-center gap-[8px]">
           <div className="bg-brand p-[6px] rounded-card flex items-center justify-center shrink-0">
-            <BrandIcon name="promo-outline" size={20} color="#FFFFFF" />
+            <img
+              src={CHECKOUT_ASSETS.giftOutlineWhite}
+              alt=""
+              className="w-[20px] h-[20px] object-contain"
+            />
           </div>
           <h2 className="text-[16px] leading-[24px] font-bold text-heading font-heading">
             {t('Unlock your exclusive offer for next purchase')}
           </h2>
         </div>
 
-        <div className="px-[24px] pt-[8px] pb-[12px] flex flex-col gap-[8px]">
+        <div className="px-[24px] pt-[8px] pb-[12px] flex flex-col gap-[12px]">
           {/* Progress Bar */}
           <div className="h-[40px] relative w-full">
             <div className="absolute left-0 right-0 top-[4px] h-[8px] bg-card rounded-full" />
@@ -125,7 +129,11 @@ export const PaymentSuccessPage: React.FC = () => {
               <BrandIcon name="check" size={10} color="#FFFFFF" />
             </div>
             <div className="absolute right-0 -top-[2px] w-[20px] h-[20px] rounded-full bg-card border border-brand flex items-center justify-center">
-              <BrandIcon name="promo-outline" size={11} color="var(--color-brand-primary)" />
+              <BrandIcon
+                name="promo-outline"
+                size={11}
+                color="var(--color-brand-primary)"
+              />
             </div>
 
             <span className="absolute left-[45%] -translate-x-1/2 top-[20px] text-[10px] leading-[14px] font-medium text-[#3D3D3D] whitespace-nowrap">
@@ -136,30 +144,33 @@ export const PaymentSuccessPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Two Exclusive Coupon Cards */}
+          {/* Two Exclusive Notched White Ticket Coupon Cards across WE & MP */}
           {NEXT_ORDER_COUPONS.map((coupon) => (
             <div
               key={coupon.id}
-              className={`relative w-full h-[106px] flex items-center ${
-                isMp ? 'bg-card border border-[#E5E2DC]' : ''
-              }`}
+              className="relative w-full h-[106px] flex items-center"
             >
-              {!isMp && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="-rotate-90 w-[106px] h-[345px] relative shrink-0">
-                    <div className="absolute inset-[-2.32%_-11.29%_-4.64%_-11.29%]">
-                      <img
-                        src={CHECKOUT_ASSETS.couponTicketBg}
-                        alt=""
-                        className="block w-full h-full max-w-none"
-                      />
-                    </div>
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="-rotate-90 w-[106px] h-[345px] relative shrink-0">
+                  <div className="absolute inset-[-2.32%_-11.29%_-4.64%_-11.29%]">
+                    <img
+                      src={CHECKOUT_ASSETS.couponTicketBg}
+                      alt=""
+                      className="block w-full h-full max-w-none"
+                    />
                   </div>
                 </div>
-              )}
+              </div>
 
               <div className="relative z-10 w-[115px] shrink-0 flex flex-col items-center justify-center text-center px-2">
-                <span className="text-[28px] leading-[36px] font-bold text-price font-price">
+                <span
+                  className="text-[28px] leading-[36px] font-bold font-price"
+                  style={{
+                    color: isMp
+                      ? 'var(--color-brand-primary)'
+                      : 'var(--color-price-current)',
+                  }}
+                >
                   {coupon.amount}
                 </span>
                 <span className="text-[13px] leading-[18px] font-normal text-[#3D3D3D]">
@@ -178,13 +189,7 @@ export const PaymentSuccessPage: React.FC = () => {
                 </p>
               </div>
 
-              <div
-                className={`absolute top-0 right-0 z-10 px-[8px] py-[4px] ${
-                  isMp
-                    ? 'bg-brand-tint text-brand'
-                    : 'bg-[#FFFCF4] text-[#806800] rounded-bl-[12px] rounded-tr-[12px]'
-                }`}
-              >
+              <div className="absolute top-0 right-0 z-10 px-[8px] py-[4px] bg-[#FFFCF4] text-[#806800] rounded-bl-[12px] rounded-tr-[12px]">
                 <span className="text-[12px] leading-[16px] font-normal whitespace-nowrap">
                   {t(coupon.status)}
                 </span>
@@ -228,7 +233,7 @@ export const PaymentSuccessPage: React.FC = () => {
         </div>
 
         <div className="p-[16px] space-y-3 text-[13px]">
-          <div className="rounded-lg-token bg-subtle p-[12px] space-y-2">
+          <div className="rounded-card bg-subtle p-[12px] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[#666666]">{t('Order No.')}</span>
               <span className="font-bold text-[#1A1A1A]">
@@ -238,7 +243,7 @@ export const PaymentSuccessPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <span className="text-[#666666]">{t('Fulfillment')}</span>
               <span className="font-semibold text-[#1A1A1A]">
-                {isDelivery ? t('Home Delivery') : t('Click & Collect')}
+                {isDelivery ? t('Home Delivery') : t('Click & collect')}
               </span>
             </div>
             <div className="flex items-center justify-between gap-4">
@@ -260,12 +265,14 @@ export const PaymentSuccessPage: React.FC = () => {
             {latestOrder?.remarks && (
               <div className="flex items-start justify-between gap-4">
                 <span className="text-[#666666] shrink-0">{t('Remarks')}</span>
-                <span className="text-[#1A1A1A] text-right">{latestOrder.remarks}</span>
+                <span className="text-[#1A1A1A] text-right">
+                  {latestOrder.remarks}
+                </span>
               </div>
             )}
           </div>
 
-          <div className="rounded-lg-token border border-subtle p-[12px] space-y-2">
+          <div className="rounded-card border border-subtle p-[12px] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[#666666]">{t('Items')}</span>
               <span className="font-semibold text-[#1A1A1A]">

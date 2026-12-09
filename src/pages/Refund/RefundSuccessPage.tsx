@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { BrandIcon } from '../../components/shared/BrandIcon';
-import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n';
+import { useAppStore } from '../../store/useAppStore';
 
 function splitPrice(price: number) {
   const [intPart, decPart] = price.toFixed(2).split('.');
@@ -73,7 +73,7 @@ export const RefundSuccessPage: React.FC = () => {
   const totalParts = splitPrice(record.totalRefund);
 
   return (
-    <div className="min-h-dvh bg-canvas pb-[92px] flex flex-col gap-[8px]">
+    <div className="min-h-dvh bg-canvas pb-[100px] flex flex-col gap-[8px]">
       {/* Top White Navigation Bar */}
       <div className="bg-card sticky top-0 z-20">
         <header className="pt-[env(safe-area-inset-top)]">
@@ -101,7 +101,9 @@ export const RefundSuccessPage: React.FC = () => {
               <span className="flex-1 h-[2px] bg-brand" />
               <span className="w-[12px] h-[12px] rounded-full bg-brand shrink-0" />
               <span
-                className={`flex-1 h-[2px] ${isRefunded ? 'bg-brand' : 'bg-[#E5E7EB]'}`}
+                className={`flex-1 h-[2px] ${
+                  isRefunded ? 'bg-brand' : 'bg-[#E5E7EB]'
+                }`}
               />
               <span
                 className={`w-[12px] h-[12px] rounded-full shrink-0 ${
@@ -111,10 +113,18 @@ export const RefundSuccessPage: React.FC = () => {
             </div>
             <div className="w-full grid grid-cols-3 text-center text-[14px] leading-[20px]">
               <span className="text-[#6B6B6B]">{t('Submit')}</span>
-              <span className={!isRefunded ? 'text-brand font-semibold' : 'text-[#6B6B6B]'}>
+              <span
+                className={
+                  !isRefunded ? 'text-brand font-semibold' : 'text-[#6B6B6B]'
+                }
+              >
                 {t('Support')}
               </span>
-              <span className={isRefunded ? 'text-brand font-semibold' : 'text-[#9CA3AF]'}>
+              <span
+                className={
+                  isRefunded ? 'text-brand font-semibold' : 'text-[#9CA3AF]'
+                }
+              >
                 {t('Refunded')}
               </span>
             </div>
@@ -122,11 +132,11 @@ export const RefundSuccessPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Status Banner */}
+      {/* Status Banner (`Refunded` applies font-heading) */}
       {isRefunded ? (
-        <div className="mx-[16px] bg-[#EAF7EF] rounded-lg-token relative overflow-hidden py-[12px] pl-[18px] pr-[16px] flex flex-col gap-[4px]">
+        <div className="mx-[16px] bg-[#EAF7EF] rounded-card relative overflow-hidden py-[12px] pl-[18px] pr-[16px] flex flex-col gap-[4px]">
           <span className="absolute left-0 top-0 bottom-0 w-[6px] bg-[#178A4A]" />
-          <p className="text-[16px] leading-[24px] font-bold text-[#178A4A]">
+          <p className="text-[16px] leading-[24px] font-bold font-heading text-[#178A4A]">
             {t('Refunded')}
           </p>
           <p className="text-[12px] leading-[16px] text-[#6B6B6B]">
@@ -134,9 +144,9 @@ export const RefundSuccessPage: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="mx-[16px] bg-[#FFF8EB] rounded-lg-token relative overflow-hidden py-[12px] pl-[18px] pr-[16px] flex flex-col gap-[4px]">
+        <div className="mx-[16px] bg-[#FFF8EB] rounded-card relative overflow-hidden py-[12px] pl-[18px] pr-[16px] flex flex-col gap-[4px]">
           <span className="absolute left-0 top-0 bottom-0 w-[6px] bg-[#D97706]" />
-          <p className="text-[16px] leading-[24px] font-bold text-[#B45309]">
+          <p className="text-[16px] leading-[24px] font-bold font-heading text-[#B45309]">
             {t('Processing by Support')}
           </p>
           <p className="text-[12px] leading-[16px] text-[#6B6B6B]">
@@ -188,7 +198,7 @@ export const RefundSuccessPage: React.FC = () => {
                   </div>
                   <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
                     <div className="flex flex-col gap-[2px]">
-                      <p className="text-[14px] leading-[20px] text-[#1A1A1A]">
+                      <p className="text-[14px] leading-[20px] font-product-name text-[#1A1A1A]">
                         {t(item.name)}
                       </p>
                       {item.shortSpec && (
@@ -202,9 +212,15 @@ export const RefundSuccessPage: React.FC = () => {
                       <div className="flex flex-col items-start gap-[4px]">
                         <div className="flex items-end gap-[4px]">
                           <div className="flex items-start font-bold font-price text-price leading-none">
-                            <span className="text-[10px] leading-[12px] mt-[1px]">$</span>
-                            <span className="text-[16px] leading-[16px]">{p.intPart}</span>
-                            <span className="text-[10px] leading-[12px] mt-[1px]">{p.decPart}</span>
+                            <span className="text-[10px] leading-[12px] mt-[1px]">
+                              $
+                            </span>
+                            <span className="text-[16px] leading-[16px]">
+                              {p.intPart}
+                            </span>
+                            <span className="text-[10px] leading-[12px] mt-[1px]">
+                              {p.decPart}
+                            </span>
                           </div>
                           {item.originalPrice && (
                             <span className="text-[10px] leading-[12px] text-[#969696] line-through">
@@ -231,7 +247,7 @@ export const RefundSuccessPage: React.FC = () => {
       </section>
 
       {/* Refund Details Breakdown Card */}
-      <section className="bg-card rounded-lg-token px-[16px] py-[12px] flex flex-col gap-[10px]">
+      <section className="bg-card rounded-card px-[16px] py-[12px] flex flex-col gap-[10px]">
         <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
           {t('Refund details')}
         </h2>
@@ -262,14 +278,18 @@ export const RefundSuccessPage: React.FC = () => {
           </span>
           <div className="flex items-start font-bold font-price text-price leading-none tabular-nums">
             <span className="text-[14px] leading-[18px]">$</span>
-            <span className="text-[18px] leading-[20px]">{totalParts.intPart}</span>
-            <span className="text-[12px] leading-[16px]">{totalParts.decPart}</span>
+            <span className="text-[18px] leading-[20px]">
+              {totalParts.intPart}
+            </span>
+            <span className="text-[12px] leading-[16px]">
+              {totalParts.decPart}
+            </span>
           </div>
         </div>
       </section>
 
       {/* Returned Discounts Card */}
-      <section className="bg-card rounded-lg-token px-[16px] py-[12px] flex flex-col gap-[10px]">
+      <section className="bg-card rounded-card px-[16px] py-[12px] flex flex-col gap-[10px]">
         <h2 className="text-[16px] leading-[24px] font-bold font-heading text-heading">
           {t('Returned discounts')}
         </h2>
@@ -284,29 +304,21 @@ export const RefundSuccessPage: React.FC = () => {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-[#6B6B6B]">{t('Storewide')}</span>
-            <span className="text-[#1A1A1A]">{t('Not returned with partial refund')}</span>
+            <span className="text-[#1A1A1A]">
+              {t('Not returned with partial refund')}
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Case Metadata Card */}
-      <section className="bg-card rounded-lg-token px-[16px] py-[12px]">
-        <div className="px-[8px] flex flex-col gap-[6px] text-[12px] leading-[16px] font-semibold">
+      {/* Case Metadata Card — Concise 2 rows: Reason & Case number */}
+      <section className="bg-card rounded-card px-[16px] py-[12px]">
+        <div className="px-[8px] flex flex-col gap-[8px] text-[12px] leading-[16px] font-semibold">
           <div className="flex items-center justify-between gap-[12px]">
             <span className="text-[#6B6B6B] shrink-0">{t('Reason')}</span>
-            <span className="text-[#1A1A1A] text-right">{t(record.reasonSummary)}</span>
-          </div>
-          {record.issueDetails && (
-            <div className="flex items-start justify-between gap-[12px]">
-              <span className="text-[#6B6B6B] shrink-0">{t('Issue details')}</span>
-              <span className="text-[#1A1A1A] text-right font-normal">
-                {t(record.issueDetails)}
-              </span>
-            </div>
-          )}
-          <div className="flex items-center justify-between gap-[12px]">
-            <span className="text-[#6B6B6B] shrink-0">{t('Order number')}</span>
-            <span className="text-[#1A1A1A] tabular-nums">{record.orderId}</span>
+            <span className="text-[#1A1A1A] text-right">
+              {t(record.reasonSummary)}
+            </span>
           </div>
           <div className="flex items-center justify-between gap-[12px]">
             <span className="text-[#6B6B6B] shrink-0">{t('Case number')}</span>
@@ -315,12 +327,16 @@ export const RefundSuccessPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Fixed Bottom Action Bar */}
-      <div className="app-fixed-bar bottom-0 z-30 bg-card shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[16px] pb-[max(16px,env(safe-area-inset-bottom))]">
+      {/* Fixed Bottom Action Bar (`h-[48px] text-[16px] font-bold` on MP) */}
+      <div className="app-fixed-bar bottom-0 z-30 bg-card shadow-[0_-2px_6px_rgba(0,0,0,0.08)] px-[12px] pt-[12px] pb-[max(14px,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={() => setSupportOpen(true)}
-          className="w-full h-[38px] rounded-btn bg-brand text-on-brand text-[13px] leading-[18px] font-semibold flex items-center justify-center active:opacity-90"
+          className={`w-full rounded-btn bg-brand text-on-brand flex items-center justify-center active:opacity-90 transition-opacity ${
+            isMp
+              ? 'h-[48px] text-[16px] leading-[24px] font-bold'
+              : 'h-[38px] text-[13px] leading-[18px] font-semibold'
+          }`}
         >
           {t('Contact support')}
         </button>
