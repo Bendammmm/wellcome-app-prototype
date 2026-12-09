@@ -71,10 +71,13 @@ const VALID_ROUTE_PAGES = new Set<RoutePage>([
   'refund-success',
   'feedback',
   'pre-order',
+  'recipes-list',
+  'recipes-detail',
 ]);
 
 const VALID_SEED_PRESETS = new Set<SeedPresetId>([
   'default',
+  'demo-cart',
   'fresh-guest',
   'smart-tips-near-free',
   'aftersales-ready',
@@ -110,6 +113,8 @@ const PAGE_LABELS: Record<RoutePage, { en: string; tc: string }> = {
   'refund-success': { en: 'Refund Details', tc: '退款詳情' },
   feedback: { en: 'Feedback', tc: '訂單評價' },
   'pre-order': { en: 'Pre-Order', tc: '新鮮預訂' },
+  'recipes-list': { en: 'Recipes', tc: '精選食譜' },
+  'recipes-detail': { en: 'Recipe Detail', tc: '食譜詳情' },
 };
 
 const LOCKED_BRAND = (
