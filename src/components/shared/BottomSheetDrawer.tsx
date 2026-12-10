@@ -135,9 +135,9 @@ export const BottomSheetDrawer: React.FC<BottomSheetDrawerProps> = ({
               onClick={onClose}
               className="w-[36px] h-[36px] flex items-center justify-center rounded-sm-token shrink-0 text-[var(--color-icon-primary)] active:bg-black/5"
             >
-              <BrandIcon name="close" size={20} />
+              <BrandIcon name="close" size={24} />
             </button>
-            <h3 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading truncate">
+            <h3 className="flex-1 text-center text-[16px] leading-[24px] font-bold app-nav-title text-heading truncate">
               {title}
             </h3>
             <div className="w-[36px] h-[36px] shrink-0" aria-hidden="true" />

@@ -190,7 +190,7 @@ export const OrderDetailPage: React.FC = () => {
             >
               <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
             </button>
-            <h1 className="text-[16px] font-bold font-heading text-heading">
+            <h1 className="text-[16px] font-bold app-nav-title text-heading">
               {t('Order Details')}
             </h1>
             <div className="w-[32px]" />
@@ -315,11 +315,11 @@ export const OrderDetailPage: React.FC = () => {
                 scrolled ? 'bg-transparent' : 'bg-white/95 shadow-sm'
               }`}
             >
-              <BrandIcon name="chevron-left" size={22} color="#1A1A1A" />
+              <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
             </button>
 
             <span
-              className={`flex-1 text-center text-[15px] leading-[20px] font-bold font-heading text-heading truncate transition-opacity duration-200 ${
+              className={`flex-1 text-center text-[15px] leading-[20px] font-bold app-nav-title text-heading truncate transition-opacity duration-200 ${
                 scrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
@@ -334,7 +334,7 @@ export const OrderDetailPage: React.FC = () => {
                 scrolled ? 'bg-transparent' : 'bg-white/95 shadow-sm'
               }`}
             >
-              <BrandIcon name="help-agent" size={20} color="#1A1A1A" />
+              <BrandIcon name="help-agent" size={24} color="#1A1A1A" />
             </button>
           </header>
 
@@ -402,7 +402,7 @@ export const OrderDetailPage: React.FC = () => {
             </button>
 
             <span
-              className={`flex-1 text-center text-[15px] leading-[20px] font-bold font-heading text-heading truncate transition-opacity ${
+              className={`flex-1 text-center text-[15px] leading-[20px] font-bold app-nav-title text-heading truncate transition-opacity ${
                 scrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
@@ -415,7 +415,7 @@ export const OrderDetailPage: React.FC = () => {
               aria-label={t('Contact Us')}
               className="w-[36px] h-[36px] flex items-center justify-center rounded-full active:bg-black/5 shrink-0"
             >
-              <BrandIcon name="help-agent" size={22} color="#1A1A1A" />
+              <BrandIcon name="help-agent" size={24} color="#1A1A1A" />
             </button>
           </div>
         </header>

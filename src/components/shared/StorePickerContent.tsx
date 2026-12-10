@@ -25,6 +25,10 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
   fillHeight = false,
 }) => {
   const showToast = useAppStore((s) => s.showToast);
+  const navigate = useAppStore((s) => s.navigate);
+  const selectedAddressId = useAppStore((s) => s.selectedAddressId);
+  const setFulfillment = useAppStore((s) => s.setFulfillment);
+  const closeFulfillmentSheet = useAppStore((s) => s.closeFulfillmentSheet);
   const { brand, lang } = useEffectiveViewport();
   const isMp = brand === 'mp';
   const isTc = lang === 'tc';
@@ -244,7 +248,7 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
             <div
               key={store.id}
               onClick={() => onSelectStore(store.id)}
-              className="rounded-lg-token p-3.5 border transition-colors cursor-pointer flex items-center gap-3 bg-[#FFFFFF]"
+              className="rounded-lg-token p-3.5 border transition-colors cursor-pointer flex items-start gap-3 bg-[#FFFFFF]"
               style={{
                 borderColor: active
                   ? 'var(--color-brand-primary)'
@@ -252,22 +256,24 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
                 backgroundColor: '#FFFFFF',
               }}
             >
-              <BrandIcon
-                name={active ? 'radio-checked' : 'radio-blank'}
-                size={22}
-                color={
-                  active
-                    ? 'var(--color-brand-primary)'
-                    : 'var(--color-icon-placeholder)'
-                }
-              />
+              <div className="pt-[1px] shrink-0">
+                <BrandIcon
+                  name={active ? 'radio-checked' : 'radio-blank'}
+                  size={22}
+                  color={
+                    active
+                      ? 'var(--color-brand-primary)'
+                      : 'var(--color-icon-placeholder)'
+                  }
+                />
+              </div>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[16px] leading-[24px] font-bold font-heading text-[var(--color-text-primary)] truncate">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[16px] leading-[24px] font-bold font-heading text-[var(--color-text-primary)] line-clamp-2">
                     {tc(store.name, isTc)}
                   </p>
-                  <span className="text-[12px] text-[var(--color-text-placeholder)] shrink-0">
+                  <span className="text-[12px] text-[var(--color-text-placeholder)] shrink-0 pt-[3px]">
                     {tc(store.distance, isTc)}
                   </span>
                 </div>
@@ -276,11 +282,20 @@ export const StorePickerContent: React.FC<StorePickerContentProps> = ({
                 </p>
               </div>
 
-              <BrandIcon
-                name="chevron-right"
-                size={16}
-                className="text-[var(--color-icon-secondary)] opacity-65"
-              />
+              <button
+                type="button"
+                aria-label="Open store details"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectStore(store.id);
+                  setFulfillment('click_and_collect', selectedAddressId, store.id);
+                  closeFulfillmentSheet();
+                  navigate('in-store');
+                }}
+                className="w-[32px] h-[32px] -mr-1.5 flex items-center justify-center shrink-0 text-[var(--color-icon-secondary)] opacity-65 active:opacity-100"
+              >
+                <BrandIcon name="chevron-right" size={16} />
+              </button>
             </div>
           );
         })}

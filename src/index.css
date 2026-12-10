@@ -12,7 +12,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: none;
   }
 
   * {
@@ -123,10 +122,15 @@
 /* ==========================================================================
    Token-Driven Typography & Layout Rules (Clean Cascade — Zero !important)
    ========================================================================== */
-[data-brand='mp'] h1,
+[data-brand='mp'] h1:not(header h1):not(.app-nav-title),
 [data-brand='mp'] h2,
-[data-brand='mp'] h3 {
+[data-brand='mp'] h3:not(.app-nav-title) {
   font-family: var(--font-heading);
+}
+
+[data-brand='mp'] header h1,
+[data-brand='mp'] .app-nav-title {
+  font-family: var(--font-sans);
 }
 
 [data-brand='mp'][data-variant='proposal'] section h2:not(.text-white),

@@ -105,7 +105,7 @@ export const FulfillmentSheet: React.FC = () => {
                 <div
                   key={addr.id}
                   onClick={() => setDraftAddressId(addr.id)}
-                  className="rounded-lg-token p-3.5 border transition-colors cursor-pointer flex items-center gap-3 bg-[#FFFFFF]"
+                  className="rounded-lg-token p-3.5 border transition-colors cursor-pointer flex items-start gap-3 bg-[#FFFFFF]"
                   style={{
                     borderColor: active
                       ? 'var(--color-brand-primary)'
@@ -113,21 +113,23 @@ export const FulfillmentSheet: React.FC = () => {
                     backgroundColor: '#FFFFFF',
                   }}
                 >
-                  <BrandIcon
-                    name={active ? 'radio-checked' : 'radio-blank'}
-                    size={22}
-                    color={
-                      active
-                        ? 'var(--color-brand-primary)'
-                        : 'var(--color-icon-placeholder)'
-                    }
-                  />
+                  <div className="pt-[1px] shrink-0">
+                    <BrandIcon
+                      name={active ? 'radio-checked' : 'radio-blank'}
+                      size={22}
+                      color={
+                        active
+                          ? 'var(--color-brand-primary)'
+                          : 'var(--color-icon-placeholder)'
+                      }
+                    />
+                  </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-start gap-1.5">
                       {addr.tag && (
                         <span
-                          className="text-[10px] font-semibold border rounded-sm-token px-1.5 py-[0.5px] leading-[14px] shrink-0"
+                          className="mt-[3px] text-[10px] font-semibold border rounded-sm-token px-1.5 py-[0.5px] leading-[14px] shrink-0"
                           style={{
                             color: 'var(--color-brand-primary)',
                             borderColor: 'var(--color-brand-primary)',
@@ -137,7 +139,7 @@ export const FulfillmentSheet: React.FC = () => {
                           {tc(addr.tag, isTc)}
                         </span>
                       )}
-                      <p className="text-[16px] leading-[24px] font-bold font-heading text-[var(--color-text-primary)] truncate">
+                      <p className="text-[16px] leading-[24px] font-bold text-[var(--color-text-primary)] line-clamp-2">
                         {tc(addr.title, isTc)}
                       </p>
                     </div>

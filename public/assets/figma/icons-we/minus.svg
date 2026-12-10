@@ -1,5 +1,3 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="frame">
-<path id="icon" d="M13 7.33301C13.3682 7.33301 13.667 7.63181 13.667 8C13.667 8.36819 13.3682 8.66699 13 8.66699H3C2.63181 8.66699 2.33301 8.36819 2.33301 8C2.33301 7.63181 2.63181 7.33301 3 7.33301H13Z" fill="#1A1A1A"/>
-</g>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path transform="translate(3.5 11)" fill-rule="nonzero" clip-rule="nonzero" d="M 16 0 C 16.552285194396973 0 17 0.44771522283554077 17 1 C 17 1.5522847771644592 16.552285194396973 2 16 2 L 1 2 C 0.44771522283554077 2 0 1.5522847771644592 0 1 C 0 0.44771522283554077 0.44771522283554077 0 1 0 L 16 0 Z" fill="#1A1A1A"/>
 </svg>

@@ -331,7 +331,7 @@ export const MyCardPage: React.FC = () => {
             />
           </button>
 
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-heading font-heading truncate">
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold text-heading app-nav-title truncate">
             {isTc ? '我的銀行卡' : 'My Card'}
           </h1>
 

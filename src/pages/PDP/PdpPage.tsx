@@ -224,7 +224,7 @@ export const PdpPage: React.FC = () => {
           aria-label={i18n('Back')}
           className="w-[36px] h-[36px] rounded-full bg-[#F7F7F7]/90 backdrop-blur-xs shadow-xs flex items-center justify-center active:scale-95"
         >
-          <BrandIcon name="chevron-left" size={26} color="#1A1A1A" />
+          <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
         </button>
         <div className="flex items-center gap-2">
           <button
@@ -233,7 +233,7 @@ export const PdpPage: React.FC = () => {
             aria-label={i18n('Share')}
             className="w-[36px] h-[36px] rounded-full bg-[#F7F7F7]/90 backdrop-blur-xs shadow-xs flex items-center justify-center active:scale-95"
           >
-            <BrandIcon name="share" size={22} color="#1A1A1A" />
+            <BrandIcon name="share" size={24} color="#1A1A1A" />
           </button>
           <button
             type="button"
@@ -243,7 +243,7 @@ export const PdpPage: React.FC = () => {
           >
             <BrandIcon
               name={isWishlisted ? 'heart-solid' : 'heart-outline'}
-              size={22}
+              size={24}
               color={isWishlisted ? 'var(--color-brand-primary)' : '#1A1A1A'}
             />
           </button>
@@ -266,7 +266,7 @@ export const PdpPage: React.FC = () => {
               aria-label={i18n('Back')}
               className="w-[36px] h-[36px] flex items-center justify-center shrink-0"
             >
-              <BrandIcon name="chevron-left" size={26} color="#1A1A1A" />
+              <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
             </button>
             <div className="w-[36px] h-[36px] shrink-0" aria-hidden="true" />
           </div>
@@ -293,7 +293,7 @@ export const PdpPage: React.FC = () => {
               aria-label={i18n('Share')}
               className="w-[36px] h-[36px] flex items-center justify-center shrink-0"
             >
-              <BrandIcon name="share" size={22} color="#1A1A1A" />
+              <BrandIcon name="share" size={24} color="#1A1A1A" />
             </button>
             <button
               type="button"
@@ -303,7 +303,7 @@ export const PdpPage: React.FC = () => {
             >
               <BrandIcon
                 name={isWishlisted ? 'heart-solid' : 'heart-outline'}
-                size={22}
+                size={24}
                 color={isWishlisted ? 'var(--color-brand-primary)' : '#1A1A1A'}
               />
             </button>

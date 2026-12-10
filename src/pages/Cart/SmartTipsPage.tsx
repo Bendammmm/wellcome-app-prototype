@@ -166,13 +166,13 @@ export const SmartTipsPage: React.FC = () => {
           >
             <BrandIcon
               name="chevron-left"
-              size={28}
+              size={24}
               color="var(--color-icon-primary)"
             />
           </button>
 
           <h1
-            className="text-[16px] leading-[24px] font-bold truncate"
+            className="text-[16px] leading-[24px] font-bold app-nav-title truncate"
             style={{
               color: '#1A1A1A',
               fontFamily: 'var(--font-sans)',

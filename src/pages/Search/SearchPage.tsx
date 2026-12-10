@@ -107,7 +107,7 @@ export const SearchPage: React.FC = () => {
             aria-label={tc('Back', isTc)}
             className="w-[36px] h-[40px] flex items-center justify-center shrink-0"
           >
-            <BrandIcon name="chevron-left" size={28} color="#1A1A1A" />
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
 
           <div className="flex-1 h-[36px] bg-white border border-default rounded-input flex items-center overflow-hidden min-w-0">

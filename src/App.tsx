@@ -40,6 +40,7 @@ import {
 import { useAppStore } from './store/useAppStore';
 import { getThemeTokens } from './theme/themeConfig';
 import { setUrlViewFlags, useUrlViewFlags } from './router/useUrlSync';
+import { useIosElasticScroll } from './hooks/useIosElasticScroll';
 
 function renderPage(page: RoutePage, isMp: boolean): React.ReactNode {
   switch (page) {
@@ -133,6 +134,8 @@ export const App: React.FC = () => {
   const [compareAxis, setCompareAxis] = useState<CompareAxis>('variant');
   const [syncScroll, setSyncScroll] = useState<boolean>(true);
   const [isDesktop, setIsDesktop] = useState<boolean>(getIsDesktopViewport);
+
+  useIosElasticScroll();
 
   // Sync dock initial/popstate visibility with ?clean=1 URL flag
   useEffect(() => {

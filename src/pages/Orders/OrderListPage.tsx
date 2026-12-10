@@ -130,7 +130,7 @@ export const OrderListPage: React.FC = () => {
             aria-label="Support"
             className="w-[32px] h-[32px] flex items-center justify-center shrink-0"
           >
-            <BrandIcon name="help-agent" size={22} color="#1A1A1A" />
+            <BrandIcon name="help-agent" size={24} color="#1A1A1A" />
           </button>
         </div>
       </header>

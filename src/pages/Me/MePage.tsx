@@ -136,7 +136,7 @@ export const MePage: React.FC = () => {
       <header className="sticky top-0 z-30 bg-canvas pt-[env(safe-area-inset-top)]" style={{ backgroundColor: 'var(--color-surface-canvas)' }}>
         <div className="h-[48px] px-[12px] flex items-center justify-between">
           <div className="w-[36px]" />
-          <h1 className="text-[16px] leading-[24px] font-bold text-heading font-heading">
+          <h1 className="text-[16px] leading-[24px] font-bold text-heading app-nav-title">
             {t('Me')}
           </h1>
           <button

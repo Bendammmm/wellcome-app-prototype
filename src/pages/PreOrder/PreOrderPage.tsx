@@ -326,7 +326,7 @@ export const PreOrderPage: React.FC = () => {
         aria-label={t('Back')}
         className="w-[36px] h-[36px] -ml-[4px] flex items-center justify-center shrink-0 active:opacity-70"
       >
-        <BrandIcon name="chevron-left" size={26} color="#1A1A1A" />
+        <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
       </button>
 
       <div className="flex-1 min-w-0 flex flex-col justify-center">

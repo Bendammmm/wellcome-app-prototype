@@ -431,7 +431,7 @@ export const InStorePage: React.FC = () => {
             onClick={goBack}
             className="w-[36px] h-[36px] rounded-full bg-white/95 shadow-[0_2px_8px_rgba(0,0,0,0.12)] flex items-center justify-center active:scale-95 transition-transform"
           >
-            <BrandIcon name="chevron-left" size={20} color="#1A1A1A" />
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
           <button
             type="button"
@@ -445,7 +445,7 @@ export const InStorePage: React.FC = () => {
             }
             className="w-[36px] h-[36px] rounded-full bg-white/95 shadow-[0_2px_8px_rgba(0,0,0,0.12)] flex items-center justify-center active:scale-95 transition-transform"
           >
-            <BrandIcon name="share" size={18} color="#1A1A1A" />
+            <BrandIcon name="share" size={24} color="#1A1A1A" />
           </button>
         </div>
       </div>

@@ -497,7 +497,7 @@ export const CartPage: React.FC = () => {
             aria-label={i18n('Back')}
             className="w-[36px] h-[36px] -ml-[6px] flex items-center justify-center shrink-0"
           >
-            <BrandIcon name="chevron-left" size={28} color="#1A1A1A" />
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
 
           <div className="flex-1 min-w-0 flex items-center justify-start">
@@ -536,9 +536,9 @@ export const CartPage: React.FC = () => {
             className="w-[36px] h-[36px] -mr-[4px] flex items-center justify-center shrink-0 disabled:opacity-40"
           >
             {isEditMode && !isEmptyCart ? (
-              <BrandIcon name="check" size={20} color="#1A1A1A" />
+              <BrandIcon name="check" size={24} color="#1A1A1A" />
             ) : (
-              <BrandIcon name="edit" size={22} color="#1A1A1A" />
+              <BrandIcon name="edit" size={24} color="#1A1A1A" />
             )}
           </button>
         </div>

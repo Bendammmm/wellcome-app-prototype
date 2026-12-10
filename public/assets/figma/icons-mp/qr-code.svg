@@ -1,6 +1,12 @@
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="3.75" y="3.75" width="6.25" height="6.25" stroke="#1C2530" stroke-width="1.5"/>
-  <rect x="14" y="3.75" width="6.25" height="6.25" stroke="#1C2530" stroke-width="1.5"/>
-  <rect x="3.75" y="14" width="6.25" height="6.25" stroke="#1C2530" stroke-width="1.5"/>
-  <path d="M14 14H16.75V16.75M20.25 14V17M14 20.25H17.5M19.5 20.25H20.5" stroke="#1C2530" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path transform="translate(2.85 2.85)" fill-rule="nonzero" clip-rule="nonzero" d="M 1.5 16.7998046875 L 5.2998046875 16.7998046875 L 5.2998046875 18.2998046875 L 0 18.2998046875 L 0 13 L 1.5 13 L 1.5 16.7998046875 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="nonzero" clip-rule="nonzero" d="M 18.2998046875 18.2998046875 L 13 18.2998046875 L 13 16.7998046875 L 16.7998046875 16.7998046875 L 16.7998046875 13 L 18.2998046875 13 L 18.2998046875 18.2998046875 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="evenodd" clip-rule="evenodd" d="M 8.5 14.7001953125 L 3.599609375 14.7001953125 L 3.599609375 9.7998046875 L 8.5 9.7998046875 L 8.5 14.7001953125 Z M 5.099609375 13.2001953125 L 7 13.2001953125 L 7 11.2998046875 L 5.099609375 11.2998046875 L 5.099609375 13.2001953125 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="nonzero" clip-rule="nonzero" d="M 14.4501953125 14.4501953125 L 12.9501953125 14.4501953125 L 12.9501953125 12.9501953125 L 14.4501953125 12.9501953125 L 14.4501953125 14.4501953125 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="nonzero" clip-rule="nonzero" d="M 11.849609375 11.849609375 L 10.349609375 11.849609375 L 10.349609375 10.349609375 L 11.849609375 10.349609375 L 11.849609375 11.849609375 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="nonzero" clip-rule="nonzero" d="M 14.4501953125 10.349609375 L 14.4501953125 11.849609375 L 12.9501953125 11.849609375 L 12.9501953125 10.349609375 L 14.4501953125 10.349609375 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="evenodd" clip-rule="evenodd" d="M 8.5 8.5 L 3.599609375 8.5 L 3.599609375 3.599609375 L 8.5 3.599609375 L 8.5 8.5 Z M 5.099609375 7 L 7 7 L 7 5.099609375 L 5.099609375 5.099609375 L 5.099609375 7 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="evenodd" clip-rule="evenodd" d="M 14.7001953125 8.5 L 9.7998046875 8.5 L 9.7998046875 3.599609375 L 14.7001953125 3.599609375 L 14.7001953125 8.5 Z M 11.2998046875 7 L 13.2001953125 7 L 13.2001953125 5.099609375 L 11.2998046875 5.099609375 L 11.2998046875 7 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="nonzero" clip-rule="nonzero" d="M 5.2998046875 1.5 L 1.5 1.5 L 1.5 5.2998046875 L 0 5.2998046875 L 0 0 L 5.2998046875 0 L 5.2998046875 1.5 Z" fill="#1A1A1A"/>
+  <path transform="translate(2.85 2.85)" fill-rule="nonzero" clip-rule="nonzero" d="M 18.2998046875 5.2998046875 L 16.7998046875 5.2998046875 L 16.7998046875 1.5 L 13 1.5 L 13 0 L 18.2998046875 0 L 18.2998046875 5.2998046875 Z" fill="#1A1A1A"/>
 </svg>

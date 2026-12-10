@@ -209,7 +209,7 @@ export const RefundRequestPage: React.FC = () => {
           >
             <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading">
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold app-nav-title text-heading">
             {t('Request Refund')}
           </h1>
           <div className="w-[36px] h-[36px] shrink-0" />

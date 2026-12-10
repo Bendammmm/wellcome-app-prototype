@@ -258,7 +258,7 @@ export const FeedbackPage: React.FC = () => {
             >
               <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
             </button>
-            <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading pr-[32px]">
+            <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold app-nav-title text-heading pr-[32px]">
               {t('Feedback')}
             </h1>
           </div>
@@ -303,7 +303,7 @@ export const FeedbackPage: React.FC = () => {
           >
             <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading pr-[32px]">
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold app-nav-title text-heading pr-[32px]">
             {t('Feedback')}
           </h1>
         </div>
