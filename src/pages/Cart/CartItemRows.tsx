@@ -309,21 +309,20 @@ export const CartLineRow: React.FC<CartLineRowProps> = ({
 
 interface CartUnavailableSectionProps {
   items: UnavailableDemoItem[];
-  onClear: () => void;
+  onClear?: () => void;
   isMp: boolean;
   isTc: boolean;
 }
 
 /**
  * 1:1 Figma `8938:225156` (`Card — Unavailable items`):
- * - Fixed horizontal side-by-side layout (no expand/collapse toggle):
+ * - Fixed horizontal side-by-side layout (no expand/collapse toggle, no Clear action, no row divider):
  *   1. `20x20` disabled circle (`border-[1.5px] border-[#D6D6D6] bg-white`)
  *   2. `76x76` sold-out thumbnail with centered `Out of stock` dark pill
  *   3. Always-visible `Related Products >` card with 3 pure-white square product tiles (no price / `+` button)
  */
 export const CartUnavailableSection: React.FC<CartUnavailableSectionProps> = ({
   items,
-  onClear,
   isMp,
   isTc,
 }) => {
@@ -332,24 +331,20 @@ export const CartUnavailableSection: React.FC<CartUnavailableSectionProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <section className="bg-card rounded-card p-[12px]">
-      <div className="flex items-center justify-between gap-[8px] mb-[8px]">
-        <h3 className="text-[15px] leading-[22px] font-bold text-heading">
+    <section
+      className={`bg-card ${
+        isMp ? 'px-[16px] py-[12px] rounded-none' : 'p-[12px] rounded-[12px]'
+      }`}
+    >
+      <div className="mb-[10px]">
+        <h3 className="text-[15px] leading-[22px] font-bold text-heading font-heading">
           {isTc ? '失效商品' : 'Unavailable items'}
         </h3>
-        <button
-          type="button"
-          onClick={onClear}
-          className="text-[12px] leading-[16px] font-medium active:opacity-75 transition-opacity"
-          style={{ color: 'var(--color-brand-primary)' }}
-        >
-          {isTc ? '清空失效商品' : 'Clear unavailable'}
-        </button>
       </div>
 
-      <div className={isMp ? 'divide-y divide-[#F0EFEA]' : 'divide-y divide-[#F2F2F2]'}>
+      <div className="flex flex-col gap-[12px]">
         {items.map((item) => (
-          <div key={item.id} className="flex items-center gap-[12px] py-[8px] first:pt-0 last:pb-0">
+          <div key={item.id} className="flex items-center gap-[12px]">
             {/* 1. 20x20 Disabled Circle */}
             <span
               aria-disabled="true"

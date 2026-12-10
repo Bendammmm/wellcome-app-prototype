@@ -792,10 +792,8 @@ export const CartPage: React.FC = () => {
               {appliedPromoCode ? (
                 <div className="space-y-[8px]">
                   <div
-                    className={`h-[40px] px-[12px] flex items-center justify-between gap-[8px] ${
-                      t.isMp
-                        ? 'bg-[#F7F5F0] rounded-none'
-                        : 'bg-[#F7F7F7] rounded-[6px]'
+                    className={`h-[40px] px-[12px] flex items-center justify-between gap-[8px] bg-white border border-[#E0E0E0] ${
+                      t.isMp ? 'rounded-none' : 'rounded-[8px]'
                     }`}
                   >
                     <span className="flex-1 min-w-0 text-[13px] leading-[18px] text-[#1A1A1A] truncate">
@@ -825,10 +823,8 @@ export const CartPage: React.FC = () => {
                 </div>
               ) : (
                 <div
-                  className={`h-[40px] px-[12px] flex items-center justify-between gap-[8px] ${
-                    t.isMp
-                      ? 'bg-[#F7F5F0] rounded-none'
-                      : 'bg-[#F7F7F7] rounded-[6px]'
+                  className={`h-[40px] px-[12px] flex items-center justify-between gap-[8px] bg-white border border-[#E0E0E0] ${
+                    t.isMp ? 'rounded-none' : 'rounded-[8px]'
                   }`}
                 >
                   <input
