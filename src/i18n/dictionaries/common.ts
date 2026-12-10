@@ -185,4 +185,20 @@ export const COMMON_TC: Record<string, string> = {
   'Japanese Shine Muscat Grapes 1PK': '日本香印青提子 1盒',
   'Tao Ti Fresh Soya Milk 6 x 250ML': '道地生豆乳 6 × 250毫升',
   'Golden Elephant Premium Jasmine Rice 8KG': '金象牌頂上茉莉香米 8公斤',
+
+  // MP Home v2 Curated Products & UI Copy (TASK-28)
+  'My lists': '我的清單',
+  'Healthy Food & Lifestyle': '天然健康有機生活',
+  "This week's new arrivals": '本週殿堂級新品',
+  'Premium Wagyu for Everyday Moments.': '每日臻享 A5 頂級和牛',
+  'RYUSEI Nagomi Karakuchi Kimoto Tokubetsu Junmai (720mL)': '龍勢 和み辛口 生酛特別純米酒 (720毫升)',
+  'MIZKAN Yuzu Citrus Vinegar Seasoning 360ml': '味滋康 柚子醋調味汁 360毫升',
+  'ARATAKI Manuka Honey - UMF15+ 500g': 'ARATAKI 紐西蘭麥蘆卡蜂蜜 UMF15+ 500克',
+  'AULTMORE 12 Year Old Single Malt Whisky (700mL)': 'AULTMORE 12年斯佩塞單一麥芽威士忌 (700毫升)',
+  "ARDBEG Anthology 3rd Edition The Beithir's Tale 15YO (700mL)": 'ARDBEG Anthology 15年單一麥芽威士忌 (700毫升)',
+  'SILK Dairy-Free Soymilk Yogurt Alternative - Blueberry (150g)': 'SILK 純素豆乳藍莓乳酪 (150克)',
+  'Peppercorn 6 Pack Extra Lean Beef Burgers 500g': 'Peppercorn 特瘦澳洲牛肉漢堡扒 6片裝 (500克)',
+  'RUINART Blanc de Blancs NV 750mL': 'RUINART 白中白香檳 NV 750毫升',
+  'Japan Nagano Iwashita Shine Muscat Grape (600g)': '日本長野岩下香印青提子 (600克)',
+  'Australian Super Jumbo Blueberry (200g)': '澳洲特大藍莓 (200克)',
 };

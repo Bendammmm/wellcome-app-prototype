@@ -1253,6 +1253,208 @@ export const PRODUCTS: Product[] = [
       brandCategories: ['Golden Elephant', 'Rice, Oil & Noodles'],
     },
   },
+  // MP v2 Curated Products (TASK-28)
+  {
+    id: 'ryusei-junmai-sake',
+    name: 'RYUSEI Nagomi Karakuchi Kimoto Tokubetsu Junmai (720mL)',
+    nameTc: '龍勢 和み辛口 生酛特別純米酒 (720毫升)',
+    shortSpec: '720ML',
+    description:
+      'Brewed using the traditional Kimoto method in Hiroshima, offering crisp umami depth, dry finish, and clean acidity.',
+    descriptionTc:
+      '採用廣島傳統生酛釀造法，酒體醇厚帶鮮味，收結俐落辛口，配搭海鮮或刺身一流。',
+    image: '/assets/figma/mp-v2/prod-ryusei-sake.png',
+    price: 180.0,
+    soldText: '2k sold',
+    soldCount: 2000,
+    category: 'Wine & Spirits',
+    searchTags: ['Beer & Wine', 'Sake', 'Japanese Sake', 'Ryusei'],
+    specs: {
+      size: '720ML',
+      storage: 'Chilled / Cool Dark Place',
+      origin: 'Japan',
+      brandCategories: ['Beer & Wine', 'Japanese Sake'],
+    },
+  },
+  {
+    id: 'mizkan-yuzu-vinegar',
+    name: 'MIZKAN Yuzu Citrus Vinegar Seasoning 360ml',
+    nameTc: '味滋康 柚子醋調味汁 360毫升',
+    shortSpec: '360ML',
+    description:
+      'Aromatic Japanese yuzu citrus blended with brewed soy sauce and vinegar for hotpot dipping, salads, and grilled meats.',
+    descriptionTc:
+      '嚴選日本清新柚子汁配搭釀造醬油及米醋，酸香開胃，適合火鍋蘸醬、沙律及日式料理。',
+    image: '/assets/figma/mp-v2/prod-mizkan-yuzu.png',
+    price: 58.0,
+    soldText: '1.2k sold',
+    soldCount: 1200,
+    category: 'Noodles & Pantry',
+    searchTags: ['Condiments', 'Vinegar', 'Yuzu', 'Mizkan', 'Japanese'],
+    specs: {
+      size: '360ML',
+      storage: 'Ambient (Refrigerate after opening)',
+      origin: 'Japan',
+      brandCategories: ['Condiments', 'Japanese Pantry'],
+    },
+  },
+  {
+    id: 'arataki-manuka-honey',
+    name: 'ARATAKI Manuka Honey - UMF15+ 500g',
+    nameTc: 'ARATAKI 紐西蘭麥蘆卡蜂蜜 UMF15+ 500克',
+    shortSpec: '500G',
+    description:
+      'Authentic New Zealand UMF 15+ certified Manuka honey with rich herbal notes and natural antibacterial properties.',
+    descriptionTc:
+      '紐西蘭原裝進口 UMF 15+ 認證麥蘆卡蜂蜜，口感濃郁綿密，天然潤喉保健佳品。',
+    image: '/assets/figma/mp-v2/prod-arataki-manuka.png',
+    price: 309.0,
+    soldText: '5k sold',
+    soldCount: 5000,
+    category: 'Noodles & Pantry',
+    searchTags: ['Pantry', 'Honey', 'Manuka', 'New Zealand', 'Healthy'],
+    specs: {
+      size: '500G',
+      storage: 'Ambient',
+      origin: 'New Zealand',
+      brandCategories: ['Pantry', 'Wellness'],
+    },
+  },
+  {
+    id: 'aultmore-12yo-whisky',
+    name: 'AULTMORE 12 Year Old Single Malt Whisky (700mL)',
+    nameTc: 'AULTMORE 12年斯佩塞單一麥芽威士忌 (700毫升)',
+    shortSpec: '700ML',
+    description:
+      'A refined Speyside single malt matured for 12 years with delicate notes of orchard pear, fresh grass, and creamy honey.',
+    descriptionTc:
+      '熟成 12 年的蘇格蘭斯佩塞單一麥芽威士忌，散發清雅梨香、青草氣息與絲滑蜜糖餘韻。',
+    image: '/assets/figma/mp-v2/prod-aultmore-12yo.png',
+    price: 525.0,
+    soldText: '2k sold',
+    soldCount: 2000,
+    category: 'Wine & Spirits',
+    searchTags: ['Beer & Wine', 'Whisky', 'Single Malt', 'Speyside'],
+    specs: {
+      size: '700ML',
+      storage: 'Ambient',
+      origin: 'Scotland',
+      brandCategories: ['Beer & Wine', 'Single Malt Whisky'],
+    },
+  },
+  {
+    id: 'ardbeg-anthology-15yo',
+    name: "ARDBEG Anthology 3rd Edition The Beithir's Tale 15YO (700mL)",
+    nameTc: 'ARDBEG Anthology 15年單一麥芽威士忌 (700毫升)',
+    shortSpec: '700ML',
+    description:
+      'Limited 15-year-old Islay single malt combining bold peat smoke with sweet bourbon-cask vanilla and spiced treacle.',
+    descriptionTc:
+      '艾雷島限量 15 年單一麥芽威士忌，融合標誌性泥煤煙燻風味與波本桶雲呢拿焦糖甜香。',
+    image: '/assets/figma/mp-v2/prod-ardbeg-15yo.png',
+    price: 1150.0,
+    originalPrice: 1300.0,
+    soldText: '2k sold',
+    soldCount: 2000,
+    category: 'Wine & Spirits',
+    searchTags: ['Beer & Wine', 'Whisky', 'Ardbeg', 'Islay'],
+    specs: {
+      size: '700ML',
+      storage: 'Ambient',
+      origin: 'Scotland',
+      brandCategories: ['Beer & Wine', 'Single Malt Whisky'],
+    },
+  },
+  {
+    id: 'silk-blueberry-yogurt',
+    name: 'SILK Dairy-Free Soymilk Yogurt Alternative - Blueberry (150g)',
+    nameTc: 'SILK 純素豆乳藍莓乳酪 (150克)',
+    shortSpec: '150G',
+    description:
+      'Creamy plant-based cultured soymilk yogurt swirled with real blueberry puree, dairy-free and rich in live cultures.',
+    descriptionTc:
+      '以非基因改造豆乳發酵而成的純素乳酪，拌入真實藍莓果蓉，口感細滑清新，不含乳製品。',
+    image: '/assets/figma/mp-v2/prod-silk-yogurt.png',
+    price: 38.0,
+    soldText: '2k sold',
+    soldCount: 2000,
+    category: 'Snacks & Dairy',
+    searchTags: ['Dairy & Chilled', 'Yogurt', 'Plant-based', 'Blueberry', 'Healthy'],
+    specs: {
+      size: '150G',
+      storage: 'Chilled (2°C - 6°C)',
+      origin: 'USA',
+      brandCategories: ['Dairy & Chilled', 'Plant-Based'],
+    },
+  },
+  {
+    id: 'peppercorn-beef-burgers',
+    name: 'Peppercorn 6 Pack Extra Lean Beef Burgers 500g',
+    nameTc: 'Peppercorn 特瘦澳洲牛肉漢堡扒 6片裝 (500克)',
+    shortSpec: '500G (6 Pack)',
+    description:
+      '100% Australian extra lean beef burger patties seasoned with cracked black pepper, juicy and ready to sear.',
+    descriptionTc:
+      '100% 澳洲特瘦牛肉製成，加入黑胡椒微調風味，肉汁豐盈，一盒 6 片裝適合家庭聚餐。',
+    image: '/assets/figma/mp-v2/prod-peppercorn-burgers.png',
+    price: 128.0,
+    soldText: '2k sold',
+    soldCount: 2000,
+    category: 'Meat & Seafood',
+    searchTags: ['Meat & Seafood', 'Beef', 'Burgers', 'Australian Beef'],
+    specs: {
+      size: '500G (6 Pack)',
+      storage: 'Chilled (0°C - 4°C)',
+      origin: 'Australia',
+      brandCategories: ['Meat & Seafood', 'Gourmet Burgers'],
+    },
+  },
+  {
+    id: 'ruinart-blanc-de-blancs',
+    name: 'RUINART Blanc de Blancs NV 750mL',
+    nameTc: 'RUINART 白中白香檳 NV 750毫升',
+    shortSpec: '750ML',
+    description:
+      'Crafted exclusively from 100% Chardonnay grapes, delivering luminous citrus, white peach, and mineral elegance.',
+    descriptionTc:
+      '100% 莎當妮葡萄釀造的經典白中白香檳，氣泡細膩綿密，帶有清新柑橘、白桃與礦物雅韻。',
+    image: '/assets/figma/mp-v2/prod-ruinart-blanc.png',
+    price: 660.0,
+    soldText: '2k sold',
+    soldCount: 2000,
+    category: 'Wine & Spirits',
+    searchTags: ['Beer & Wine', 'Champagne', 'Ruinart', 'Blanc de Blancs'],
+    specs: {
+      size: '750ML',
+      storage: 'Chilled / Cellar',
+      origin: 'France',
+      brandCategories: ['Beer & Wine', 'Champagne'],
+    },
+  },
+  {
+    id: 'nagano-shine-muscat-600g',
+    name: 'Japan Nagano Iwashita Shine Muscat Grape (600g)',
+    nameTc: '日本長野岩下香印青提子 (600克)',
+    shortSpec: '600G',
+    description:
+      'Crisp, seedless Japanese Shine Muscat grapes from Nagano with floral aroma and honeyed sweetness.',
+    descriptionTc:
+      '日本長野縣直送岩下香印青提子，皮薄無核、爽脆爆汁，散發清雅花香與蜜甜。',
+    image: '/assets/figma/home-v2/prod-shine-muscat.png',
+    price: 126.0,
+    originalPrice: 145.0,
+    badge: 'New',
+    soldText: '1.9k sold',
+    soldCount: 1900,
+    category: 'Fruit & Vegetable',
+    searchTags: ['Fruit', 'Grape', 'Shine Muscat', 'Japan'],
+    specs: {
+      size: '600G',
+      storage: 'Chilled (2°C - 6°C)',
+      origin: 'Japan',
+      brandCategories: ['Fresh Fruit', 'Japanese Fruit'],
+    },
+  },
 ];
 
 export const DELIVERY_ADDRESSES: DeliveryAddress[] = [
