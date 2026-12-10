@@ -25,7 +25,6 @@ import { QuantityStepper } from '../../components/shared/QuantityStepper';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
 import {
   CartLineRow,
-  CartTierGiftRow,
   CartUnavailableSection,
   INITIAL_UNAVAILABLE_ITEMS,
   type UnavailableDemoItem,
@@ -96,7 +95,6 @@ export const CartPage: React.FC = () => {
 
   const [leadTimeDrawerOpen, setLeadTimeDrawerOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
-  const [couponDrawerOpen, setCouponDrawerOpen] = useState(false);
   const [checkoutDrawerOpen, setCheckoutDrawerOpen] = useState(false);
   const [minOrderWarnOpen, setMinOrderWarnOpen] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
@@ -721,18 +719,6 @@ export const CartPage: React.FC = () => {
                 </div>
 
                 {renderEvaluatedBasketCards(mainItems, mainPricing)}
-
-                {/* Unlocked 40x40 Free Gift / Tier Reward Row */}
-                {mainPricing.meetsMinimum && (
-                  <div className={t.isMp ? 'mt-[12px]' : 'mt-[8px]'}>
-                    <CartTierGiftRow
-                      hasFreeDelivery={mainPricing.hasFreeDelivery}
-                      hasMaxReward={mainPricing.hasMaxReward}
-                      isMp={t.isMp}
-                      isTc={isTc}
-                    />
-                  </div>
-                )}
               </section>
             )}
 
@@ -799,33 +785,20 @@ export const CartPage: React.FC = () => {
                 t.isMp ? 'px-[16px] py-[12px] rounded-none' : 'p-[12px] rounded-[12px]'
               }`}
             >
-              <div className="flex items-center justify-between mb-[8px]">
-                <h3 className="text-[16px] leading-[24px] font-bold text-heading font-heading">
-                  {tc('Promo code', isTc)}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setCouponDrawerOpen(true)}
-                  className="inline-flex items-center gap-[2px] text-[12px] leading-[16px] font-medium"
-                  style={{ color: 'var(--color-brand-primary)' }}
-                >
-                  <span>
-                    {isTc
-                      ? `我的優惠券 (${coupons.filter((c) => c.claimed).length})`
-                      : `My Coupons (${coupons.filter((c) => c.claimed).length})`}
-                  </span>
-                  <BrandIcon
-                    name="chevron-right"
-                    size={14}
-                    color="var(--color-brand-primary)"
-                  />
-                </button>
-              </div>
+              <h3 className="text-[15px] leading-[22px] font-bold text-heading font-heading mb-[8px]">
+                {tc('Promo code', isTc)}
+              </h3>
 
               {appliedPromoCode ? (
                 <div className="space-y-[8px]">
-                  <div className="h-[40px] rounded-input bg-card border border-default px-[12px] flex items-center justify-between gap-[8px]">
-                    <span className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#1A1A1A] truncate">
+                  <div
+                    className={`h-[40px] px-[12px] flex items-center justify-between gap-[8px] ${
+                      t.isMp
+                        ? 'bg-[#F7F5F0] rounded-none'
+                        : 'bg-[#F7F7F7] rounded-[6px]'
+                    }`}
+                  >
+                    <span className="flex-1 min-w-0 text-[13px] leading-[18px] text-[#1A1A1A] truncate">
                       {appliedPromoCode}
                     </span>
                     <button
@@ -851,13 +824,19 @@ export const CartPage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="h-[40px] rounded-input bg-card border border-default px-[12px] flex items-center justify-between gap-[8px] focus-within:border-brand transition-colors">
+                <div
+                  className={`h-[40px] px-[12px] flex items-center justify-between gap-[8px] ${
+                    t.isMp
+                      ? 'bg-[#F7F5F0] rounded-none'
+                      : 'bg-[#F7F7F7] rounded-[6px]'
+                  }`}
+                >
                   <input
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
                     placeholder={tc('Enter payment promo code', isTc)}
-                    className="flex-1 min-w-0 text-[14px] leading-[20px] text-[#1A1A1A] placeholder:text-[#858585] bg-transparent outline-none"
+                    className="flex-1 min-w-0 text-[13px] leading-[18px] text-[#1A1A1A] placeholder:text-[#858585] bg-transparent outline-none"
                   />
                   {promoInput.length > 0 && (
                     <button
@@ -876,8 +855,8 @@ export const CartPage: React.FC = () => {
                         setPromoInput('');
                       }
                     }}
-                    className={`text-[12px] leading-[16px] font-medium shrink-0 transition-colors ${
-                      promoInput.trim() ? 'text-brand' : 'text-[#666666]'
+                    className={`text-[13px] leading-[18px] font-medium shrink-0 transition-colors ${
+                      promoInput.trim() ? 'text-brand' : 'text-[#999999]'
                     }`}
                   >
                     {tc('Apply', isTc)}
@@ -1001,7 +980,6 @@ export const CartPage: React.FC = () => {
                 availableCouponsCount={availableCouponsCount}
                 onOpenCouponDrawer={() => {
                   setBreakdownOpen(false);
-                  setCouponDrawerOpen(true);
                 }}
               />
 
@@ -1193,90 +1171,7 @@ export const CartPage: React.FC = () => {
         </div>
       </BottomSheetDrawer>
 
-      {/* Drawer 2: Coupon Wallet & Instant Claim/Apply Sheet */}
-      <BottomSheetDrawer
-        open={couponDrawerOpen}
-        onClose={() => setCouponDrawerOpen(false)}
-        title={isTc ? '優惠券及優惠碼' : 'Coupons & Promo Code'}
-      >
-        <div className="p-[16px] space-y-[10px]">
-          {coupons.map((cp) => {
-            const eligible = pricing.subtotalAfterPromo >= cp.minSpend;
-            const codeForCoupon =
-              cp.amount >= 30 ? 'WELLCOME30' : `COUPON${cp.amount}`;
-            const isApplied =
-              appliedPromoCode === codeForCoupon && pricing.couponDiscount > 0;
-
-            return (
-              <div
-                key={cp.id}
-                className="rounded-card border border-[var(--color-border-default)] bg-card p-[12px] flex items-center justify-between gap-[12px]"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline gap-[6px]">
-                    <span
-                      className="text-[20px] leading-[24px] font-bold font-price tabular-nums"
-                      style={{ color: 'var(--color-price-current)' }}
-                    >
-                      &#36;{cp.amount}
-                    </span>
-                    <span className="text-[12px] leading-[16px] text-[#3D3D3D] font-medium">
-                      {isTc
-                        ? `滿 $${cp.minSpend} 可用`
-                        : `Min. spend $${cp.minSpend}`}
-                    </span>
-                  </div>
-                  <p className="text-[12px] leading-[16px] text-[#666666] mt-[2px] truncate">
-                    {cp.brandLabel ? `${cp.brandLabel} · ` : ''}
-                    {tc(cp.condition, isTc)}
-                  </p>
-                </div>
-
-                {isApplied ? (
-                  <button
-                    type="button"
-                    onClick={() => removePromoCode()}
-                    className="h-[32px] px-[12px] rounded-btn border border-brand text-brand text-[12px] font-semibold shrink-0"
-                  >
-                    {isTc ? '已套用' : 'Applied'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={!eligible && cp.claimed}
-                    onClick={() => {
-                      if (!cp.claimed) claimCoupon(cp.id);
-                      if (eligible) {
-                        applyPromoCode(codeForCoupon);
-                        setCouponDrawerOpen(false);
-                      }
-                    }}
-                    className="h-[32px] px-[12px] rounded-btn bg-brand text-on-brand text-[12px] font-semibold shrink-0 disabled:opacity-40"
-                  >
-                    {!cp.claimed
-                      ? eligible
-                        ? isTc
-                          ? '領取並使用'
-                          : 'Claim & Use'
-                        : isTc
-                          ? '領取'
-                          : 'Get Coupon'
-                      : eligible
-                        ? isTc
-                          ? '立即使用'
-                          : 'Apply'
-                        : isTc
-                          ? `差 $${Math.ceil(cp.minSpend - pricing.subtotalAfterPromo)}`
-                          : `Add $${Math.ceil(cp.minSpend - pricing.subtotalAfterPromo)}`}
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </BottomSheetDrawer>
-
-      {/* Drawer 3: Minimum Order Warning */}
+      {/* Drawer 2: Minimum Order Warning */}
       <BottomSheetDrawer
         open={minOrderWarnOpen}
         onClose={() => setMinOrderWarnOpen(false)}

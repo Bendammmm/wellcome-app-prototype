@@ -359,8 +359,13 @@ export const CategoriesPage: React.FC = () => {
 
   return (
     <div className="min-h-dvh pb-[118px] relative bg-canvas">
-      {/* 1. Sticky Top Search Bar — Pure #FFFFFF white across WE & MP (WE 5904:439756 & MP 11216:412299) */}
-      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-white">
+      {/* 1. Sticky Top Search Bar — MP: #28443C (matches TabBar), WE: #FFFFFF */}
+      <header
+        className={`sticky top-0 z-30 pt-[env(safe-area-inset-top)] ${
+          t.isMp ? '' : 'bg-white'
+        }`}
+        style={t.isMp ? { backgroundColor: 'var(--color-tabbar-bg)' } : undefined}
+      >
         <div className="h-[48px] px-[12px] flex items-center">
           <button
             type="button"
@@ -378,8 +383,13 @@ export const CategoriesPage: React.FC = () => {
         </div>
       </header>
 
-      {/* 2. Top L1 Circular Category Bar (6 Pastel Illustration Circles + Pinned View all on #FFFFFF) */}
-      <section className="relative bg-white border-b border-[#E0E0E0]">
+      {/* 2. Top L1 Circular Category Bar (MP: #F7F5F0 warm canvas + #EAE6DD divider; WE: #FFFFFF + #E0E0E0 divider) */}
+      <section
+        className={`relative border-b ${
+          t.isMp ? 'border-[#EAE6DD]' : 'bg-white border-[#E0E0E0]'
+        }`}
+        style={t.isMp ? { backgroundColor: 'var(--color-surface-canvas)' } : undefined}
+      >
         <div className="px-[8px] py-[8px] pr-[64px] flex items-start gap-[4px] overflow-x-auto no-scrollbar">
           {TOP_CATEGORIES.map((cat) => {
             const active = cat.id === activeTopCatId;
@@ -416,12 +426,27 @@ export const CategoriesPage: React.FC = () => {
           })}
         </div>
 
-        {/* Pinned View all button on #FFFFFF */}
+        {/* Pinned View all button — MP: #F7F5F0 with warm fade mask; WE: #FFFFFF */}
         <button
           type="button"
           onClick={() => setExpandOpen((o) => !o)}
-          className="absolute right-0 inset-y-0 w-[62px] bg-white shadow-[-6px_0_10px_-2px_rgba(0,0,0,0.08)] flex flex-col items-center justify-center gap-[2px] px-[6px]"
+          className={`absolute right-0 inset-y-0 w-[62px] flex flex-col items-center justify-center gap-[2px] px-[6px] ${
+            t.isMp
+              ? ''
+              : 'bg-white shadow-[-6px_0_10px_-2px_rgba(0,0,0,0.08)]'
+          }`}
+          style={t.isMp ? { backgroundColor: 'var(--color-surface-canvas)' } : undefined}
         >
+          {t.isMp && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-[16px] inset-y-0 w-[16px]"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(247,245,240,0) 0%, #F7F5F0 100%)',
+              }}
+            />
+          )}
           <span className="text-[12px] leading-[16px] font-semibold text-[#666666] whitespace-nowrap">
             {tc('View all', isTc)}
           </span>
