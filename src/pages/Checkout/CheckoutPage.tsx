@@ -26,6 +26,10 @@ import {
   RemarksDrawer,
   TimeSlotDrawer,
 } from './CheckoutDrawers';
+import {
+  DeliveryAddressDrawer,
+  PickupStoreDrawer,
+} from './DeliveryAddressDrawer';
 
 export const CheckoutPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
@@ -33,7 +37,7 @@ export const CheckoutPage: React.FC = () => {
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const selectedAddressId = useAppStore((s) => s.selectedAddressId);
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
-  const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
+  const setFulfillment = useAppStore((s) => s.setFulfillment);
   const cartItems = useAppStore((s) => s.cartItems);
   const promoCodeDiscount = useAppStore((s) => s.promoCodeDiscount);
   const applyPromoCode = useAppStore((s) => s.applyPromoCode);
@@ -41,9 +45,10 @@ export const CheckoutPage: React.FC = () => {
   const showToast = useAppStore((s) => s.showToast);
   const { isMp, isTc, t: i18n } = useI18n();
 
+  const [addresses, setAddresses] = useState(DELIVERY_ADDRESSES);
   const isDelivery = fulfillmentMode === 'delivery';
   const currentAddr =
-    DELIVERY_ADDRESSES.find((a) => a.id === selectedAddressId) ?? DELIVERY_ADDRESSES[0];
+    addresses.find((a) => a.id === selectedAddressId) ?? addresses[0];
   const currentStore =
     PICKUP_STORES.find((s) => s.id === selectedStoreId) ?? PICKUP_STORES[0];
 
@@ -78,6 +83,7 @@ export const CheckoutPage: React.FC = () => {
   const [outOfStockId, setOutOfStockId] = useState('replace');
 
   // Drawer open flags
+  const [addressDrawerOpen, setAddressDrawerOpen] = useState(false);
   const [timeDrawerOpen, setTimeDrawerOpen] = useState(false);
   const [itemsDrawerOpen, setItemsDrawerOpen] = useState(false);
   const [paymentDrawerOpen, setPaymentDrawerOpen] = useState(false);
@@ -147,7 +153,7 @@ export const CheckoutPage: React.FC = () => {
   return (
     <div className="min-h-dvh bg-canvas pb-[96px]">
       {/* Sticky Top Header (`Checkout` stays #1A1A1A across WE & MP) */}
-      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 bg-canvas pt-[env(safe-area-inset-top)]">
         <div className="h-[48px] flex items-center justify-between px-[16px]">
           <button
             type="button"
@@ -155,10 +161,10 @@ export const CheckoutPage: React.FC = () => {
             aria-label={i18n('Back')}
             className="w-[32px] h-[32px] flex items-center justify-center shrink-0"
           >
-            <BrandIcon name="chevron-left" size={28} color="#1A1A1A" />
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
           <h1
-            className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading truncate"
+            className="flex-1 text-center text-[16px] leading-[24px] font-bold font-sans truncate"
             style={{ color: '#1A1A1A' }}
           >
             {i18n('Checkout')}
@@ -174,7 +180,7 @@ export const CheckoutPage: React.FC = () => {
           <div className="p-[12px] flex flex-col gap-[12px]">
             <button
               type="button"
-              onClick={openFulfillmentSheet}
+              onClick={() => setAddressDrawerOpen(true)}
               className="flex flex-col gap-[10px] text-left w-full active:opacity-80 transition-opacity"
             >
               <div className="inline-flex items-center gap-[4px] px-[8px] py-[3px] bg-subtle rounded-xs-token text-[11px] leading-[15px] font-medium text-[#1A1A1A] self-start">
@@ -230,7 +236,7 @@ export const CheckoutPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={openFulfillmentSheet}
+              onClick={() => setAddressDrawerOpen(true)}
               className="flex items-center justify-between gap-[16px] h-[16px] w-full text-left"
             >
               <div className="flex items-center gap-[16px] text-[12px] leading-[16px] text-[#666666]">
@@ -747,6 +753,28 @@ export const CheckoutPage: React.FC = () => {
       </footer>
 
       {/* Interactive Drawers */}
+      {isDelivery ? (
+        <DeliveryAddressDrawer
+          open={addressDrawerOpen}
+          onClose={() => setAddressDrawerOpen(false)}
+          addresses={addresses}
+          onAddressesChange={setAddresses}
+          selectedAddressId={currentAddr.id}
+          onConfirm={(addressId) =>
+            setFulfillment('delivery', addressId, selectedStoreId)
+          }
+        />
+      ) : (
+        <PickupStoreDrawer
+          open={addressDrawerOpen}
+          onClose={() => setAddressDrawerOpen(false)}
+          selectedStoreId={selectedStoreId}
+          onConfirm={(storeId) =>
+            setFulfillment('click_and_collect', selectedAddressId, storeId)
+          }
+        />
+      )}
+
       <TimeSlotDrawer
         open={timeDrawerOpen}
         onClose={() => setTimeDrawerOpen(false)}

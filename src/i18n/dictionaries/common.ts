@@ -201,4 +201,25 @@ export const COMMON_TC: Record<string, string> = {
   'RUINART Blanc de Blancs NV 750mL': 'RUINART 白中白香檳 NV 750毫升',
   'Japan Nagano Iwashita Shine Muscat Grape (600g)': '日本長野岩下香印青提子 (600克)',
   'Australian Super Jumbo Blueberry (200g)': '澳洲特大藍莓 (200克)',
+
+  // Checkout Pure Delivery Address & Pickup Store Drawers (TASK-35)
+  'Select delivery address': '選擇送貨地址',
+  'Add address': '新增地址',
+  'Edit address': '編輯地址',
+  'Please note that the quantity and promotions may vary based on your chosen delivery method.':
+    '請注意，商品數量及優惠或會因所選送貨方式而異。',
+  Office: '公司',
+  Work: '公司',
+  'Address removed': '已移除地址',
+  'Cannot remove the only address': '最少須保留一個送貨地址',
+  'Address added': '已新增地址',
+  'Address updated': '已更新地址',
+  'Save Address': '儲存地址',
+  'Building / Estate': '大廈 / 屋苑名稱',
+  'Street Address': '詳細地址',
+  Recipient: '收件人',
+  'Phone Number': '聯絡電話',
+  'Address Tag (Optional)': '地址標籤（選填）',
+  None: '無',
+  'Please fill in building and street address': '請填寫大廈及詳細地址',
 };

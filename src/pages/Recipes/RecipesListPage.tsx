@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RECIPE_CATEGORIES, getRecipesByCategory } from '../../data/recipes';
-import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
+import { useAppStore } from '../../store/useAppStore';
 import { useEffectiveViewport } from '../../components/director/ViewportContext';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { BrandIcon } from '../../components/shared/BrandIcon';
@@ -12,7 +12,6 @@ export const RecipesListPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const openRecipeDetail = useAppStore((s) => s.openRecipeDetail);
-  const cartCount = useAppStore((s) => getTotalCartCount(s.cartItems));
 
   const { brand: effectiveBrand, lang, isSplitViewport } = useEffectiveViewport();
   const t = useEffectiveTheme();
@@ -44,47 +43,20 @@ export const RecipesListPage: React.FC = () => {
       {/* Sticky White Top Bar + Horizontal FilterPill Category Bar (Figma 11251:212807) */}
       <header className="sticky top-0 z-40 bg-card border-b border-subtle pt-[env(safe-area-inset-top)]">
         <div className="h-[48px] px-[12px] flex items-center justify-between gap-[8px]">
-          <div className="w-[72px] flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={goBack}
-              aria-label={isTc ? '返回' : 'Back'}
-              className="w-[36px] h-[40px] flex items-center justify-center shrink-0 active:opacity-70"
-            >
-              <BrandIcon name="chevron-left" size={26} color="#1A1A1A" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={goBack}
+            aria-label={isTc ? '返回' : 'Back'}
+            className="w-[36px] h-[36px] flex items-center justify-center shrink-0 active:opacity-70"
+          >
+            <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
+          </button>
 
-          <h1 className="flex-1 text-center text-[17px] leading-[24px] font-bold font-heading text-heading truncate">
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-sans text-[#1A1A1A] truncate">
             {isTc ? '精選食譜' : 'Recipes'}
           </h1>
 
-          <div className="w-[72px] flex items-center justify-end shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate('search')}
-              aria-label={isTc ? '搜尋' : 'Search'}
-              className="w-[36px] h-[40px] flex items-center justify-center shrink-0 active:opacity-70"
-            >
-              <BrandIcon name="search" size={21} color="#1A1A1A" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('cart')}
-              aria-label={isTc ? '購物車' : 'Cart'}
-              className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0 active:opacity-70"
-            >
-              <BrandIcon name="tab-cart" size={22} color="#1A1A1A" />
-              {cartCount > 0 && (
-                <span
-                  className="absolute top-[3px] right-0 min-w-[14px] h-[14px] px-[3px] rounded-full border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center tabular-nums"
-                  style={{ backgroundColor: 'var(--color-accent-gold)' }}
-                >
-                  {cartCount > 99 ? '99+' : cartCount}
-                </span>
-              )}
-            </button>
-          </div>
+          <div className="w-[36px] shrink-0" />
         </div>
 
         {/* Category Filter Pills (Recommend active: #0F3655 bg + #DDB97D gold text via --color-pill-*) */}

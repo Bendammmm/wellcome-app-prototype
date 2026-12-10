@@ -395,5 +395,9 @@ export interface RecipeItem {
   ingredients: RecipeIngredientRow[];
   seasonings: RecipeIngredientRow[];
   steps: RecipeStep[];
+  tutorialVideo?: {
+    coverImage: string;
+    duration: string;
+  };
   pairingProductIds: string[];
 }

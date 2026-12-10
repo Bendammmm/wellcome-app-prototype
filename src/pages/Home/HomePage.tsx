@@ -47,6 +47,11 @@ const RECOMMENDED_IDS = [
   'atlantic-salmon',
   'amaou-strawberries',
   'shine-muscat-grapes',
+  'jumbo-blueberry',
+  'wagyu-ribeye-200g',
+  'meadows-full-cream-milk',
+  'golden-elephant-rice-8kg',
+  'taoti-soya-milk-6pk',
 ] as const;
 
 const FLASH_DEAL_IDS = [
@@ -55,6 +60,11 @@ const FLASH_DEAL_IDS = [
   'snyders-pretzel',
   'fuji-apple',
   'zespri-kiwi',
+  'nissin-bowl',
+  'us-beef-blade',
+  'meiji-premium-milk',
+  'hokkaido-36-milk',
+  'aus-hass-avocado',
 ] as const;
 
 const TOP_SALES_CATS = [
@@ -523,7 +533,7 @@ export const HomePage: React.FC = () => {
           >
             <BrandIcon
               name={isDelivery ? 'truck' : 'cnc-bag'}
-              size={20}
+              size={24}
               color="#FFFFFF"
             />
           </button>

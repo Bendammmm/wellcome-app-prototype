@@ -18,7 +18,7 @@ export const RECIPES: RecipeItem[] = [
     titleTc: '香烤雞胸牛油果沙律',
     category: 'One-person meal',
     categories: ['Recommend', 'One-person meal', 'Quick dish', 'Healthy eating'],
-    heroImage: '/assets/figma/mp/recipe-salad.png',
+    heroImage: '/assets/figma/recipes-hd/recipe-salad-hd.png',
     prepTime: '15min',
     prepTimeTc: '15分鐘',
     cookTime: '15min',
@@ -118,7 +118,7 @@ export const RECIPES: RecipeItem[] = [
           'Arrange baby greens and tomatoes in a wide bowl, fan out the avocado slices and warm grilled chicken on top, and drizzle with the olive oil dressing.',
         descriptionTc:
           '於寬口碗內鋪上嫩葉沙律菜及串茄，依序擺上扇形牛油果片與溫熱烤雞胸，淋上橄欖油醬汁即可上桌。',
-        image: '/assets/figma/mp/recipe-salad.png',
+        image: '/assets/figma/recipes-hd/recipe-salad-hd.png',
       },
     ],
     pairingProductIds: [
@@ -133,7 +133,7 @@ export const RECIPES: RecipeItem[] = [
     titleTc: '蒜香忌廉黑虎蝦意粉',
     category: 'Quick dish',
     categories: ['Recommend', 'Quick dish'],
-    heroImage: '/assets/figma/mp/recipe-pasta.png',
+    heroImage: '/assets/figma/recipes-hd/recipe-pasta-hd.png',
     prepTime: '10min',
     prepTimeTc: '10分鐘',
     cookTime: '20min',
@@ -203,7 +203,7 @@ export const RECIPES: RecipeItem[] = [
           'Heat olive oil in a skillet and sear the prawns for 90 seconds per side until golden-pink and springy, then set aside.',
         descriptionTc:
           '熱鍋下特級初榨橄欖油，將黑虎蝦仁每面快煎約 90 秒至金紅爽彈，盛起備用。',
-        image: '/assets/figma/mp/recipe-pasta.png',
+        image: '/assets/figma/recipes-hd/recipe-pasta-video-cover.png',
       },
       {
         stepNumber: 3,
@@ -233,9 +233,13 @@ export const RECIPES: RecipeItem[] = [
           'Twirl into warm pasta bowls and finish generously with Tellicherry cracked black pepper and a drop of cold-pressed olive oil.',
         descriptionTc:
           '捲起意粉盛入溫熱深盤，灑上現磨黑胡椒及少許初榨橄欖油提香即成。',
-        image: '/assets/figma/mp/recipe-pasta.png',
+        image: '/assets/figma/recipes-hd/recipe-pasta-hd.png',
       },
     ],
+    tutorialVideo: {
+      coverImage: '/assets/figma/recipes-hd/recipe-pasta-video-cover.png',
+      duration: '02:15',
+    },
     pairingProductIds: [
       'bouchard-meursault-white',
       'whispering-angel-rose',
@@ -248,7 +252,7 @@ export const RECIPES: RecipeItem[] = [
     titleTc: '石窯酸種瑪格麗特薄餅',
     category: 'Healthy eating',
     categories: ['Recommend', 'Healthy eating', 'Quick dish'],
-    heroImage: '/assets/figma/mp/recipe-pizza.png',
+    heroImage: '/assets/figma/recipes-hd/recipe-pizza-hd.png',
     prepTime: '15min',
     prepTimeTc: '15分鐘',
     cookTime: '15min',
@@ -328,7 +332,7 @@ export const RECIPES: RecipeItem[] = [
           'Bake on the middle rack for 12–14 minutes until the crust is crisp and the mozzarella bubbles with golden spots.',
         descriptionTc:
           '放入焗爐中層高溫烘烤 12 至 14 分鐘，直至餅邊酥脆、芝士融化微焦起泡。',
-        image: '/assets/figma/mp/recipe-pizza.png',
+        image: '/assets/figma/recipes-hd/recipe-pizza-hd.png',
       },
       {
         stepNumber: 4,
@@ -348,7 +352,7 @@ export const RECIPES: RecipeItem[] = [
           'Finish with a fragrant thread of cold-pressed olive oil and freshly cracked black pepper before slicing.',
         descriptionTc:
           '最後淋上少許冷壓特級初榨橄欖油及現磨黑胡椒，趁熱切件即可享用。',
-        image: '/assets/figma/mp/recipe-pizza.png',
+        image: '/assets/figma/recipes-hd/recipe-pizza-hd.png',
       },
     ],
     pairingProductIds: [
@@ -433,7 +437,7 @@ export const RECIPES: RecipeItem[] = [
           'Sear in a smoking-hot dry skillet for 75–90 seconds per side — A5 Wagyu renders its own rich marbling without extra pan oil.',
         descriptionTc:
           '燒熱鑄鐵鍋（無需額外落油，利用 A5 和牛天然脂香），每面猛火煎 75 至 90 秒至外層微焦酥脆。',
-        image: '/assets/figma/mp/preorder-wagyu-1.png',
+        image: '/assets/figma/mp/hero-steak.png',
       },
       {
         stepNumber: 3,

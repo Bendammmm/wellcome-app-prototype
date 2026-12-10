@@ -12,6 +12,7 @@ import { useEffectiveTheme } from '../../theme/themeConfig';
 import { AppTabBar } from '../../components/shared/AppTabBar';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { FilterPill } from '../../components/shared/FilterPill';
+import { HeroSnowfall } from '../../components/shared/HeroSnowfall';
 import { ModuleShelf, ModuleTitle } from '../../components/shared/Module';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
@@ -449,6 +450,11 @@ export const MpHomePage: React.FC = () => {
     { ...getProductById('mizkan-yuzu-vinegar'), promoTags: [] },
     { ...getProductById('arataki-manuka-honey'), promoTags: [] },
     { ...getProductById('shine-muscat-grapes'), promoTags: [] },
+    { ...getProductById('wagyu-ribeye-200g'), promoTags: [] },
+    { ...getProductById('jumbo-blueberry'), promoTags: [] },
+    { ...getProductById('emina-cheese'), promoTags: [] },
+    { ...getProductById('aus-hass-avocado'), promoTags: [] },
+    { ...getProductById('ruinart-rose-champagne'), promoTags: [] },
   ];
 
   const todaysDeals = [
@@ -462,6 +468,11 @@ export const MpHomePage: React.FC = () => {
     { ...getProductById('mizkan-yuzu-vinegar'), promoTags: [] },
     { ...getProductById('ruinart-blanc-de-blancs'), promoTags: [] },
     { ...getProductById('aultmore-12yo-whisky'), promoTags: [] },
+    { ...getProductById('whispering-angel-rose'), promoTags: [] },
+    { ...getProductById('ferrarini-ham'), promoTags: [] },
+    { ...getProductById('amaou-strawberries'), promoTags: [] },
+    { ...getProductById('nagano-shine-muscat-600g'), promoTags: [] },
+    { ...getProductById('tasmania-cherry-2kg'), promoTags: [] },
   ];
 
   const { leftBaseFeed, rightBaseFeed } = (() => {
@@ -542,11 +553,11 @@ export const MpHomePage: React.FC = () => {
             type="button"
             onClick={openFulfillmentSheet}
             aria-label="Switch delivery or pick-up"
-            className="w-[24px] h-[24px] flex items-center justify-center shrink-0 active:opacity-75"
+            className="w-[28px] h-[28px] flex items-center justify-center shrink-0 active:opacity-75"
           >
             <BrandIcon
               name={isDelivery ? 'truck' : 'cnc-bag'}
-              size={20}
+              size={24}
               color="#FFFFFF"
             />
           </button>
@@ -574,7 +585,7 @@ export const MpHomePage: React.FC = () => {
               onClick={() => showToast(i18n('No new notifications'))}
               className="flex flex-col items-center shrink-0"
             >
-              <BrandIcon name="bell-notice" size={20} color="#FFFFFF" label={i18n('Notice')} />
+              <BrandIcon name="bell-notice" size={24} color="#FFFFFF" label={i18n('Notice')} />
               <span className="text-[10px] leading-[12px] font-medium">{tc('Notice', isTc)}</span>
             </button>
             <button
@@ -582,7 +593,7 @@ export const MpHomePage: React.FC = () => {
               onClick={() => navigate('in-store')}
               className="flex flex-col items-center shrink-0"
             >
-              <BrandIcon name="store" size={20} color="#FFFFFF" label={i18n('Store')} />
+              <BrandIcon name="store" size={24} color="#FFFFFF" label={i18n('Store')} />
               <span className="text-[10px] leading-[12px] font-medium">{tc('Store', isTc)}</span>
             </button>
           </div>
@@ -653,6 +664,9 @@ export const MpHomePage: React.FC = () => {
           </div>
         </div>
 
+        {/* Festive Christmas Snowfall Easter Egg (auto-disabled in QA freeze & reduced motion) */}
+        <HeroSnowfall />
+
         {/* Fixed Top Bar & Sharp Search Bar Overlaid on Hero */}
         <div className="relative z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] space-y-2.5 pointer-events-none">
           <div className="flex items-start justify-between pointer-events-auto">
@@ -678,7 +692,7 @@ export const MpHomePage: React.FC = () => {
               >
                 <BrandIcon
                   name={isDelivery ? 'truck' : 'cnc-bag'}
-                  size={15}
+                  size={18}
                   color="#FFFFFF"
                 />
                 <span className="font-bold shrink-0">
@@ -687,7 +701,7 @@ export const MpHomePage: React.FC = () => {
                 <span className="truncate font-normal text-white/90">
                   {tc(navLocation, isTc)}
                 </span>
-                <BrandIcon name="chevron-down" size={14} color="#FFFFFF" />
+                <BrandIcon name="chevron-down" size={16} color="#FFFFFF" />
               </button>
             </div>
 
@@ -697,7 +711,7 @@ export const MpHomePage: React.FC = () => {
                 onClick={() => showToast(i18n('No new notifications'))}
                 className="flex flex-col items-center"
               >
-                <BrandIcon name="bell-notice" size={22} color="#FFFFFF" label={i18n('Notice')} />
+                <BrandIcon name="bell-notice" size={24} color="#FFFFFF" label={i18n('Notice')} />
                 <span className="text-[10px] leading-[13px] text-white/90">{tc('Notice', isTc)}</span>
               </button>
               <button
@@ -705,7 +719,7 @@ export const MpHomePage: React.FC = () => {
                 onClick={() => navigate('in-store')}
                 className="flex flex-col items-center"
               >
-                <BrandIcon name="store" size={22} color="#FFFFFF" label={i18n('Store')} />
+                <BrandIcon name="store" size={24} color="#FFFFFF" label={i18n('Store')} />
                 <span className="text-[10px] leading-[13px] text-white/90">{tc('Store', isTc)}</span>
               </button>
             </div>
@@ -955,7 +969,7 @@ export const MpHomePage: React.FC = () => {
                     <div className="relative w-[82px] h-[82px] bg-white overflow-hidden shrink-0">
                       <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
                       {'badge' in p && p.badge && (
-                        <div className="absolute top-0 left-0 z-10">
+                        <div className="absolute top-0 right-0 z-10">
                           <ProductBadge type={p.badge} />
                         </div>
                       )}
@@ -1069,7 +1083,7 @@ export const MpHomePage: React.FC = () => {
                       <div className="relative w-[92px] h-[92px] bg-white overflow-hidden shrink-0">
                         <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
                         {p.signature && (
-                          <div className="absolute top-0 left-0 z-10">
+                          <div className="absolute top-0 right-0 z-10">
                             <ProductBadge type="Signature" />
                           </div>
                         )}
@@ -1535,7 +1549,6 @@ export const MpHomePage: React.FC = () => {
                         key={renderKey}
                         product={product}
                         variant="waterfall"
-                        badgePosition="top-left"
                       />
                     ))}
                   </div>
@@ -1546,7 +1559,6 @@ export const MpHomePage: React.FC = () => {
                         key={renderKey}
                         product={product}
                         variant="waterfall"
-                        badgePosition="top-left"
                       />
                     ))}
 
