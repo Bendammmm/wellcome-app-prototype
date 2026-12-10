@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ASSETS,
+  BANNERS,
   DELIVERY_ADDRESSES,
   PICKUP_STORES,
   PRODUCTS,
+  getProductById,
 } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { useEffectiveTheme } from '../../theme/themeConfig';
@@ -20,6 +22,7 @@ import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressB
 import { tc, useI18n } from '../../i18n/mpTc';
 
 const MP_ASSETS = {
+  heroSeasonToSavour: '/assets/figma/mp-v2/hero-season-to-savour.png',
   heroSteak: '/assets/figma/mp/hero-steak.png',
   catWine: '/assets/figma/mp/cat-wine.png',
   catMeat: '/assets/figma/mp/cat-meat.png',
@@ -58,6 +61,33 @@ const MP_ASSETS = {
   waterfallCellarBanner: '/assets/figma/mp/waterfall-cellar-banner.png',
 };
 
+const WATERFALL_POSTERS = [
+  {
+    id: 'cellar-moments',
+    img: MP_ASSETS.waterfallCellarBanner,
+    alt: 'Good Company Great Moments',
+    pdpId: 'ruinart-blanc-de-blancs',
+  },
+  {
+    id: 'wine-deals',
+    img: '/assets/figma/banners/waterfall_wine_deals.png',
+    alt: 'Cellar Specials Top Wine Picks',
+    pdpId: 'ardbeg-anthology-15yo',
+  },
+  {
+    id: 'fruit-deals',
+    img: '/assets/figma/banners/waterfall_fruit_deals.png',
+    alt: 'Fresh FruitFest',
+    pdpId: 'nagano-shine-muscat-600g',
+  },
+  {
+    id: 'preorder-shelf',
+    img: BANNERS.preorderShelf,
+    alt: 'Fresh Pre-order Selection',
+    route: 'pre-order' as const,
+  },
+];
+
 const QUALITY_CATS = ['All', 'Seasonal Pick', 'Healthy Choice', 'Winter Warmers'] as const;
 
 const QUICK_CATEGORIES = [
@@ -83,17 +113,23 @@ export const MpHomePage: React.FC = () => {
   const { isTc, t: i18n } = useI18n();
 
   const [scrolled, setScrolled] = useState(false);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [catScrollRatio, setCatScrollRatio] = useState(0);
   const [qualityCat, setQualityCat] = useState<(typeof QUALITY_CATS)[number]>('All');
   const [preorderSlide, setPreorderSlide] = useState(0);
   const [activeBrandIdx, setActiveBrandIdx] = useState(0);
   const [brandDeckTick, setBrandDeckTick] = useState(0);
-  const [feedTab, setFeedTab] = useState<'recommend' | 'dinner' | 'healthy'>('recommend');
+  const [feedTab, setFeedTab] = useState<'seasonal' | 'dinner' | 'healthy'>('seasonal');
+  const [posterSlide, setPosterSlide] = useState(0);
+  const [posterPaused, setPosterPaused] = useState(false);
   const [feedPages, setFeedPages] = useState(2);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const heroTrackRef = useRef<HTMLDivElement>(null);
   const catTrackRef = useRef<HTMLDivElement>(null);
   const preorderTrackRef = useRef<HTMLDivElement>(null);
+  const posterTrackRef = useRef<HTMLDivElement>(null);
   const feedSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -122,6 +158,34 @@ export const MpHomePage: React.FC = () => {
     return () => window.clearInterval(timer);
   }, []);
 
+  // Hero 2-slide auto-carousel (4s)
+  useEffect(() => {
+    if (heroPaused) return;
+    const timer = window.setInterval(() => {
+      const next = (heroSlide + 1) % 2;
+      setHeroSlide(next);
+      const el = heroTrackRef.current;
+      if (el && el.clientWidth > 0) {
+        el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+      }
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [heroSlide, heroPaused]);
+
+  // Waterfall 4-poster auto-carousel (3.5s)
+  useEffect(() => {
+    if (posterPaused) return;
+    const timer = window.setInterval(() => {
+      const next = (posterSlide + 1) % WATERFALL_POSTERS.length;
+      setPosterSlide(next);
+      const el = posterTrackRef.current;
+      if (el && el.clientWidth > 0) {
+        el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+      }
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [posterSlide, posterPaused]);
+
   useEffect(() => {
     const scrollParent = rootRef.current?.closest('.overflow-y-auto') as HTMLElement | null;
     const readY = () => (scrollParent ? scrollParent.scrollTop : window.scrollY);
@@ -134,6 +198,18 @@ export const MpHomePage: React.FC = () => {
       scrollParent?.removeEventListener('scroll', onScroll);
     };
   }, []);
+
+  const handleHeroScroll = () => {
+    const el = heroTrackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    setHeroSlide(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  const handlePosterScroll = () => {
+    const el = posterTrackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    setPosterSlide(Math.round(el.scrollLeft / el.clientWidth));
+  };
 
   const handleCatScroll = () => {
     const el = catTrackRef.current;
@@ -172,6 +248,7 @@ export const MpHomePage: React.FC = () => {
         originalPrice: 198.0,
         promo: '20% off',
         saved: 'Saved $20.00',
+        badge: 'New' as const,
         tag: 'Healthy Choice',
       },
       {
@@ -187,7 +264,7 @@ export const MpHomePage: React.FC = () => {
         name: 'Australian Navel Orange High Brix 1kg',
         img: MP_ASSETS.qualityOrange,
         price: 78.0,
-        originalPrice: 92.0,
+        originalPrice: 98.0,
         tag: 'Seasonal Pick',
       },
       {
@@ -268,15 +345,15 @@ export const MpHomePage: React.FC = () => {
       id: 'us-beef-blade',
       name: 'YAMAGATA GYU Japan Yamagata Chilled A5 Grade Wagyu Beef Sukiyaki',
       img: MP_ASSETS.preorderWagyu1,
-      price: 238.0,
-      originalPrice: 288.0,
+      price: 218.0,
+      originalPrice: 388.0,
     },
     {
       id: 'wagyu-ribeye-200g',
       name: 'YAMAGATA GYU Japan Yamagata Chilled A5 Grade Wagyu Beef Ribeye',
       img: MP_ASSETS.preorderWagyu2,
       price: 456.0,
-      originalPrice: 520.0,
+      originalPrice: 546.0,
       signature: true,
     },
   ];
@@ -307,9 +384,14 @@ export const MpHomePage: React.FC = () => {
       bg: '#BAD6EB',
       heroImg: MP_ASSETS.featuredZespriBg,
       products: [
-        PRODUCTS.find((p) => p.id === 'zespri-kiwi')!,
         {
-          ...PRODUCTS.find((p) => p.id === 'zespri-kiwi')!,
+          ...getProductById('zespri-kiwi'),
+          price: 40.0,
+          originalPrice: 45.0,
+          promoTags: [],
+        },
+        {
+          ...getProductById('zespri-kiwi'),
           id: 'fuji-apple',
           name: 'Zespri Gold Kiwifruit 5PC',
           image: MP_ASSETS.zespri5pc,
@@ -356,29 +438,70 @@ export const MpHomePage: React.FC = () => {
 
   const activeBrand = featuredBrands[activeBrandIdx] ?? featuredBrands[0];
 
-  const todaysDeals = PRODUCTS.filter((p) =>
-    ['bin-180-wine', 'us-beef-blade', 'jumbo-blueberry', 'zespri-kiwi', 'emina-cheese'].includes(
-      p.id
-    )
-  ).map((p, idx) => (idx === 2 ? p : { ...p, promoTags: [] }));
+  const recommendedForYou = [
+    { ...getProductById('ryusei-junmai-sake'), promoTags: [] },
+    {
+      ...getProductById('atlantic-salmon'),
+      name: 'Kirkland Signature Fresh Farmed Atlantic Salmon Portions',
+      originalPrice: 120.0,
+      promoTags: [],
+    },
+    { ...getProductById('mizkan-yuzu-vinegar'), promoTags: [] },
+    { ...getProductById('arataki-manuka-honey'), promoTags: [] },
+    { ...getProductById('shine-muscat-grapes'), promoTags: [] },
+  ];
 
-  const feedProducts = (() => {
-    const orderedIds = [
-      'belena-shiraz',
-      'fuji-apple',
-      'jumbo-blueberry',
-      'bin-180-wine',
-      'us-beef-blade',
-      'zespri-kiwi',
-      'nissin-bowl',
+  const todaysDeals = [
+    { ...getProductById('ryusei-junmai-sake'), promoTags: [] },
+    {
+      ...getProductById('atlantic-salmon'),
+      name: 'Kirkland Signature Fresh Farmed Atlantic Salmon Portions',
+      originalPrice: 120.0,
+      promoTags: [],
+    },
+    { ...getProductById('mizkan-yuzu-vinegar'), promoTags: [] },
+    { ...getProductById('ruinart-blanc-de-blancs'), promoTags: [] },
+    { ...getProductById('aultmore-12yo-whisky'), promoTags: [] },
+  ];
+
+  const { leftBaseFeed, rightBaseFeed } = (() => {
+    const leftPool = [
+      { ...getProductById('nagano-shine-muscat-600g'), badge: 'New' as const, promoTags: [] },
+      {
+        ...getProductById('jumbo-blueberry'),
+        name: 'Australian Super Jumbo Blueberry (200g)',
+        price: 88.0,
+        originalPrice: 120.0,
+        promoTags: [],
+      },
+      {
+        ...getProductById('atlantic-salmon'),
+        name: 'Kirkland Signature Fresh Farmed Atlantic Salmon Portions',
+        originalPrice: 120.0,
+        promoTags: [],
+      },
+      { ...getProductById('aultmore-12yo-whisky'), promoTags: [] },
     ];
-    const base = orderedIds
-      .map((id) => PRODUCTS.find((p) => p.id === id))
-      .filter((p): p is (typeof PRODUCTS)[number] => Boolean(p))
-      .map((p, idx) => (idx === 4 ? p : { ...p, promoTags: [] }));
-    if (feedTab === 'dinner') return [...base].reverse();
-    if (feedTab === 'healthy') return [...base].sort((a, b) => a.price - b.price);
-    return base;
+    const rightPool = [
+      { ...getProductById('ardbeg-anthology-15yo'), promoTags: [] },
+      { ...getProductById('silk-blueberry-yogurt'), promoTags: [] },
+      { ...getProductById('peppercorn-beef-burgers'), promoTags: [] },
+      { ...getProductById('ruinart-blanc-de-blancs'), promoTags: [] },
+    ];
+    if (feedTab === 'dinner') {
+      return {
+        leftBaseFeed: [...rightPool].reverse(),
+        rightBaseFeed: [...leftPool].reverse(),
+      };
+    }
+    if (feedTab === 'healthy') {
+      const all = [...leftPool, ...rightPool].sort((a, b) => a.price - b.price);
+      return {
+        leftBaseFeed: all.filter((_, idx) => idx % 2 === 0),
+        rightBaseFeed: all.filter((_, idx) => idx % 2 === 1),
+      };
+    }
+    return { leftBaseFeed: leftPool, rightBaseFeed: rightPool };
   })();
 
   const topFruits = [
@@ -419,11 +542,11 @@ export const MpHomePage: React.FC = () => {
             type="button"
             onClick={openFulfillmentSheet}
             aria-label="Switch delivery or pick-up"
-            className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0"
+            className="w-[24px] h-[24px] flex items-center justify-center shrink-0 active:opacity-75"
           >
             <BrandIcon
               name={isDelivery ? 'truck' : 'cnc-bag'}
-              size={15}
+              size={20}
               color="#FFFFFF"
             />
           </button>
@@ -433,12 +556,14 @@ export const MpHomePage: React.FC = () => {
             onClick={() => navigate('search')}
             className="flex-1 h-[36px] bg-white pl-3 pr-1 flex items-center gap-1.5 text-left"
           >
-            <BrandIcon name="search" size={15} color="#858585" />
-            <span className="text-[13px] leading-[18px] text-[#858585] truncate flex-1">
+            <BrandIcon name="search" size={16} color="#858585" />
+            <span className="text-[13px] leading-[18px] text-[#858585] truncate">
               {tc('Coca-Cola', isTc)}
             </span>
+            <PromoTag label="20% Off" />
+            <div className="flex-1" />
             <BrandIcon name="qr-scan" size={20} color="#1A1A1A" className="mr-1" />
-            <span className="h-[28px] px-3 bg-brand-50 text-brand text-[12px] leading-[16px] font-medium inline-flex items-center">
+            <span className="h-[28px] px-3 bg-[#F3F8F5] text-[#28443C] text-[12px] leading-[16px] font-medium inline-flex items-center">
               {tc('Search', isTc)}
             </span>
           </button>
@@ -464,119 +589,149 @@ export const MpHomePage: React.FC = () => {
         </header>
       )}
 
-      {/* 1. Editorial Hero Banner (Figma 8817:86709 / 11216:402077) */}
-      <section className="relative w-full h-[298px] overflow-hidden bg-[#0E0E0E]">
-        <img
-          src={MP_ASSETS.heroSteak}
-          alt="Market Place Premium Selection"
-          className="absolute inset-x-0 top-[44px] w-full h-[264px] object-cover object-center"
-        />
+      {/* 1. Editorial Hero Banner Carousel (Figma 11309:218510 / I11309:218510;11366:129787) */}
+      <section
+        className="relative w-full h-[291px] overflow-hidden bg-[#28443C]"
+        onTouchStart={() => setHeroPaused(true)}
+        onTouchEnd={() => setHeroPaused(false)}
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+      >
+        {/* 2-Slide Swipeable Background Track */}
         <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0.05) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 pointer-events-none transition-all duration-300"
-          style={{ backgroundImage: heroTopGradient }}
-        />
-
-        <div className="relative z-10 h-full flex flex-col justify-between px-4 pt-[max(14px,env(safe-area-inset-top))] pb-4">
-          {/* Top Bar */}
-          <div className="space-y-2.5">
-            <div className="flex items-start justify-between">
-              <div className="space-y-0.5 min-w-0 flex-1 pr-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('yuu-id')}
-                  className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-white active:opacity-80"
-                >
-                  <span className="font-semibold tabular-nums">
-                    {userProfile.yuuPoints.toLocaleString()}
-                  </span>
-                  <img src={ASSETS.yuuCoin} alt="yuu" className="w-[14px] h-[14px] object-contain" />
-                  <span className="tabular-nums">
-                    = &#36;{(userProfile.yuuPoints / 200).toFixed(2)}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={openFulfillmentSheet}
-                  className="flex items-center gap-1 text-[14px] leading-[20px] text-white max-w-full"
-                >
-                  <BrandIcon
-                    name={isDelivery ? 'truck' : 'cnc-bag'}
-                    size={15}
-                    color="#FFFFFF"
-                  />
-                  <span className="font-bold shrink-0">
-                    {isDelivery ? tc('Delivery', isTc) : tc('Click & Collect', isTc)}
-                  </span>
-                  <span className="truncate font-normal text-white/90">
-                    {tc(navLocation, isTc)}
-                  </span>
-                  <BrandIcon name="chevron-down" size={14} color="#FFFFFF" />
-                </button>
-              </div>
-
-              <div className="flex items-center gap-3.5 shrink-0 pt-0.5 text-white">
-                <button
-                  type="button"
-                  onClick={() => showToast(i18n('No new notifications'))}
-                  className="flex flex-col items-center"
-                >
-                  <BrandIcon name="bell-notice" size={22} color="#FFFFFF" label={i18n('Notice')} />
-                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Notice', isTc)}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('in-store')}
-                  className="flex flex-col items-center"
-                >
-                  <BrandIcon name="store" size={22} color="#FFFFFF" label={i18n('Store')} />
-                  <span className="text-[10px] leading-[13px] text-white/90">{tc('Store', isTc)}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Sharp Editorial Search Bar */}
-            <button
-              type="button"
-              onClick={() => navigate('search')}
-              className="w-full h-[40px] bg-white pl-3 pr-1 flex items-center gap-2 shadow-sm"
-            >
-              <BrandIcon name="search" size={15} color="#858585" />
-              <span className="text-[14px] leading-[20px] text-[#858585]">{tc('Coca-Cola', isTc)}</span>
-              <div className="flex-1" />
-              <BrandIcon name="qr-scan" size={20} color="#1A1A1A" className="mr-1" />
-              <span className="h-[32px] px-4 bg-brand-50 text-brand text-[13px] leading-[18px] font-medium inline-flex items-center justify-center">
-                {tc('Search', isTc)}
-              </span>
-            </button>
+          ref={heroTrackRef}
+          onScroll={handleHeroScroll}
+          className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+        >
+          {/* Slide 1: A SEASON TO SAVOUR (full-bleed artwork, no overlaid headline) */}
+          <div
+            onClick={() => navigate('pre-order')}
+            className="relative w-full h-full shrink-0 snap-center cursor-pointer"
+          >
+            <img
+              src={MP_ASSETS.heroSeasonToSavour}
+              alt="A Season to Savour — Little moments. Lasting memories."
+              className="w-full h-full object-cover object-center"
+            />
           </div>
 
-          {/* Editorial Hero Copy */}
-          <div className="space-y-1.5">
-            <p
-              className="text-[10px] tracking-[0.14em] uppercase font-normal transition-colors"
-              style={{ color: t.gold }}
-            >
-              PREMIUM SELECTION
-            </p>
-            <div className="w-[18px] h-[1px] bg-white/55" />
-            <h1
-              className="text-[20px] leading-[26px] font-normal text-white"
-              style={{ fontFamily: t.adHeroFont }}
-            >
-              A great evening,
-              <br />
-              beautifully simple.
-            </h1>
+          {/* Slide 2: Premium Selection Steak */}
+          <div className="relative w-full h-full shrink-0 snap-center bg-[#0E0E0E]">
+            <img
+              src={MP_ASSETS.heroSteak}
+              alt="Market Place Premium Selection"
+              className="absolute inset-x-0 top-[44px] w-full h-[254px] object-cover object-center"
+            />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0.05) 100%)',
+              }}
+            />
+            <div
+              className="absolute inset-0 pointer-events-none transition-all duration-300"
+              style={{ backgroundImage: heroTopGradient }}
+            />
+            <div className="relative z-10 h-full flex flex-col justify-end px-4 pb-4 space-y-1.5">
+              <p
+                className="text-[10px] tracking-[0.14em] uppercase font-normal transition-colors"
+                style={{ color: t.gold }}
+              >
+                PREMIUM SELECTION
+              </p>
+              <div className="w-[18px] h-[1px] bg-white/55" />
+              <h1
+                className="text-[20px] leading-[26px] font-normal text-white"
+                style={{ fontFamily: t.adHeroFont }}
+              >
+                A great evening,
+                <br />
+                beautifully simple.
+              </h1>
+            </div>
           </div>
         </div>
+
+        {/* Fixed Top Bar & Sharp Search Bar Overlaid on Hero */}
+        <div className="relative z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] space-y-2.5 pointer-events-none">
+          <div className="flex items-start justify-between pointer-events-auto">
+            <div className="space-y-0.5 min-w-0 flex-1 pr-2">
+              <button
+                type="button"
+                onClick={() => navigate('yuu-id')}
+                className="inline-flex items-center gap-1 text-[12px] leading-[16px] font-medium text-white active:opacity-80"
+              >
+                <span className="font-semibold tabular-nums">
+                  {userProfile.yuuPoints.toLocaleString()}
+                </span>
+                <img src={ASSETS.yuuCoin} alt="yuu" className="w-[14px] h-[14px] object-contain" />
+                <span className="tabular-nums">
+                  = &#36;{(userProfile.yuuPoints / 200).toFixed(2)}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={openFulfillmentSheet}
+                className="flex items-center gap-1 text-[14px] leading-[20px] text-white max-w-full"
+              >
+                <BrandIcon
+                  name={isDelivery ? 'truck' : 'cnc-bag'}
+                  size={15}
+                  color="#FFFFFF"
+                />
+                <span className="font-bold shrink-0">
+                  {isDelivery ? tc('Delivery', isTc) : tc('Click & Collect', isTc)}
+                </span>
+                <span className="truncate font-normal text-white/90">
+                  {tc(navLocation, isTc)}
+                </span>
+                <BrandIcon name="chevron-down" size={14} color="#FFFFFF" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3.5 shrink-0 pt-0.5 text-white">
+              <button
+                type="button"
+                onClick={() => showToast(i18n('No new notifications'))}
+                className="flex flex-col items-center"
+              >
+                <BrandIcon name="bell-notice" size={22} color="#FFFFFF" label={i18n('Notice')} />
+                <span className="text-[10px] leading-[13px] text-white/90">{tc('Notice', isTc)}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('in-store')}
+                className="flex flex-col items-center"
+              >
+                <BrandIcon name="store" size={22} color="#FFFFFF" label={i18n('Store')} />
+                <span className="text-[10px] leading-[13px] text-white/90">{tc('Store', isTc)}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Sharp Editorial Search Bar (0px sharp, 20% Off tag, #F3F8F5 Search button) */}
+          <button
+            type="button"
+            onClick={() => navigate('search')}
+            className="w-full h-[38px] bg-white pl-3 pr-1 flex items-center gap-2 shadow-sm pointer-events-auto"
+          >
+            <BrandIcon name="search" size={16} color="#858585" />
+            <span className="text-[14px] leading-[20px] text-[#858585]">{tc('Coca-Cola', isTc)}</span>
+            <PromoTag label="20% Off" />
+            <div className="flex-1" />
+            <BrandIcon name="qr-scan" size={20} color="#1A1A1A" className="mr-1" />
+            <span className="h-[30px] px-3.5 bg-[#F3F8F5] text-[#28443C] text-[13px] leading-[18px] font-medium inline-flex items-center justify-center">
+              {tc('Search', isTc)}
+            </span>
+          </button>
+        </div>
+
+        {/* Bottom-right 1/2 Capsule Indicator */}
+        <span className="pointer-events-none absolute bottom-[10px] right-[12px] z-20 h-[20px] px-[8px] rounded-full bg-black/45 text-white text-[10px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
+          {heroSlide + 1}/2
+        </span>
       </section>
 
       {/* 2. 8 Circular Editorial Category Strip ("Dairy, Chilled & Eggs", "Vegetable") */}
@@ -640,7 +795,7 @@ export const MpHomePage: React.FC = () => {
                 ],
               },
               {
-                title: 'My Lists',
+                title: 'My lists',
                 items: [
                   { id: 'atlantic-salmon', img: MP_ASSETS.qualitySalmon },
                   { id: 'flash-orange', img: MP_ASSETS.qualityOrange },
@@ -684,6 +839,27 @@ export const MpHomePage: React.FC = () => {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* 3. Recommended for you — Horizontal Curated Shelf (Figma I11309:218510;11366:172414) */}
+        <section className="space-y-2.5">
+          <div className="px-4">
+            <ModuleTitle
+              title="Recommended for you"
+              onSeeAll={() => navigate('categories')}
+            />
+          </div>
+
+          <ModuleShelf className="px-4 pb-0.5">
+            {recommendedForYou.map((p) => (
+              <ProductCard
+                key={`rec-${p.id}`}
+                product={p}
+                variant="compact"
+                className="w-[144px] shrink-0"
+              />
+            ))}
+          </ModuleShelf>
         </section>
 
         {/* 4. Quality Picks — <FilterPill /> capsules + <ProductBadge /> */}
@@ -730,14 +906,6 @@ export const MpHomePage: React.FC = () => {
                 )}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('smart-tips')}
-              className="h-[24px] inline-flex items-center gap-[2px] text-[12px] leading-[16px] text-[#666666] whitespace-nowrap active:opacity-75"
-            >
-              <span>{tc('See all', isTc)}</span>
-              <BrandIcon name="chevron-right" size={16} color="#666666" />
-            </button>
           </div>
 
           {/* Wave 8 <FilterPill /> Capsules */}
@@ -787,6 +955,11 @@ export const MpHomePage: React.FC = () => {
 
                     <div className="relative w-[82px] h-[82px] bg-white overflow-hidden shrink-0">
                       <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
+                      {'badge' in p && p.badge && (
+                        <div className="absolute top-0 left-0 z-10">
+                          <ProductBadge type={p.badge} />
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0 h-full flex flex-col justify-between py-0.5">
@@ -870,7 +1043,7 @@ export const MpHomePage: React.FC = () => {
                       <span style={{ color: t.gold }}>Something Special.</span>
                     </h2>
                     <p className="text-[12px] text-white/85 mt-1.5">
-                      Curated A5 Wagyu for Everyday Indulgence.
+                      {tc('Premium Wagyu for Everyday Moments.', t.isTc)}
                     </p>
                     <span className="inline-flex items-center justify-center w-8 h-6 mt-2 bg-white text-[#1A1A1A]">
                       <BrandIcon name="arrow-right" size={14} color="#1A1A1A" />
@@ -1017,7 +1190,7 @@ export const MpHomePage: React.FC = () => {
               {
                 id: '3hreesixty',
                 name: '3hreesixty',
-                tagline: isTc ? '天然、有機及健康生活美饌' : 'Healthy, natural & organic living',
+                tagline: tc('Healthy Food & Lifestyle', isTc),
                 bgImg: MP_ASSETS.brand360Bg,
                 logoSvg: MP_ASSETS.brand360Logo,
                 deck: [
@@ -1029,7 +1202,7 @@ export const MpHomePage: React.FC = () => {
               {
                 id: 'olivers',
                 name: "OLIVER'S",
-                tagline: isTc ? '匯聚環球殿堂級美酒佳餚' : "The world's finest gourmet",
+                tagline: tc("This week's new arrivals", isTc),
                 bgImg: MP_ASSETS.brandOliversBg,
                 logoSvg: MP_ASSETS.brandOliversLogo,
                 deck: [
@@ -1137,7 +1310,7 @@ export const MpHomePage: React.FC = () => {
                 key={p.id}
                 product={p}
                 variant="compact"
-                className="w-[136px] shrink-0"
+                className="w-[144px] shrink-0"
               />
             ))}
           </ModuleShelf>
@@ -1244,12 +1417,12 @@ export const MpHomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* 9. Feed Tabs ("Recommend", "Dinner Specials", "Healthy Choices") & Waterfall */}
+        {/* 9. Feed Tabs ("Seasonal picks", "Dinner Specials", "Healthy Choices") & Waterfall */}
         <section className="pt-1">
           <div className="flex items-center gap-5 overflow-x-auto no-scrollbar px-[16px] pb-2.5 border-b border-black/5 mb-2.5">
             {(
               [
-                { id: 'recommend', label: 'Recommend', tcLabel: '推薦' },
+                { id: 'seasonal', label: 'Seasonal picks', tcLabel: '時令精選' },
                 { id: 'dinner', label: 'Dinner Specials', tcLabel: '晚餐推介' },
                 { id: 'healthy', label: 'Healthy Choices', tcLabel: '健康之選' },
               ] as const
@@ -1284,43 +1457,82 @@ export const MpHomePage: React.FC = () => {
           </div>
 
           {(() => {
-            const expandedFeed = Array.from({ length: feedPages }, (_, pageIdx) =>
-              feedProducts.map((p, itemIdx) => ({
+            const leftItems = Array.from({ length: feedPages }, (_, pageIdx) =>
+              leftBaseFeed.map((p, itemIdx) => ({
                 product: p,
-                renderKey: `${feedTab}-p${pageIdx}-i${itemIdx}-${p.id}`,
+                renderKey: `${feedTab}-l-p${pageIdx}-i${itemIdx}-${p.id}`,
               }))
             ).flat();
-            const leftItems = expandedFeed.filter((_, idx) => idx % 2 === 1);
-            const rightItems = expandedFeed.filter((_, idx) => idx % 2 === 0);
+            const rightItems = Array.from({ length: feedPages }, (_, pageIdx) =>
+              rightBaseFeed.map((p, itemIdx) => ({
+                product: p,
+                renderKey: `${feedTab}-r-p${pageIdx}-i${itemIdx}-${p.id}`,
+              }))
+            ).flat();
 
             return (
               <>
                 <div className="flex gap-[8px] items-start px-[8px]">
                   <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                    {/* Cellar Waterfall Poster with explicit 1/10 badge */}
-                    <button
-                      type="button"
-                      onClick={() => navigate('pdp', 'ruinart-rose-champagne')}
-                      className="relative w-full overflow-hidden bg-[#1D2421] block active:opacity-95"
+                    {/* 4-Slide Auto-Carousel Vertical Poster (0px sharp, 1/4 ~ 4/4 pill) */}
+                    <div
+                      onTouchStart={() => setPosterPaused(true)}
+                      onTouchEnd={() => setPosterPaused(false)}
+                      onMouseEnter={() => setPosterPaused(true)}
+                      onMouseLeave={() => setPosterPaused(false)}
+                      className="relative w-full overflow-hidden bg-[#1D2421]"
                     >
-                      <img
-                        src={MP_ASSETS.waterfallCellarBanner}
-                        alt="Good Company Great Moments"
-                        className="w-full h-auto block"
-                      />
+                      <div
+                        ref={posterTrackRef}
+                        onScroll={handlePosterScroll}
+                        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+                      >
+                        {WATERFALL_POSTERS.map((poster) => (
+                          <button
+                            key={poster.id}
+                            type="button"
+                            onClick={() => {
+                              if ('route' in poster && poster.route) {
+                                navigate(poster.route);
+                              } else if ('pdpId' in poster && poster.pdpId) {
+                                navigate('pdp', poster.pdpId);
+                              } else {
+                                navigate('smart-tips');
+                              }
+                            }}
+                            className="w-full shrink-0 snap-center block active:opacity-95"
+                          >
+                            <img
+                              src={poster.img}
+                              alt={poster.alt}
+                              className="w-full aspect-[184/256] object-cover block"
+                            />
+                          </button>
+                        ))}
+                      </div>
                       <span className="pointer-events-none absolute bottom-[8px] right-[8px] h-[22px] min-w-[38px] px-[8px] rounded-full bg-[#241B14]/85 text-white text-[11px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
-                        1/10
+                        {posterSlide + 1}/{WATERFALL_POSTERS.length}
                       </span>
-                    </button>
+                    </div>
 
                     {leftItems.map(({ product, renderKey }) => (
-                      <ProductCard key={renderKey} product={product} variant="waterfall" />
+                      <ProductCard
+                        key={renderKey}
+                        product={product}
+                        variant="waterfall"
+                        badgePosition="top-left"
+                      />
                     ))}
                   </div>
 
                   <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
                     {rightItems.slice(0, 3).map(({ product, renderKey }) => (
-                      <ProductCard key={renderKey} product={product} variant="waterfall" />
+                      <ProductCard
+                        key={renderKey}
+                        product={product}
+                        variant="waterfall"
+                        badgePosition="top-left"
+                      />
                     ))}
 
                     <div
