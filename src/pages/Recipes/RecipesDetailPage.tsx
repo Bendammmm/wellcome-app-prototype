@@ -164,32 +164,14 @@ export const RecipesDetailPage: React.FC = () => {
           <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
         </button>
 
-        <div className="flex items-center gap-[8px]">
-          <button
-            type="button"
-            onClick={() => navigate('cart')}
-            aria-label={isTc ? '購物車' : 'Cart'}
-            className="relative w-[36px] h-[36px] rounded-full bg-white/90 backdrop-blur-xs shadow-xs flex items-center justify-center active:scale-95"
-          >
-            <BrandIcon name="tab-cart" size={20} color="#1A1A1A" />
-            {cartCount > 0 && (
-              <span
-                className="absolute -top-[2px] -right-[2px] min-w-[15px] h-[15px] px-[3px] rounded-full border border-white text-[9px] leading-[13px] font-semibold text-[#1A1A1A] flex items-center justify-center tabular-nums"
-                style={{ backgroundColor: 'var(--color-accent-gold)' }}
-              >
-                {cartCount > 99 ? '99+' : cartCount}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={handleShare}
-            aria-label={isTc ? '分享' : 'Share'}
-            className="w-[36px] h-[36px] rounded-full bg-white/90 backdrop-blur-xs shadow-xs flex items-center justify-center active:scale-95"
-          >
-            <BrandIcon name="share" size={20} color="#1A1A1A" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label={isTc ? '分享' : 'Share'}
+          className="w-[36px] h-[36px] rounded-full bg-white/90 backdrop-blur-xs shadow-xs flex items-center justify-center active:scale-95"
+        >
+          <BrandIcon name="share" size={20} color="#1A1A1A" />
+        </button>
       </div>
 
       {/* Scrolled Sticky Navigation Bar */}
@@ -201,7 +183,7 @@ export const RecipesDetailPage: React.FC = () => {
         }`}
       >
         <div className="h-[48px] px-[12px] flex items-center justify-between gap-[8px]">
-          <div className="w-[76px] flex items-center shrink-0">
+          <div className="w-[36px] flex items-center shrink-0">
             <button
               type="button"
               onClick={goBack}
@@ -212,34 +194,18 @@ export const RecipesDetailPage: React.FC = () => {
             </button>
           </div>
 
-          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-heading text-heading truncate">
+          <h1 className="flex-1 text-center text-[16px] leading-[24px] font-bold font-sans text-[#1A1A1A] truncate">
             {displayTitle}
           </h1>
 
-          <div className="w-[76px] flex items-center justify-end gap-[4px] shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate('cart')}
-              aria-label={isTc ? '購物車' : 'Cart'}
-              className="relative w-[36px] h-[36px] flex items-center justify-center shrink-0"
-            >
-              <BrandIcon name="tab-cart" size={21} color="#1A1A1A" />
-              {cartCount > 0 && (
-                <span
-                  className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[3px] rounded-full border border-white text-[9px] leading-[12px] font-medium text-[#1A1A1A] flex items-center justify-center tabular-nums"
-                  style={{ backgroundColor: 'var(--color-accent-gold)' }}
-                >
-                  {cartCount > 99 ? '99+' : cartCount}
-                </span>
-              )}
-            </button>
+          <div className="w-[36px] flex items-center justify-end shrink-0">
             <button
               type="button"
               onClick={handleShare}
               aria-label={isTc ? '分享' : 'Share'}
               className="w-[36px] h-[36px] flex items-center justify-center shrink-0"
             >
-              <BrandIcon name="share" size={20} color="#1A1A1A" />
+              <BrandIcon name="share" size={24} color="#1A1A1A" />
             </button>
           </div>
         </div>
@@ -319,49 +285,95 @@ export const RecipesDetailPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 4. Production Steps (1 ~ 5) */}
-        <section className="bg-card p-[16px] flex flex-col gap-[16px]">
-          <ModuleTitle title={isTc ? '製作步驟' : 'Production steps'} />
+        {/* 4. Video Tutorial (if configured) OR Production Steps (1 ~ 5) */}
+        {recipe.tutorialVideo ? (
+          <section className="bg-card p-[16px] flex flex-col gap-[12px]">
+            <ModuleTitle title={isTc ? '教學影片' : 'Video tutorial'} />
+            <button
+              type="button"
+              onClick={() =>
+                showToast(
+                  isTc
+                    ? '全屏影片播放功能暫未開放'
+                    : 'Full-screen video playback coming soon'
+                )
+              }
+              aria-label={isTc ? '播放教學影片' : 'Play video tutorial'}
+              className="w-full aspect-video relative bg-[#1A1A1A] rounded-none overflow-hidden cursor-pointer group"
+            >
+              <img
+                src={recipe.tutorialVideo.coverImage}
+                alt={displayTitle}
+                className="w-full h-full object-cover"
+              />
+              <div
+                className="absolute inset-0 bg-black/20 pointer-events-none"
+                aria-hidden="true"
+              />
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="w-[56px] h-[56px] rounded-full bg-black/55 backdrop-blur-xs border border-white/85 flex items-center justify-center shadow-lg group-active:scale-95 transition-transform">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="translate-x-[1px]"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 3.5L16.5 10L5 16.5V3.5Z" fill="#FFFFFF" />
+                  </svg>
+                </span>
+              </span>
+              <span className="absolute bottom-[10px] right-[10px] px-[8px] py-[2px] bg-black/70 text-white text-[11px] leading-[16px] font-medium tabular-nums">
+                {recipe.tutorialVideo.duration}
+              </span>
+            </button>
+          </section>
+        ) : (
+          <section className="bg-card p-[16px] flex flex-col gap-[16px]">
+            <ModuleTitle title={isTc ? '製作步驟' : 'Production steps'} />
 
-          <div className="flex flex-col gap-[20px]">
-            {recipe.steps.map((step) => {
-              const stepTitle = isTc ? step.titleTc : step.title;
-              const stepDesc = isTc ? step.descriptionTc : step.description;
+            <div className="flex flex-col gap-[20px]">
+              {recipe.steps.map((step) => {
+                const stepTitle = isTc ? step.titleTc : step.title;
+                const stepDesc = isTc ? step.descriptionTc : step.description;
 
-              return (
-                <div
-                  key={step.stepNumber}
-                  className="flex flex-col gap-[10px]"
-                >
-                  <div className="flex items-center gap-[8px]">
-                    <span
-                      className="px-[8px] py-[2px] text-[11px] leading-[16px] font-bold font-heading text-white rounded-none shrink-0"
-                      style={{ backgroundColor: 'var(--color-brand-primary)' }}
-                    >
-                      {isTc ? `步驟 ${step.stepNumber}` : `STEP ${step.stepNumber}`}
-                    </span>
-                    <h3 className="text-[15px] leading-[22px] font-bold font-heading text-[#1A1A1A]">
-                      {stepTitle}
-                    </h3>
+                return (
+                  <div
+                    key={step.stepNumber}
+                    className="flex flex-col gap-[10px]"
+                  >
+                    <div className="flex items-center gap-[8px]">
+                      <span
+                        className="px-[8px] py-[2px] text-[11px] leading-[16px] font-bold font-heading text-white rounded-none shrink-0"
+                        style={{ backgroundColor: 'var(--color-brand-primary)' }}
+                      >
+                        {isTc ? `步驟 ${step.stepNumber}` : `STEP ${step.stepNumber}`}
+                      </span>
+                      <h3 className="text-[15px] leading-[22px] font-bold font-heading text-[#1A1A1A]">
+                        {stepTitle}
+                      </h3>
+                    </div>
+
+                    <p className="text-[14px] leading-[21px] text-[#3D3D3D]">
+                      {stepDesc}
+                    </p>
+
+                    <div className="w-full h-[188px] bg-[#EAE6DE] rounded-none overflow-hidden">
+                      <img
+                        src={step.image}
+                        alt={stepTitle}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
-
-                  <p className="text-[14px] leading-[21px] text-[#3D3D3D]">
-                    {stepDesc}
-                  </p>
-
-                  <div className="w-full h-[188px] bg-[#EAE6DE] rounded-none overflow-hidden">
-                    <img
-                      src={step.image}
-                      alt={stepTitle}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* 5. Perfect Pairings Shelf (3 Drinks / Wines with full-width + Add button) */}
         <section className="bg-card p-[16px] flex flex-col gap-[12px]">
@@ -396,7 +408,7 @@ export const RecipesDetailPage: React.FC = () => {
         >
           <BrandIcon
             name="tab-cart"
-            size={25}
+            size={24}
             color="var(--color-brand-primary)"
           />
           {cartCount > 0 && (
