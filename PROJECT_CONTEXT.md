@@ -1,7 +1,7 @@
 # Wellcome & Market Place App Prototype — Architecture & Maintenance Handbook (v3.0)
 
 > **Single Source of Truth for Every Future AI Conversation & Designer (Updated 2026-12-10):**
-> Read this file together with **[../docs/we-mp-design-system-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-design-system-spec.md)** and **[../docs/we-mp-icon-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-icon-spec.md)** before writing any code. All **26 pages**, both active brands (`Wellcome` & `Market Place` [`MP New` Filled]), both languages (`EN` & `HK TC`), the relational state engine, URL deep-linking, Director Dock, Split Compare Stage, and Hardened 5-Gate Visual QA workflow follow the exact contracts documented below.
+> Read this file together with **[../docs/we-mp-design-system-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-design-system-spec.md)** and **[../docs/we-mp-icon-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-icon-spec.md)** before writing any code. All **29 pages**, both active brands (`Wellcome` & `Market Place` [`MP New` Filled]), both languages (`EN` & `HK TC`), the relational state engine, URL deep-linking, Director Dock, Split Compare Stage, and Hardened 5-Gate Visual QA workflow follow the exact contracts documented below.
 
 ---
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. Complete 26-Page Architecture Map & Directory Index
+## 2. Complete 29-Page Architecture Map & Directory Index
 
 ### 2.1 Directory Structure
 
@@ -67,7 +67,7 @@ wellcome-app/
     └── pages/                       # 26 full-featured dual-brand bilingual pages (see table below)
 ```
 
-### 2.2 Full 26-Page Route Index (`RoutePage`)
+### 2.2 Full 29-Page Route Index (`RoutePage`)
 
 | Group | `RoutePage` ID | Component File | Key Responsibilities |
 | :--- | :--- | :--- | :--- |
@@ -81,9 +81,12 @@ wellcome-app/
 | | `recipes-detail` | `pages/Recipes/RecipesDetailPage.tsx` | **MP-only** recipe step guide & one-tap ingredient bundle add-to-cart |
 | **Cart & Checkout** | `cart` | `pages/Cart/CartPage.tsx` | **Secondary page (no bottom TabBar)**, default empty state (`11332:32420`), multi-buy promo groups, 1:1 horizontal `Unavailable items` (`8938:225156`), 2-tab horizontal recommendations |
 | | `smart-tips` | `pages/Cart/SmartTipsPage.tsx` | Expanded milestone bar + price-range add-on grid to hit free delivery |
-| | `checkout` | `pages/Checkout/CheckoutPage.tsx` | Read-only fulfillment address/store card (no top fulfillment switch tabs), slot picker, vouchers, payment submit |
+| | `coupon-select` | `pages/Coupons/CouponPage.tsx` (`mode="select"`) | **Shared Cart Price Breakdown & Checkout Coupon secondary page** (`11413:176377`): promo code input, circular checkbox selection (`combinable` stacking), `Unusable:` reason bar, `View expired voucher` |
+| | `checkout` | `pages/Checkout/CheckoutPage.tsx` | Read-only fulfillment address/store card (no top fulfillment switch tabs), slot picker, synced `Coupon` (`coupon-select`), vouchers, payment submit |
 | | `payment-success` | `pages/Checkout/PaymentSuccessPage.tsx` | Newly created order confirmation + earned yuu points & stamps |
-| **Me & After-sales** | `me` | `pages/Me/MePage.tsx` | Solid `bg-canvas` sticky header (no blur), unified `CartCountBadge` order badges, `Survey` coming-soon toast |
+| **Me & After-sales** | `me` | `pages/Me/MePage.tsx` | Solid `bg-canvas` sticky header (no blur), `Coupon` wallet entry (`coupons`), unified `CartCountBadge` order badges, `Survey` coming-soon toast |
+| | `coupons` | `pages/Coupons/CouponPage.tsx` (`mode="account"`) | **My Account Coupon wallet secondary page** (`11413:176366`): promo code input, `88×24` `Use` (`使用`) action buttons, `Usage Rules` drawer, `View expired voucher` |
+| | `coupon-expired` | `pages/Coupons/CouponPage.tsx` (`mode="expired"`) | **Expired Coupons secondary page** (`11413:176388`): `Expired` header, greyed tickets with top-right `EXPIRED` watermark stamp |
 | | `yuu-id` | `pages/Me/YuuIdPage.tsx` | Fullscreen QR/barcode member card, copy ID, claimed coupons |
 | | `my-card` | `pages/Me/MyCardPage.tsx` | Saved payment bank cards management & `+ Add New Card` drawer |
 | | `help-center` | `pages/Me/HelpCenterPage.tsx` | Searchable Q&A / FAQ accordion & category pills |
