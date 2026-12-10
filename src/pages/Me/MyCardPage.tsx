@@ -595,7 +595,7 @@ export const MyCardPage: React.FC = () => {
           className="w-full h-[46px] rounded-btn bg-brand text-on-brand text-[15px] leading-[22px] font-bold inline-flex items-center justify-center gap-[6px] active:opacity-90 transition-opacity"
         >
           <BrandIcon name="plus" size={18} color="#FFFFFF" />
-          <span>{isTc ? '+ 新增銀行卡' : '+ Add New Card'}</span>
+          <span>{isTc ? '新增銀行卡' : 'Add New Card'}</span>
         </button>
       </div>
 

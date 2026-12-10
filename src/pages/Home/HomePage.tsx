@@ -1230,7 +1230,7 @@ export const HomePage: React.FC = () => {
                             </button>
                           ))}
                         </div>
-                        <span className="pointer-events-none absolute bottom-[8px] right-[8px] h-[20px] px-[8px] rounded-full bg-black/45 text-white text-[10px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
+                        <span className="pointer-events-none absolute bottom-[6px] right-[6px] h-[25px] min-w-[46px] px-[10px] rounded-full bg-[#3A2715] text-white text-[11px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums shadow-xs">
                           {posterSlide + 1}/{WATERFALL_POSTERS.length}
                         </span>
                       </div>

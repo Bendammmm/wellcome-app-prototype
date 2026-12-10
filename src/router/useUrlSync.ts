@@ -203,7 +203,10 @@ function parseRoutePageParam(raw: string | null): RoutePage | undefined {
 
 function parseSeedParam(raw: string | null): SeedPresetId | undefined {
   if (!raw) return undefined;
-  const v = raw.trim().toLowerCase() as SeedPresetId;
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'empty' || normalized === 'empty-cart') return 'default';
+  if (normalized === 'promo' || normalized === 'demo') return 'demo-cart';
+  const v = normalized as SeedPresetId;
   return VALID_SEED_PRESETS.has(v) ? v : undefined;
 }
 
