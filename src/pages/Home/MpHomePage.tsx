@@ -327,8 +327,8 @@ export const MpHomePage: React.FC = () => {
 
     const rankIcons: Record<number, string> = {
       1: MP_ASSETS.rank1,
-      2: MP_ASSETS.rank2,
-      3: MP_ASSETS.rank3,
+      2: MP_ASSETS.rank1,
+      3: MP_ASSETS.rank1,
     };
 
     const ranked = ordered.map((item, idx) => ({
@@ -405,7 +405,7 @@ export const MpHomePage: React.FC = () => {
       id: 'brand2',
       name: 'Bibigo',
       logo: MP_ASSETS.brandTab2,
-      bg: '#E8E3D9',
+      bg: '#583721',
       heroImg: MP_ASSETS.preorderChampagneBg,
       products: [
         { ...PRODUCTS.find((p) => p.id === 'belena-shiraz')!, promoTags: [] },
@@ -416,7 +416,7 @@ export const MpHomePage: React.FC = () => {
       id: 'brand3',
       name: 'Woolworths',
       logo: MP_ASSETS.brandTab3,
-      bg: '#EDE4DC',
+      bg: '#633223',
       heroImg: MP_ASSETS.preorderWagyuBg,
       products: [
         { ...PRODUCTS.find((p) => p.id === 'us-beef-blade')!, promoTags: [] },
@@ -427,7 +427,7 @@ export const MpHomePage: React.FC = () => {
       id: 'benecol',
       name: 'Benecol',
       logo: MP_ASSETS.brandTab4,
-      bg: '#E2ECE7',
+      bg: '#E97B20',
       heroImg: MP_ASSETS.brand360Bg,
       products: [
         { ...PRODUCTS.find((p) => p.id === 'fuji-apple')!, promoTags: [] },
@@ -863,22 +863,21 @@ export const MpHomePage: React.FC = () => {
         </section>
 
         {/* 4. Quality Picks — <FilterPill /> capsules + <ProductBadge /> */}
-        <section className="relative overflow-hidden pb-2">
-          <div className="absolute inset-x-0 top-0 h-[360px] pointer-events-none overflow-hidden">
-            <img
-              src={MP_ASSETS.qualityBg}
-              alt=""
-              className="w-full h-full object-cover object-[center_48%]"
-            />
-            <div
-              className="absolute inset-x-0 bottom-0 h-[150px]"
-              style={{
-                background: `linear-gradient(180deg, rgba(247,245,240,0) 0%, ${t.canvasBg} 85%)`,
-              }}
-            />
-          </div>
+        <section className="relative w-full h-[550px] overflow-hidden">
+          <img
+            src={MP_ASSETS.qualityBg}
+            alt=""
+            className="pointer-events-none absolute left-[-35px] top-[-81px] w-[428px] h-[580px] max-w-none object-cover"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 top-[356px] h-[198px]"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(251, 224, 198, 0) 0%, #F7F5F0 63.56%, #F7F5F0 100%)',
+            }}
+          />
 
-          <div className="relative z-10 pt-4 pb-2 px-4 flex items-end justify-between">
+          <div className="relative z-10 h-[120px] px-4 pt-[26px] flex flex-col justify-start">
             <div>
               <p className="text-[10px] tracking-[0.06em] uppercase text-[#724300] font-normal mb-0.5">
                 {isTc ? '為你嚴選' : 'CURATED FOR YOU'}
@@ -909,7 +908,7 @@ export const MpHomePage: React.FC = () => {
           </div>
 
           {/* Wave 8 <FilterPill /> Capsules */}
-          <div className="relative z-10 flex gap-[8px] overflow-x-auto no-scrollbar px-4 py-2">
+          <div className="relative z-10 h-[48px] flex items-center gap-[8px] overflow-x-auto no-scrollbar px-4">
             {QUALITY_CATS.map((cat) => {
               const active = qualityCat === cat;
               return (
@@ -926,7 +925,7 @@ export const MpHomePage: React.FC = () => {
           </div>
 
           {/* Horizontal Swipeable Ranked Groups: 1-3, 4-6, 7-9 */}
-          <div className="relative z-10 flex gap-[8px] overflow-x-auto snap-x snap-mandatory scroll-px-4 no-scrollbar px-4 pb-1">
+          <div className="relative z-10 flex gap-[8px] overflow-x-auto snap-x snap-mandatory scroll-px-4 no-scrollbar px-4">
             {qualityGroups.map((group, groupIdx) => (
               <div
                 key={`qgroup-${groupIdx}`}
@@ -972,21 +971,30 @@ export const MpHomePage: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex items-end justify-between gap-2">
-                        <div className="min-w-0">
-                          <PriceBlock
-                            price={p.price}
-                            originalPrice={p.originalPrice}
-                            size="sm"
-                          />
-                          <p className="text-[10px] leading-[12px] text-[#3D3D3D] font-medium mt-0.5 h-[12px]">
-                            {'saved' in p && p.saved ? tc(p.saved, t.isTc) : ''}
-                          </p>
+                        <div className="min-w-0 flex flex-col items-start">
+                          {'saved' in p && Boolean(p.saved) ? (
+                            <>
+                              <PriceBlock price={p.price} size="sm" />
+                              <p className="text-[11px] leading-[13px] text-[#3D3D3D] font-normal mt-[2px]">
+                                {tc(p.saved!, t.isTc)}
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              {p.originalPrice && p.originalPrice > p.price && (
+                                <span className="text-[11px] leading-[13px] text-[#858585] line-through tabular-nums mb-[1px]">
+                                  &#36;{p.originalPrice.toFixed(2)}
+                                </span>
+                              )}
+                              <PriceBlock price={p.price} size="sm" className="leading-none" />
+                            </>
+                          )}
                         </div>
 
                         <div className="relative w-[32px] h-[32px] shrink-0">
                           <ProductAddControl
                             productId={p.id}
-                            className="absolute right-0 top-1/2 -translate-y-1/2 z-20"
+                            className="absolute right-0 bottom-0 z-20"
                           />
                         </div>
                       </div>
@@ -1325,7 +1333,7 @@ export const MpHomePage: React.FC = () => {
             />
           </div>
 
-          <div className="flex gap-[8px] overflow-x-auto no-scrollbar px-4">
+          <div className="flex gap-[8px] overflow-x-auto no-scrollbar px-4 pb-[5px]">
             {featuredBrands.map((brand, idx) => {
               const active = idx === activeBrandIdx;
               return (
@@ -1333,7 +1341,7 @@ export const MpHomePage: React.FC = () => {
                   key={brand.id}
                   type="button"
                   onClick={() => setActiveBrandIdx(idx)}
-                  className="w-[88px] h-[40px] shrink-0 bg-white flex items-center justify-center px-2 transition-colors"
+                  className="relative w-[88px] h-[40px] shrink-0 bg-white flex items-center justify-center px-2 transition-colors"
                   style={{
                     border: active ? `1.5px solid ${t.primary}` : '1px solid #E0E0E0',
                   }}
@@ -1370,13 +1378,20 @@ export const MpHomePage: React.FC = () => {
                       className="max-h-[26px] max-w-[68px] object-contain"
                     />
                   )}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-[4px] left-1/2 -translate-x-1/2 w-[7px] h-[7px] rotate-45 border-r-[1.5px] border-b-[1.5px] bg-white z-10"
+                      style={{ borderColor: t.primary }}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
 
           <div
-            className="relative overflow-hidden py-2 pl-[114px] pr-2 transition-colors"
+            className="relative overflow-hidden py-[10px] pr-[10px] pl-[114px] transition-colors"
             style={{ backgroundColor: activeBrand.bg }}
           >
             <div className="absolute left-0 top-0 bottom-0 w-[160px] pointer-events-none overflow-hidden">
@@ -1386,12 +1401,12 @@ export const MpHomePage: React.FC = () => {
                 className="w-full h-full object-cover object-center"
               />
               <div
-                className="absolute inset-y-0 right-0 w-[48px]"
+                className="absolute inset-y-0 right-0 w-[56px]"
                 style={{
-                  background: `linear-gradient(90deg, rgba(0,0,0,0) 0%, ${activeBrand.bg} 100%)`,
+                  background: `linear-gradient(90deg, transparent 0%, ${activeBrand.bg} 100%)`,
                 }}
               />
-              <div className="absolute top-2 left-2 bg-white/95 px-2 py-1 shadow-xs">
+              <div className="absolute top-0 left-0 rounded-br-[16px] bg-white px-2.5 py-1.5 shadow-xs">
                 {activeBrand.id === 'benecol' ? (
                   <span className="text-[12px] font-extrabold text-[#007C7B]">Benecol</span>
                 ) : (
@@ -1404,7 +1419,7 @@ export const MpHomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="relative z-10 grid grid-cols-2 gap-[4px] bg-white p-1.5 shadow-xs">
+            <div className="relative z-10 grid grid-cols-2 gap-[4px] bg-white p-[6px]">
               {activeBrand.products.slice(0, 2).map((p, idx) => (
                 <ProductCard
                   key={`${activeBrand.id}-${idx}`}
@@ -1557,10 +1572,7 @@ export const MpHomePage: React.FC = () => {
                               />
                               <span
                                 className="absolute top-0 left-0 w-[15px] h-[15px] text-white text-[10px] font-bold flex items-center justify-center"
-                                style={{
-                                  backgroundColor:
-                                    rank === 1 ? '#D4A853' : rank === 2 ? '#9AA5B1' : '#C08A5B',
-                                }}
+                                style={{ backgroundColor: '#D4A853' }}
                               >
                                 {rank}
                               </span>
