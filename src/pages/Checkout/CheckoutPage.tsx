@@ -240,7 +240,7 @@ export const CheckoutPage: React.FC = () => {
               className="flex items-center justify-between gap-[16px] h-[16px] w-full text-left"
             >
               <div className="flex items-center gap-[16px] text-[12px] leading-[16px] text-[#666666]">
-                <span>{currentAddr.recipient}</span>
+                <span>{i18n(currentAddr.recipient)}</span>
                 <span>{currentAddr.phone}</span>
               </div>
               <BrandIcon name="chevron-right" size={16} color="#858585" />

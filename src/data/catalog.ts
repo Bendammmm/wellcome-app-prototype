@@ -952,7 +952,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Sweet, firm peeled black tiger prawns flash-frozen at sea — ready in minutes for creamy pasta or garlic sautés.',
     descriptionTc: '船凍去殼野生黑虎蝦仁，肉質爽彈鮮甜，解凍即可快炒或烹調忌廉意粉。',
-    image: '/assets/figma/mp/recipe-pasta.png',
+    image: '/assets/figma/recipes-hd/ing-tiger-prawns.png',
     price: 92.0,
     originalPrice: 108.0,
     soldText: '1.3k sold',
