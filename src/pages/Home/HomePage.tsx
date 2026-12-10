@@ -23,6 +23,40 @@ import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressB
 import type { PromoGroupId } from '../../types';
 import { useI18n } from '../../i18n/mpTc';
 
+const HOME_CATEGORIES = [
+  { id: 'rice', en: 'Rice', tc: '米油雜貨', img: '/assets/figma/home-v2/cat-rice.png' },
+  {
+    id: 'still-drinks',
+    en: 'Still Drinks',
+    tc: '飲品茶水',
+    img: '/assets/figma/home-v2/cat-still-drinks.png',
+  },
+  {
+    id: 'frozen-food',
+    en: 'Frozen Food',
+    tc: '急凍食品',
+    img: '/assets/figma/home-v2/cat-frozen-food.png',
+  },
+  { id: 'noodles', en: 'Noodles', tc: '粉麵快食', img: '/assets/figma/home-v2/cat-noodles.png' },
+  { id: 'snacks', en: 'Snacks', tc: '零食餅乾', img: '/assets/figma/home-v2/cat-snacks.png' },
+] as const;
+
+const RECOMMENDED_IDS = [
+  'ferrarini-ham',
+  'emina-cheese',
+  'atlantic-salmon',
+  'amaou-strawberries',
+  'shine-muscat-grapes',
+] as const;
+
+const FLASH_DEAL_IDS = [
+  'pakfook-soya-milk',
+  'wanchai-ferry-dumplings',
+  'snyders-pretzel',
+  'fuji-apple',
+  'zespri-kiwi',
+] as const;
+
 const TOP_SALES_CATS = [
   'All',
   'Fruit & Vegetable',
@@ -34,9 +68,9 @@ const TOP_SALES_CATS = [
 type TopSalesCat = (typeof TOP_SALES_CATS)[number];
 
 const FEED_TABS = [
-  { id: 'recommend', en: 'Recommend', tc: '推薦' },
-  { id: 'cny', en: 'Chinese New Year', tc: '賀年精選' },
-  { id: 'weekly', en: 'Weekly Ads', tc: '每週精選' },
+  { id: 'seasonal', en: 'Seasonal picks', tc: '時令精選' },
+  { id: 'deals', en: 'Deals for you', tc: '專享優惠' },
+  { id: 'essentials', en: 'Home Essentials', tc: '家居必備' },
   { id: 'fresh', en: 'Fresh Picks', tc: '新鮮精選' },
 ] as const;
 
@@ -52,14 +86,9 @@ interface WaterfallPosterItem {
 
 const WATERFALL_POSTERS: WaterfallPosterItem[] = [
   {
-    id: 'poster-member',
-    img: BANNERS.weeklyDeals2,
-    alt: 'Member Specials Save 30%',
-  },
-  {
-    id: 'poster-weekly',
-    img: BANNERS.weeklyDeals,
-    alt: 'Weekly Deals 20% off',
+    id: 'poster-maxims-mooncake',
+    img: '/assets/figma/home-v2/poster-maxims-mooncake.png',
+    alt: "Maxim's Mooncake Voucher Special Offer",
   },
   {
     id: 'poster-fruit',
@@ -72,6 +101,11 @@ const WATERFALL_POSTERS: WaterfallPosterItem[] = [
     img: '/assets/figma/banners/waterfall_wine_deals.png',
     alt: 'Cellar Specials Top Wine Picks',
     pdpId: 'belena-shiraz',
+  },
+  {
+    id: 'poster-member',
+    img: BANNERS.weeklyDeals2,
+    alt: 'Member Specials Save 30%',
   },
 ];
 
@@ -89,27 +123,27 @@ function toHomeSlot(id: string, badge?: string) {
 }
 
 const PREORDER_SLOT_1 = [
+  toHomeSlot('hairy-crab-pack'),
   toHomeSlot('zespri-kiwi', '20% Off'),
   toHomeSlot('fuji-apple', '10% Off'),
-  toHomeSlot('jumbo-blueberry', 'Special'),
 ];
 
 const PREORDER_SLOT_2 = [
-  toHomeSlot('flash-orange'),
+  toHomeSlot('tasmania-cherry-2kg'),
   toHomeSlot('us-beef-blade'),
   toHomeSlot('emina-cheese'),
 ];
 
 const NEW_SLOT = [
-  toHomeSlot('flash-tea'),
   toHomeSlot('ferrarini-ham'),
+  toHomeSlot('flash-tea'),
   toHomeSlot('bin-180-wine'),
 ];
 
 const SIGNATURE_SLOT = [
+  toHomeSlot('pakfook-soya-milk'),
+  toHomeSlot('flash-orange'),
   toHomeSlot('jumbo-blueberry'),
-  toHomeSlot('flash-apple'),
-  toHomeSlot('nissin-bowl'),
 ];
 
 function toOfferItems(ids: string[]) {
@@ -213,15 +247,13 @@ export const HomePage: React.FC = () => {
 
   const [scrolled, setScrolled] = useState(false);
   const [topSalesCat, setTopSalesCat] = useState<TopSalesCat>('All');
-  const [feedTab, setFeedTab] = useState<FeedTabId>('recommend');
+  const [feedTab, setFeedTab] = useState<FeedTabId>('seasonal');
   const [feedPages, setFeedPages] = useState(2);
-  const [bentoSlide, setBentoSlide] = useState(0);
   const [posterSlide, setPosterSlide] = useState(0);
   const [posterPaused, setPosterPaused] = useState(false);
   const [tick3s, setTick3s] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const bentoTrackRef = useRef<HTMLDivElement>(null);
   const posterTrackRef = useRef<HTMLDivElement>(null);
   const feedSentinelRef = useRef<HTMLDivElement>(null);
 
@@ -279,20 +311,6 @@ export const HomePage: React.FC = () => {
     return () => clearInterval(id);
   }, [posterPaused]);
 
-  const handleBentoScroll = () => {
-    const el = bentoTrackRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth);
-    setBentoSlide(Math.min(1, Math.max(0, idx)));
-  };
-
-  const scrollToBento = (idx: number) => {
-    const el = bentoTrackRef.current;
-    if (!el) return;
-    el.scrollTo({ left: idx * el.clientWidth, behavior: 'smooth' });
-    setBentoSlide(idx);
-  };
-
   const handlePosterScroll = () => {
     const el = posterTrackRef.current;
     if (!el || el.clientWidth === 0) return;
@@ -318,10 +336,18 @@ export const HomePage: React.FC = () => {
     : `· ${currentStore.shortNavLabel}`;
 
   const flashProducts = useMemo(
-    () => [
-      ...PRODUCTS.filter((p) => p.isFlashDeal),
-      ...PRODUCTS.filter((p) => !p.isFlashDeal).slice(0, 5),
-    ],
+    () =>
+      FLASH_DEAL_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
+        (p): p is (typeof PRODUCTS)[number] => Boolean(p)
+      ),
+    []
+  );
+
+  const recommendedProducts = useMemo(
+    () =>
+      RECOMMENDED_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(
+        (p): p is (typeof PRODUCTS)[number] => Boolean(p)
+      ),
     []
   );
 
@@ -385,6 +411,15 @@ export const HomePage: React.FC = () => {
 
   const feedProducts = useMemo(() => {
     const orderedIds = [
+      'amaou-strawberries',
+      'shine-muscat-grapes',
+      'taoti-soya-milk-6pk',
+      'golden-elephant-rice-8kg',
+      'pakfook-soya-milk',
+      'wanchai-ferry-dumplings',
+      'snyders-pretzel',
+      'hairy-crab-pack',
+      'tasmania-cherry-2kg',
       'bin-180-wine',
       'belena-shiraz',
       'jumbo-blueberry',
@@ -397,8 +432,18 @@ export const HomePage: React.FC = () => {
     const base = orderedIds
       .map((id) => PRODUCTS.find((p) => p.id === id))
       .filter((p): p is (typeof PRODUCTS)[number] => Boolean(p));
-    if (feedTab === 'cny') return [...base].sort((a, b) => b.price - a.price);
-    if (feedTab === 'weekly') return [...base].reverse();
+    if (feedTab === 'deals') {
+      return [
+        ...base.filter((p) => Boolean(p.promoTags?.length || p.originalPrice)),
+        ...base.filter((p) => !p.promoTags?.length && !p.originalPrice),
+      ];
+    }
+    if (feedTab === 'essentials') {
+      return [
+        ...base.filter((p) => p.category === 'Noodles & Pantry' || p.category === 'Snacks & Dairy'),
+        ...base.filter((p) => p.category !== 'Noodles & Pantry' && p.category !== 'Snacks & Dairy'),
+      ];
+    }
     if (feedTab === 'fresh') {
       return [
         ...base.filter((p) => p.category === 'Fruit & Vegetable' || p.category === 'Meat & Seafood'),
@@ -523,16 +568,21 @@ export const HomePage: React.FC = () => {
         </header>
       )}
 
-      {/* Immersive Christmas Header (291px, Figma 2329:171344) */}
-      <section className="relative w-full h-[291px] overflow-hidden rounded-b-[16px]">
+      {/* Immersive Winter Solstice Header (291px, Figma 2329:171344) */}
+      <section className="relative w-full h-[291px] overflow-hidden rounded-b-[16px] bg-[#DEC4A7]">
         <img
-          src={ASSETS.christmasHeader}
-          alt="Christmas Specials Up to 50% OFF"
+          src={ASSETS.winterSolsticeHeader}
+          alt="Winter Solstice Sweet moments. Closer hearts."
           className="absolute inset-0 w-full h-full object-cover object-bottom"
         />
-        <div className="absolute inset-x-0 top-0 h-[140px] bg-gradient-to-b from-sky-200/70 via-sky-100/40 to-transparent pointer-events-none" />
+        <button
+          type="button"
+          aria-label="Winter Solstice Specials"
+          onClick={() => navigate('smart-tips')}
+          className="absolute inset-x-0 bottom-0 h-[136px] z-10 cursor-pointer"
+        />
 
-        <div className="relative z-10 px-3 pt-[max(14px,env(safe-area-inset-top))] space-y-2">
+        <div className="relative z-20 px-3 pt-[max(14px,env(safe-area-inset-top))] space-y-2">
           <div className="flex items-start justify-between">
             <div className="space-y-1 min-w-0 flex-1 pr-2">
               <button
@@ -565,7 +615,13 @@ export const HomePage: React.FC = () => {
                 onClick={() => showToast(i18n('No new notifications'))}
                 className="flex flex-col items-center text-[#1A1A1A]"
               >
-                <BrandIcon name="bell-notice" size={24} color="#1A1A1A" label={i18n('Notice')} />
+                <span className="relative inline-flex">
+                  <BrandIcon name="bell-notice" size={24} color="#1A1A1A" label={i18n('Notice')} />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[2.5px] right-[2.5px] w-[7.5px] h-[7.5px] rounded-full bg-[#FFCF00]"
+                  />
+                </span>
                 <span className="text-[10px] leading-[14px] font-medium">{i18n('Notice')}</span>
               </button>
               <button
@@ -631,97 +687,45 @@ export const HomePage: React.FC = () => {
           </div>
         </Module>
 
-        {/* 2. Weekly Deals Bento Carousel — Horizontal Swipeable 2 Slides */}
-        <section className="space-y-[8px]">
-          <div
-            ref={bentoTrackRef}
-            onScroll={handleBentoScroll}
-            className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-[8px]"
-          >
-            {/* Slide 1: Exact 3x Figma Banners */}
-            <div className="w-full shrink-0 snap-center grid grid-cols-2 gap-[8px]">
+        {/* 2. Category — 5-Column Photo Circles (Figma 11366:212250) */}
+        <section className="bg-white rounded-[12px] px-[10px] py-[12px]">
+          <div className="grid grid-cols-5 gap-[4px]">
+            {HOME_CATEGORIES.map((cat) => (
               <button
+                key={cat.id}
                 type="button"
-                onClick={() => navigate('smart-tips')}
-                className="rounded-[12px] overflow-hidden active:opacity-95"
+                onClick={() => navigate('categories')}
+                className="flex flex-col items-center gap-[6px] min-w-0 active:opacity-80"
               >
                 <img
-                  src={BANNERS.weeklyDeals}
-                  alt="Weekly Deals 20% off"
-                  className="w-full h-auto block rounded-[12px]"
+                  src={cat.img}
+                  alt={isTc ? cat.tc : cat.en}
+                  className="w-[56px] h-[56px] rounded-full object-contain shrink-0"
                 />
+                <span className="text-[11px] leading-[14px] font-medium text-[#1A1A1A] text-center line-clamp-2">
+                  {isTc ? cat.tc : cat.en}
+                </span>
               </button>
-              <div className="relative rounded-[12px] overflow-hidden">
-                <img
-                  src={BANNERS.freshQuality}
-                  alt="Fresh & Tasty / Quality Picks"
-                  className="w-full h-auto block rounded-[12px]"
-                />
-                <button
-                  type="button"
-                  aria-label="Fresh & Tasty"
-                  onClick={() => navigate('pdp', 'zespri-kiwi')}
-                  className="absolute inset-x-0 top-0 h-1/2"
-                />
-                <button
-                  type="button"
-                  aria-label="Quality Picks"
-                  onClick={() => navigate('pdp', 'us-beef-blade')}
-                  className="absolute inset-x-0 bottom-0 h-1/2"
-                />
-              </div>
-            </div>
-
-            {/* Slide 2: Companion Bento Banners */}
-            <div className="w-full shrink-0 snap-center grid grid-cols-2 gap-[8px]">
-              <button
-                type="button"
-                onClick={() => navigate('smart-tips')}
-                className="rounded-[12px] overflow-hidden active:opacity-95"
-              >
-                <img
-                  src={BANNERS.weeklyDeals2}
-                  alt="Member Specials Save 30%"
-                  className="w-full h-full object-cover block rounded-[12px]"
-                />
-              </button>
-              <div className="relative rounded-[12px] overflow-hidden">
-                <img
-                  src={BANNERS.freshQuality2}
-                  alt="Bakery Fresh / Wine & Dine"
-                  className="w-full h-full object-cover block rounded-[12px]"
-                />
-                <button
-                  type="button"
-                  aria-label="Bakery Fresh"
-                  onClick={() => navigate('pdp', 'emina-cheese')}
-                  className="absolute inset-x-0 top-0 h-1/2"
-                />
-                <button
-                  type="button"
-                  aria-label="Wine & Dine"
-                  onClick={() => navigate('pdp', 'belena-shiraz')}
-                  className="absolute inset-x-0 bottom-0 h-1/2"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive Indicator Dots */}
-          <div className="flex justify-center gap-1.5">
-            {[0, 1].map((idx) => (
-              <button
-                key={idx}
-                type="button"
-                aria-label={`Slide ${idx + 1}`}
-                onClick={() => scrollToBento(idx)}
-                className={`h-[4px] rounded-full transition-all ${
-                  bentoSlide === idx ? 'w-5 bg-[#E40032]' : 'w-4 bg-[#D9D9D9]'
-                }`}
-              />
             ))}
           </div>
         </section>
+
+        {/* 3. Recommended for you — Horizontal Product Shelf (Figma 11354:157688) */}
+        <Module
+          title="Recommended for you"
+          onSeeAll={() => navigate('categories')}
+          shelf
+          noInset
+        >
+          {recommendedProducts.map((p) => (
+            <ProductCard
+              key={p.id}
+              product={p}
+              variant="compact"
+              className="w-[132px] shrink-0"
+            />
+          ))}
+        </Module>
 
         {/* 3. Flash Deals */}
         <section
@@ -785,9 +789,11 @@ export const HomePage: React.FC = () => {
                   >
                     <img src={pre1.img} alt="" className="w-[86%] h-[86%] object-contain" />
                   </div>
-                  <span className="absolute bottom-[2px] left-1/2 -translate-x-1/2 z-10 h-[16px] px-[4px] rounded-[2px] bg-[#FFEC99] text-[#444444] text-[11px] leading-[16px] whitespace-nowrap">
-                    {i18n(pre1.badge)}
-                  </span>
+                  {pre1.badge && (
+                    <span className="absolute bottom-[2px] left-1/2 -translate-x-1/2 z-10 h-[16px] px-[4px] rounded-[2px] bg-[#FFEC99] text-[#444444] text-[11px] leading-[16px] whitespace-nowrap">
+                      {i18n(pre1.badge)}
+                    </span>
+                  )}
                 </div>
                 <div
                   key={`pre1-p-${tick3s}`}

@@ -169,4 +169,20 @@ export const COMMON_TC: Record<string, string> = {
   'Feature coming soon': '功能暫未開放',
   'Component Library': '組件庫總覽',
   'Coupon saved to your wallet': '優惠券已存入你的帳戶',
+
+  // Home v2 Winter Solstice Floors & 9 New Curated Products (TASK-25)
+  'Recommended for you': '為你推薦',
+  'Still Drinks': '飲品茶水',
+  Noodles: '粉麵快食',
+  'Seasonal picks': '時令精選',
+  'Deals for you': '專享優惠',
+  'Pak Fook Fresh Low Sugar Soya Milk 946ML': '百福高鈣低糖鮮豆漿 946毫升',
+  'Wanchai Ferry Watercress & Pork Dumplings 9PC': '灣仔碼頭西洋菜豬肉水餃 9隻裝',
+  "Snyder's Honey Mustard & Onion Pretzel 11.25OZ": "Snyder's 蜜糖芥末洋蔥蝴蝶脆餅 11.25安士",
+  'Jiangsu Premium Hairy Crab Pack (2PCS)': '江蘇精品大閘蟹禮盒 (2隻裝)',
+  'Tasmania Ruby Jumbo Cherry 28mm+ (2KG)': '塔斯曼尼亞紅寶石巨型車厘子 28mm+ 2公斤',
+  'Japanese Amaou Strawberries 1PK': '日本福岡甜王士多啤梨 1盒',
+  'Japanese Shine Muscat Grapes 1PK': '日本香印青提子 1盒',
+  'Tao Ti Fresh Soya Milk 6 x 250ML': '道地生豆乳 6 × 250毫升',
+  'Golden Elephant Premium Jasmine Rice 8KG': '金象牌頂上茉莉香米 8公斤',
 };
