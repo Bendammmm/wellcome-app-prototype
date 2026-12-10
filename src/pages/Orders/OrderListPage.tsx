@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { CurvedFolderTabs } from '../../components/shared/CurvedFolderTabs';
 import { ProductCard } from '../../components/shared/ProductCard';
+import { SearchBar } from '../../components/shared/SearchBar';
 import { UnderlineTabs } from '../../components/shared/UnderlineTabs';
 import { PRODUCTS } from '../../data/catalog';
 import { useI18n } from '../../i18n';
@@ -104,50 +105,24 @@ export const OrderListPage: React.FC = () => {
             <BrandIcon name="chevron-left" size={24} color="#1A1A1A" />
           </button>
 
-          <div className="h-[36px] flex-1 rounded-input border border-[#E0E0E0] bg-card flex items-center pl-[10px] pr-[4px] gap-[6px]">
-            <BrandIcon
-              name="search"
-              size={16}
-              color="#858585"
-              className="shrink-0"
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('Search products')}
-              className="flex-1 min-w-0 text-[13px] text-[#1A1A1A] placeholder:text-[#858585] bg-transparent outline-none"
-            />
-            <button
-              type="button"
-              aria-label="Scan receipt QR"
-              onClick={() =>
+          <SearchBar
+            state="activate"
+            showScanIcon={false}
+            value={query}
+            onChange={setQuery}
+            onClear={() => setQuery('')}
+            onSubmit={(val) => {
+              if (val.trim()) {
                 showToast(
                   isTc
-                    ? '已開啟收據二維碼掃描器'
-                    : 'Receipt QR scanner opened'
-                )
+                    ? `已篩選「${val.trim()}」`
+                    : `Filtered by "${val.trim()}"`
+                );
               }
-              className="w-[26px] h-[26px] flex items-center justify-center shrink-0 active:opacity-70"
-            >
-              <BrandIcon name="qr-scan" size={16} color="#666666" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (query.trim()) {
-                  showToast(
-                    isTc
-                      ? `已篩選「${query.trim()}」`
-                      : `Filtered by "${query.trim()}"`
-                  );
-                }
-              }}
-              className="h-[28px] px-[10px] rounded-xs-token bg-brand-50 text-brand text-[12px] font-semibold shrink-0"
-            >
-              {t('Search')}
-            </button>
-          </div>
+            }}
+            placeholder={t('Search products')}
+            className="flex-1"
+          />
 
           <button
             type="button"
