@@ -111,7 +111,7 @@ export const MePage: React.FC = () => {
     icon: BrandIconName;
     onClick: () => void;
   }[] = [
-    { label: 'My Card', icon: 'credit-card', onClick: () => navigate('yuu-id') },
+    { label: 'My Card', icon: 'credit-card', onClick: () => navigate('my-card') },
     {
       label: 'My list',
       icon: 'heart-outline',
@@ -120,18 +120,13 @@ export const MePage: React.FC = () => {
     {
       label: 'Help Center',
       icon: 'help-agent',
-      onClick: () => navigate('in-store'),
+      onClick: () => navigate('help-center'),
     },
     {
       label: 'Survey',
       icon: 'survey',
-      onClick: () => {
-        if (unreviewedOrders[0]) {
-          openFeedbackForOrder(unreviewedOrders[0].id);
-        } else {
-          navigate('feedback');
-        }
-      },
+      onClick: () =>
+        showToast(isTc ? '問卷功能暫未開放' : 'Survey feature coming soon'),
     },
   ];
 
