@@ -575,3 +575,44 @@
   animation: deliveryTickerExit 440ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
   will-change: transform, opacity;
 }
+
+/* Parabolic Cart-Fly Landing Physics: Cart icon drop-bounce + Badge scale-pop */
+@keyframes cart-icon-drop-bounce {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  38% {
+    transform: translate3d(0, 4.5px, 0) scale(0.95);
+  }
+  72% {
+    transform: translate3d(0, -1.2px, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cart-badge-bg-pop {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.26);
+  }
+  76% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cart-target-drop-bounce {
+  animation: cart-icon-drop-bounce 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.cart-badge-pop-bounce {
+  animation: cart-badge-bg-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}

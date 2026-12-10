@@ -4,6 +4,7 @@ import { useEffectiveViewport } from '../director/ViewportContext';
 import { getProductById } from '../../data/catalog';
 import { tc } from '../../i18n/mpTc';
 import { BrandIcon } from './BrandIcon';
+import { triggerCartFly } from '../../utils/cartFlyAnimation';
 
 interface ProductAddControlProps {
   productId: string;
@@ -97,6 +98,11 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
             onClick={(e) => {
               e.stopPropagation();
               addToCart(productId, 1, resolvedVariantId);
+              triggerCartFly({
+                productId,
+                imageSrc: product.image,
+                sourceEl: e.currentTarget,
+              });
             }}
             className={`w-full h-[32px] rounded-btn text-[12px] font-semibold inline-flex items-center justify-center gap-1 active:opacity-80 transition-colors ${className}`}
             style={{
@@ -117,6 +123,11 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           onClick={(e) => {
             e.stopPropagation();
             addToCart(productId, 1, resolvedVariantId);
+            triggerCartFly({
+              productId,
+              imageSrc: product.image,
+              sourceEl: e.currentTarget,
+            });
           }}
           className={`w-full h-[32px] rounded-btn border bg-card text-[12px] font-medium inline-flex items-center justify-center gap-1 active:opacity-80 transition-colors ${className}`}
           style={{
@@ -155,7 +166,14 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           <button
             type="button"
             aria-label="Increase quantity"
-            onClick={() => setCartItemQty(itemKey, qty + 1)}
+            onClick={(e) => {
+              setCartItemQty(itemKey, qty + 1);
+              triggerCartFly({
+                productId,
+                imageSrc: product.image,
+                sourceEl: e.currentTarget,
+              });
+            }}
             className="w-[24px] h-[24px] inline-flex items-center justify-center active:opacity-70"
             style={{ color: mpGold }}
           >
@@ -189,7 +207,14 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         <button
           type="button"
           aria-label="Increase quantity"
-          onClick={() => setCartItemQty(itemKey, qty + 1)}
+          onClick={(e) => {
+            setCartItemQty(itemKey, qty + 1);
+            triggerCartFly({
+              productId,
+              imageSrc: product.image,
+              sourceEl: e.currentTarget,
+            });
+          }}
           className="w-[24px] h-[24px] inline-flex items-center justify-center active:opacity-70"
           style={{ color: mpBaselineColor }}
         >
@@ -249,6 +274,11 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
         onClick={(e) => {
           e.stopPropagation();
           addToCart(productId, 1, resolvedVariantId);
+          triggerCartFly({
+            productId,
+            imageSrc: product.image,
+            sourceEl: e.currentTarget,
+          });
           setExpanded(true);
           scheduleCollapse();
         }}
@@ -347,8 +377,13 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
       <button
         type="button"
         aria-label="Increase quantity"
-        onClick={() => {
+        onClick={(e) => {
           setCartItemQty(itemKey, qty + 1);
+          triggerCartFly({
+            productId,
+            imageSrc: product.image,
+            sourceEl: e.currentTarget,
+          });
           scheduleCollapse();
         }}
         className="w-[24px] h-[24px] rounded-sm-token inline-flex items-center justify-center shrink-0 active:scale-90 transition-transform"

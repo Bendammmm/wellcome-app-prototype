@@ -36,6 +36,7 @@ export const CartCountBadge: React.FC<CartCountBadgeProps> = ({
 
   return (
     <span
+      data-cart-badge="true"
       className={`min-w-[16px] h-[16px] px-[4px] rounded-full text-[10px] leading-none font-bold inline-flex items-center justify-center tabular-nums ring-[1.5px] ring-white select-none ${className}`}
       style={{
         backgroundColor: `var(--color-cart-badge-bg, ${fallbackBg})`,

@@ -30,6 +30,7 @@ import { LoginPage } from './pages/Auth/LoginPage';
 import { FulfillmentSheet } from './components/shared/FulfillmentSheet';
 import { ThemeSwitcherPill } from './components/shared/ThemeSwitcherPill';
 import { ToastBanner } from './components/shared/ToastBanner';
+import { CartFlyOverlay } from './components/shared/CartFlyOverlay';
 import { DirectorDock } from './components/director/DirectorDock';
 import { SplitCompareStage } from './components/director/SplitCompareStage';
 import {
@@ -381,6 +382,7 @@ export const App: React.FC = () => {
           </main>
         </ViewportProvider>
       )}
+      <CartFlyOverlay />
     </div>
   );
 };
