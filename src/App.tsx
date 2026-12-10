@@ -12,6 +12,8 @@ import { SearchResultsPage } from './pages/Search/SearchResultsPage';
 import { CategoriesPage } from './pages/Categories/CategoriesPage';
 import { MePage } from './pages/Me/MePage';
 import { YuuIdPage } from './pages/Me/YuuIdPage';
+import { MyCardPage } from './pages/Me/MyCardPage';
+import { HelpCenterPage } from './pages/Me/HelpCenterPage';
 import { OrderListPage } from './pages/Orders/OrderListPage';
 import { OrderDetailPage } from './pages/Orders/OrderDetailPage';
 import { InStorePage } from './pages/InStore/InStorePage';
@@ -66,6 +68,10 @@ function renderPage(page: RoutePage, isMp: boolean): React.ReactNode {
       return <MePage />;
     case 'yuu-id':
       return <YuuIdPage />;
+    case 'my-card':
+      return <MyCardPage />;
+    case 'help-center':
+      return <HelpCenterPage />;
     case 'order-list':
       return <OrderListPage />;
     case 'order-detail':

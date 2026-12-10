@@ -24,6 +24,8 @@ export type RoutePage =
   | 'categories'
   | 'me'
   | 'yuu-id'
+  | 'my-card'
+  | 'help-center'
   | 'order-list'
   | 'order-detail'
   | 'in-store'

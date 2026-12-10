@@ -85,6 +85,8 @@ const QUICK_JUMP_GROUPS: readonly QuickJumpGroup[] = [
     items: [
       { id: 'me', label: '个人中心', subLabel: 'Me' },
       { id: 'yuu-id', label: '会员码', subLabel: 'yuu ID' },
+      { id: 'my-card', label: '我的银行卡', subLabel: 'My Card' },
+      { id: 'help-center', label: '帮助中心', subLabel: 'Help Center' },
       { id: 'order-list', label: '订单列表', subLabel: 'Orders' },
       { id: 'order-detail', label: '订单详情', subLabel: 'Detail' },
       { id: 'refund', label: '申请退款', subLabel: 'Refund' },
@@ -608,7 +610,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              C · 全局页面速跳 (24)
+              C · 全局页面速跳 (26)
             </span>
             <span className="text-[10px] text-white/45 font-mono truncate max-w-[100px]">
               {activePage}
