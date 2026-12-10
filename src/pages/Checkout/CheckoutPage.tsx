@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { BrandIcon } from '../../components/shared/BrandIcon';
-import { CurvedFolderTabs } from '../../components/shared/CurvedFolderTabs';
 import {
   DELIVERY_ADDRESSES,
   PICKUP_STORES,
@@ -8,7 +7,6 @@ import {
 } from '../../data/catalog';
 import { useI18n } from '../../i18n/mpTc';
 import { computePricingSummary, useAppStore } from '../../store/useAppStore';
-import type { FulfillmentMode } from '../../types';
 import {
   CHECKOUT_ASSETS,
   CHECKOUT_CASH_VOUCHERS,
@@ -33,7 +31,6 @@ export const CheckoutPage: React.FC = () => {
   const goBack = useAppStore((s) => s.goBack);
   const navigate = useAppStore((s) => s.navigate);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
-  const setFulfillment = useAppStore((s) => s.setFulfillment);
   const selectedAddressId = useAppStore((s) => s.selectedAddressId);
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
   const openFulfillmentSheet = useAppStore((s) => s.openFulfillmentSheet);
@@ -172,34 +169,21 @@ export const CheckoutPage: React.FC = () => {
 
       {/* Main Content Stack */}
       <div className="mp-edge-stack px-[8px] pt-[4px] flex flex-col gap-[8px]">
-        {/* 1. Fulfillment Switcher + Address / Store Recipient Card */}
+        {/* 1. Address / Store Recipient Card */}
         <section className="bg-card rounded-card overflow-hidden text-left">
-          <CurvedFolderTabs
-            tabs={[
-              { id: 'delivery', label: 'Delivery', iconName: 'truck' },
-              {
-                id: 'click_and_collect',
-                label: 'Click & Collect',
-                iconName: 'cnc-bag',
-              },
-            ]}
-            activeId={fulfillmentMode}
-            onChange={(id) => setFulfillment(id as FulfillmentMode)}
-          />
-
           <div className="p-[12px] flex flex-col gap-[12px]">
             <button
               type="button"
               onClick={openFulfillmentSheet}
               className="flex flex-col gap-[10px] text-left w-full active:opacity-80 transition-opacity"
             >
-              <div className="bg-subtle rounded-sm-token px-[8px] py-[4px] inline-flex items-center gap-[4px] self-start">
+              <div className="inline-flex items-center gap-[4px] px-[8px] py-[3px] bg-subtle rounded-xs-token text-[11px] leading-[15px] font-medium text-[#1A1A1A] self-start">
                 <BrandIcon
                   name={isDelivery ? 'truck' : 'cnc-bag'}
-                  size={16}
+                  size={13}
                   color="var(--color-brand-primary)"
                 />
-                <span className="text-[12px] leading-[16px] font-normal text-[#1A1A1A]">
+                <span>
                   {isDelivery ? i18n('Home Delivery') : i18n('Click & collect')}
                 </span>
               </div>

@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ASSETS, PRODUCTS, getEffectiveItemMeta } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
 import { tc } from '../../i18n/mpTc';
 import type { CartItem } from '../../types';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { PriceBlock } from '../../components/shared/PriceBlock';
-import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { PromoTag } from '../../components/shared/PromoTag';
 import { QuantityStepper } from '../../components/shared/QuantityStepper';
 
@@ -308,83 +307,6 @@ export const CartLineRow: React.FC<CartLineRowProps> = ({
   );
 };
 
-interface CartTierGiftRowProps {
-  hasFreeDelivery: boolean;
-  hasMaxReward: boolean;
-  isMp: boolean;
-  isTc: boolean;
-}
-
-/**
- * Compact `40x40` Free Gift / Tier Reward Row unlocked via spend thresholds (`$200` / `$500` / `$800`).
- */
-export const CartTierGiftRow: React.FC<CartTierGiftRowProps> = ({
-  hasFreeDelivery,
-  hasMaxReward,
-  isMp,
-  isTc,
-}) => {
-  const giftTitle = hasMaxReward
-    ? isTc
-      ? '滿 $800 尊享禮遇：有機冷壓初榨橄欖油體驗裝 + 88折'
-      : '$800 Tier Gift: Organic Olive Oil Tasting Mini + 12% Off'
-    : hasFreeDelivery
-      ? isTc
-        ? '滿額免運贈品：精選新鮮藍莓試食裝 200G'
-        : 'Free Delivery Tier Gift: Jumbo Blueberry Sample 200G'
-      : isTc
-        ? '滿額迎新贈品：環保購物袋及印花禮遇'
-        : 'Order Milestone Gift: Eco Tote & Bonus Stamp';
-
-  const giftImage = hasMaxReward
-    ? ASSETS.yellowOil
-    : hasFreeDelivery
-      ? ASSETS.blueberry
-      : ASSETS.mugStamp;
-
-  return (
-    <div
-      className={`bg-card ${
-        isMp ? 'px-[16px] py-[10px] rounded-none' : 'px-[12px] py-[10px] rounded-[12px]'
-      } flex items-center gap-[8px]`}
-    >
-      {/* Aligns 24px left column with cart checkboxes */}
-      <div className="w-[24px] h-[24px] flex items-center justify-center shrink-0">
-        <BrandIcon name="gift" size={18} color="var(--color-brand-primary)" />
-      </div>
-
-      {/* 40x40 Free Gift Thumbnail */}
-      <div className="w-[40px] h-[40px] rounded-sm-token bg-[var(--color-surface-subtle)] p-[2px] flex items-center justify-center shrink-0 overflow-hidden">
-        <img src={giftImage} alt="" className="w-full h-full object-contain" />
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-[6px] min-w-0">
-          <PromoTag label="Gift" variant="gift" />
-          <p className="text-[14px] leading-[20px] text-[#1A1A1A] truncate">
-            {giftTitle}
-          </p>
-        </div>
-        <p className="text-[11px] leading-[15px] text-[#666666] mt-[1px]">
-          {isTc ? '已達門檻自動獲贈 · 免費隨單附送' : 'Unlocked via spend tier · Free with order'}
-        </p>
-      </div>
-
-      <div className="text-right shrink-0">
-        <span
-          className="block text-[12px] leading-[16px] font-bold font-price"
-          style={{ color: 'var(--color-price-current)' }}
-        >
-          $0.00
-        </span>
-        <span className="block text-[12px] leading-[16px] text-[#666666] tabular-nums">
-          x1
-        </span>
-      </div>
-    </div>
-  );
-};
-
 interface CartUnavailableSectionProps {
   items: UnavailableDemoItem[];
   onClear: () => void;
@@ -393,11 +315,11 @@ interface CartUnavailableSectionProps {
 }
 
 /**
- * 1:1 Component Library `Product list - cart / Type=Unavailable` (`1331:715`):
- * - Left column adds `24x24` disabled circular checkbox (`#F5F5F5` fill + `#E0E0E0` border)
- *   so the `76x76` sold-out thumbnail aligns flush at `32px` with active rows above.
- * - Includes `"Clear unavailable"` header action, `"Similar"` / `"找相似"` pill toggle,
- *   and expandable `Related Products` recommendation tray.
+ * 1:1 Figma `8938:225156` (`Card — Unavailable items`):
+ * - Fixed horizontal side-by-side layout (no expand/collapse toggle):
+ *   1. `20x20` disabled circle (`border-[1.5px] border-[#D6D6D6] bg-white`)
+ *   2. `76x76` sold-out thumbnail with centered `Out of stock` dark pill
+ *   3. Always-visible `Related Products >` card with 3 pure-white square product tiles (no price / `+` button)
  */
 export const CartUnavailableSection: React.FC<CartUnavailableSectionProps> = ({
   items,
@@ -406,21 +328,14 @@ export const CartUnavailableSection: React.FC<CartUnavailableSectionProps> = ({
   isTc,
 }) => {
   const navigate = useAppStore((s) => s.navigate);
-  const [expandedSimilarId, setExpandedSimilarId] = useState<string | null>(
-    items[0]?.id ?? null
-  );
 
   if (items.length === 0) return null;
 
   return (
-    <section
-      className={`bg-card ${
-        isMp ? 'px-[16px] py-[12px] rounded-none' : 'p-[12px] rounded-[12px]'
-      }`}
-    >
-      <div className="flex items-center justify-between gap-[8px] mb-[10px]">
-        <h3 className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
-          {isTc ? `失效商品 (${items.length})` : `Unavailable items (${items.length})`}
+    <section className="bg-card rounded-card p-[12px]">
+      <div className="flex items-center justify-between gap-[8px] mb-[8px]">
+        <h3 className="text-[15px] leading-[22px] font-bold text-heading">
+          {isTc ? '失效商品' : 'Unavailable items'}
         </h3>
         <button
           type="button"
@@ -433,132 +348,70 @@ export const CartUnavailableSection: React.FC<CartUnavailableSectionProps> = ({
       </div>
 
       <div className={isMp ? 'divide-y divide-[#F0EFEA]' : 'divide-y divide-[#F2F2F2]'}>
-        {items.map((item) => {
-          const isExpanded = expandedSimilarId === item.id;
-          return (
-            <div key={item.id} className="py-[8px] first:pt-0 last:pb-0">
-              <div className="flex items-center gap-[8px]">
-                {/* 24x24 Disabled Circular Checkbox (#F5F5F5 bg + #E0E0E0 border) -> aligns 76x76 image at exact 32px */}
-                <div
-                  aria-disabled="true"
-                  className="w-[24px] h-[24px] flex items-center justify-center shrink-0"
-                >
-                  <span
-                    className="w-[20px] h-[20px] rounded-full bg-[#F5F5F5] border border-[#E0E0E0] inline-block"
-                    aria-hidden="true"
-                  />
-                </div>
+        {items.map((item) => (
+          <div key={item.id} className="flex items-center gap-[12px] py-[8px] first:pt-0 last:pb-0">
+            {/* 1. 20x20 Disabled Circle */}
+            <span
+              aria-disabled="true"
+              className="w-[20px] h-[20px] rounded-full border-[1.5px] border-[#D6D6D6] bg-white shrink-0 inline-block"
+            />
 
-                {/* 76x76 Sold-Out Thumbnail */}
-                <button
-                  type="button"
-                  onClick={() => navigate('pdp', item.productId)}
-                  className="relative w-[76px] h-[76px] rounded-sm-token bg-white flex items-center justify-center shrink-0 overflow-hidden"
-                >
-                  <img
-                    src={item.image}
-                    alt=""
-                    className="w-full h-full object-contain opacity-50"
-                  />
-                  <span className="absolute inset-x-[4px] top-1/2 -translate-y-1/2 bg-black/55 text-white text-[10px] leading-[16px] font-medium text-center py-[2px] rounded-full whitespace-nowrap">
-                    {tc('Out of stock', isTc)}
-                  </span>
-                </button>
+            {/* 2. 76x76 Sold-Out Thumbnail with centered Out of stock pill */}
+            <button
+              type="button"
+              onClick={() => navigate('pdp', item.productId)}
+              className="w-[76px] h-[76px] relative shrink-0 flex items-center justify-center rounded-sm-token bg-white overflow-hidden"
+            >
+              <img
+                src={item.image}
+                alt=""
+                className="w-[68px] h-[68px] object-contain opacity-55"
+              />
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[24px] px-[10px] rounded-full bg-black/50 text-white text-[11px] leading-[14px] font-medium whitespace-nowrap inline-flex items-center justify-center">
+                {tc('Out of stock', isTc)}
+              </span>
+            </button>
 
-                {/* Greyed-out Info + Similar Pill */}
-                <div className="flex-1 min-w-0 min-h-[76px] flex flex-col justify-between">
-                  <div>
-                    <p className="text-[14px] leading-[20px] font-product-name text-[#858585] line-clamp-2">
-                      {isTc ? item.nameTc : item.name}
-                    </p>
-                    <p className="text-[12px] leading-[16px] text-[#A8A8A8] mt-[2px]">
-                      {isTc ? item.shortSpecTc : item.shortSpec}
-                    </p>
-                  </div>
+            {/* 3. Always-visible Related Products card */}
+            <div
+              className={`flex-1 min-w-0 p-[10px] rounded-card ${
+                isMp ? 'bg-[#F7F5F0]' : 'bg-[#F7F7F7]'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => navigate('categories')}
+                className="w-full flex items-center justify-between mb-[8px] active:opacity-75 transition-opacity"
+              >
+                <span className="text-[12px] leading-[16px] text-[#3D3D3D]">
+                  {tc('Related Products', isTc)}
+                </span>
+                <BrandIcon name="chevron-right" size={14} color="#666666" />
+              </button>
 
-                  <div className="mt-[8px] flex items-center justify-between gap-[8px]">
-                    <span className="text-[12px] leading-[16px] text-[#858585]">
-                      {isTc ? '商品暫時缺貨' : 'Out of stock'}
-                    </span>
-
+              <div className="grid grid-cols-3 gap-[6px]">
+                {item.relatedIds.slice(0, 3).map((id) => {
+                  const prod = PRODUCTS.find((p) => p.id === id);
+                  if (!prod) return null;
+                  return (
                     <button
+                      key={id}
                       type="button"
-                      onClick={() =>
-                        setExpandedSimilarId((prev) =>
-                          prev === item.id ? null : item.id
-                        )
-                      }
-                      className="h-[26px] px-[10px] rounded-full border inline-flex items-center gap-[2px] text-[12px] leading-[16px] font-medium active:opacity-80 transition-colors"
-                      style={{
-                        borderColor: 'var(--color-brand-primary)',
-                        color: 'var(--color-brand-primary)',
-                        backgroundColor: isExpanded
-                          ? 'var(--color-brand-50)'
-                          : 'var(--color-surface-card)',
-                      }}
+                      onClick={() => navigate('pdp', prod.id)}
+                      className="aspect-square bg-white rounded-sm-token p-[4px] flex items-center justify-center overflow-hidden active:opacity-80 transition-opacity"
                     >
-                      <span>{isTc ? '找相似' : 'Similar'}</span>
-                      <BrandIcon
-                        name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                        size={12}
-                        color="var(--color-brand-primary)"
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
+                        className="w-full h-full object-contain"
                       />
                     </button>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
-
-              {/* Expandable Related Products tray aligned at pl-[32px] */}
-              {isExpanded && (
-                <div className="mt-[8px] pl-[32px]">
-                  <div className="rounded-card p-[8px] bg-subtle">
-                    <div className="flex items-center justify-between text-[12px] leading-[16px] text-[#3D3D3D] mb-[8px]">
-                      <span className="font-medium">
-                        {tc('Related Products', isTc)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => navigate('categories')}
-                        className="inline-flex items-center gap-[2px] text-[11px] text-[#666666]"
-                      >
-                        <span>{isTc ? '更多' : 'More'}</span>
-                        <BrandIcon name="chevron-right" size={14} color="#666666" />
-                      </button>
-                    </div>
-                    <div className="grid grid-cols-3 gap-[6px]">
-                      {item.relatedIds.map((id) => {
-                        const prod = PRODUCTS.find((p) => p.id === id);
-                        if (!prod) return null;
-                        return (
-                          <div
-                            key={id}
-                            className="rounded-sm-token bg-white p-[6px] flex flex-col items-center gap-[4px]"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => navigate('pdp', prod.id)}
-                              className="w-[52px] h-[52px] flex items-center justify-center overflow-hidden"
-                            >
-                              <img
-                                src={prod.image}
-                                alt={prod.name}
-                                className="w-full h-full object-contain"
-                              />
-                            </button>
-                            <div className="w-full flex items-center justify-between gap-[2px]">
-                              <PriceBlock price={prod.price} size="xs" />
-                              <ProductAddControl productId={prod.id} size="sm" />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
     </section>
   );
