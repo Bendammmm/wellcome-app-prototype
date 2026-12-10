@@ -11,6 +11,7 @@ import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductBadge } from '../../components/shared/ProductBadge';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { PromoTag } from '../../components/shared/PromoTag';
+import { triggerCartFly } from '../../utils/cartFlyAnimation';
 
 const ANCHOR_TABS = [
   { id: 'pdp-overview', label: 'Overview' },
@@ -131,13 +132,22 @@ export const PdpPage: React.FC = () => {
   };
 
   // Unlocked across BOTH WE & MP per Figma `after added recommend` (11216:416612)
-  const handlePrimaryAddToCart = () => {
+  const handlePrimaryAddToCart = (e?: React.MouseEvent<HTMLElement>) => {
+    triggerCartFly({
+      productId: product.id,
+      imageSrc: product.image,
+      sourceEl: e?.currentTarget ?? null,
+    });
     addToCart(product.id, pendingQty, activeVariant?.id, true);
     setOptionDrawerOpen(false);
     setAfterAddedOpen(true);
   };
 
-  const handleAddBundle = () => {
+  const handleAddBundle = (e?: React.MouseEvent<HTMLElement>) => {
+    triggerCartFly({
+      productId: 'belena-shiraz',
+      sourceEl: e?.currentTarget ?? null,
+    });
     addToCart('belena-shiraz', 1, '1lt', true);
     addToCart('emina-cheese', 1, undefined, true);
     addToCart('ferrarini-ham', 1, undefined, true);
@@ -1010,6 +1020,7 @@ export const PdpPage: React.FC = () => {
       >
         <button
           type="button"
+          data-cart-fly-target="true"
           onClick={() => navigate('cart')}
           aria-label={i18n('Cart')}
           className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
@@ -1021,6 +1032,7 @@ export const PdpPage: React.FC = () => {
           />
           {totalCartCount > 0 && (
             <span
+              data-cart-badge="true"
               className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[3px] rounded-full text-[10px] leading-[12px] font-medium flex items-center justify-center border border-white"
               style={
                 t.isMpOpt1
@@ -1080,6 +1092,7 @@ export const PdpPage: React.FC = () => {
           <div className="flex items-center justify-between">
             <button
               type="button"
+              data-cart-fly-target="true"
               onClick={() => {
                 setOptionDrawerOpen(false);
                 navigate('cart');
@@ -1093,6 +1106,7 @@ export const PdpPage: React.FC = () => {
               />
               {totalCartCount > 0 && (
                 <span
+                  data-cart-badge="true"
                   className="absolute top-[2px] right-0 min-w-[14px] h-[14px] px-[3px] rounded-full text-[#1A1A1A] text-[10px] leading-[12px] flex items-center justify-center border border-white"
                   style={{ backgroundColor: 'var(--color-accent-gold)' }}
                 >

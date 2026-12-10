@@ -79,7 +79,10 @@ export const AppTabBar: React.FC = () => {
               }}
               className="flex flex-col items-center justify-center gap-0.5 py-0.5 relative active:opacity-75"
             >
-              <div className="relative flex items-center justify-center w-[24px] h-[24px]">
+              <div
+                data-cart-fly-target={tab.id === 'cart' ? 'true' : undefined}
+                className="relative flex items-center justify-center w-[24px] h-[24px]"
+              >
                 <BrandIcon
                   name={tab.iconName}
                   size={24}
@@ -88,6 +91,7 @@ export const AppTabBar: React.FC = () => {
                 />
                 {tab.badge !== undefined && tab.badge > 0 && (
                   <span
+                    data-cart-badge={tab.id === 'cart' ? 'true' : undefined}
                     className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center leading-none tabular-nums"
                     style={{
                       backgroundColor: 'var(--color-tabbar-badge-bg)',

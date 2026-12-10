@@ -280,6 +280,7 @@ export const SearchResultsPage: React.FC = () => {
 
           <button
             type="button"
+            data-cart-fly-target="true"
             onClick={() => navigate('cart')}
             aria-label={tc('Cart', isTc)}
             className="relative w-[36px] h-[40px] flex items-center justify-center shrink-0"
