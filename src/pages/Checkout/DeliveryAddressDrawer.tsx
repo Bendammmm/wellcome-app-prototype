@@ -52,8 +52,8 @@ export const DeliveryAddressDrawer: React.FC<DeliveryAddressDrawerProps> = ({
   }, [open, selectedAddressId, addresses]);
 
   const maxHeightClass = isFramed
-    ? 'h-[calc(100%-44px)] max-h-[calc(100%-44px)] flex flex-col'
-    : 'h-[calc(100dvh-44px)] max-h-[calc(100dvh-44px)] flex flex-col';
+    ? 'h-[calc(100%-92px)] max-h-[calc(100%-92px)] flex flex-col'
+    : 'h-[calc(100dvh-92px)] max-h-[calc(100dvh-92px)] flex flex-col';
 
   const openAddForm = () => {
     setFormTag('Home');
@@ -357,23 +357,18 @@ export const DeliveryAddressDrawer: React.FC<DeliveryAddressDrawerProps> = ({
                     />
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        {addr.tag && (
-                          <span className="h-[16px] px-[4px] rounded-sm-token border border-brand bg-card text-[10px] leading-[14px] font-semibold text-brand inline-flex items-center justify-center shrink-0">
-                            {formatAddressTag(addr.tag, isTc)}
-                          </span>
-                        )}
-                        <p className="text-[15px] leading-[22px] font-bold font-sans text-[#1A1A1A] line-clamp-2">
-                          {i18n(addr.title)}
-                        </p>
-                      </div>
+                      <p className="text-[15px] leading-[22px] font-bold font-sans text-[#1A1A1A] line-clamp-2">
+                        {addr.tag
+                          ? `${formatAddressTag(addr.tag, isTc)} · ${i18n(addr.title)}`
+                          : i18n(addr.title)}
+                      </p>
 
                       <p className="text-[13px] leading-[19px] text-[#3D3D3D] mt-1">
                         {i18n(addr.address)}
                       </p>
 
                       <p className="text-[13px] leading-[18px] text-[#666666] mt-1 tabular-nums">
-                        {addr.recipient} &nbsp;{addr.phone}
+                        {i18n(addr.recipient)} &nbsp;{addr.phone}
                       </p>
 
                       <div className="mt-2 flex items-center justify-end gap-4">
@@ -434,8 +429,8 @@ export const PickupStoreDrawer: React.FC<PickupStoreDrawerProps> = ({
   }, [open, selectedStoreId]);
 
   const maxHeightClass = isFramed
-    ? 'h-[calc(100%-44px)] max-h-[calc(100%-44px)] flex flex-col'
-    : 'h-[calc(100dvh-44px)] max-h-[calc(100dvh-44px)] flex flex-col';
+    ? 'h-[calc(100%-92px)] max-h-[calc(100%-92px)] flex flex-col'
+    : 'h-[calc(100dvh-92px)] max-h-[calc(100dvh-92px)] flex flex-col';
 
   return (
     <BottomSheetDrawer

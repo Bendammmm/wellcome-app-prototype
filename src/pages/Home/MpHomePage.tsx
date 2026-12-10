@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ASSETS,
-  BANNERS,
   DELIVERY_ADDRESSES,
   PICKUP_STORES,
   PRODUCTS,
@@ -62,33 +61,6 @@ const MP_ASSETS = {
   waterfallCellarBanner: '/assets/figma/mp/waterfall-cellar-banner.png',
 };
 
-const WATERFALL_POSTERS = [
-  {
-    id: 'cellar-moments',
-    img: MP_ASSETS.waterfallCellarBanner,
-    alt: 'Good Company Great Moments',
-    pdpId: 'ruinart-blanc-de-blancs',
-  },
-  {
-    id: 'wine-deals',
-    img: '/assets/figma/banners/waterfall_wine_deals.png',
-    alt: 'Cellar Specials Top Wine Picks',
-    pdpId: 'ardbeg-anthology-15yo',
-  },
-  {
-    id: 'fruit-deals',
-    img: '/assets/figma/banners/waterfall_fruit_deals.png',
-    alt: 'Fresh FruitFest',
-    pdpId: 'nagano-shine-muscat-600g',
-  },
-  {
-    id: 'preorder-shelf',
-    img: BANNERS.preorderShelf,
-    alt: 'Fresh Pre-order Selection',
-    route: 'pre-order' as const,
-  },
-];
-
 const QUALITY_CATS = ['All', 'Seasonal Pick', 'Healthy Choice', 'Winter Warmers'] as const;
 
 const QUICK_CATEGORIES = [
@@ -122,15 +94,12 @@ export const MpHomePage: React.FC = () => {
   const [activeBrandIdx, setActiveBrandIdx] = useState(0);
   const [brandDeckTick, setBrandDeckTick] = useState(0);
   const [feedTab, setFeedTab] = useState<'seasonal' | 'dinner' | 'healthy'>('seasonal');
-  const [posterSlide, setPosterSlide] = useState(0);
-  const [posterPaused, setPosterPaused] = useState(false);
   const [feedPages, setFeedPages] = useState(2);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const heroTrackRef = useRef<HTMLDivElement>(null);
   const catTrackRef = useRef<HTMLDivElement>(null);
   const preorderTrackRef = useRef<HTMLDivElement>(null);
-  const posterTrackRef = useRef<HTMLDivElement>(null);
   const feedSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -159,7 +128,7 @@ export const MpHomePage: React.FC = () => {
     return () => window.clearInterval(timer);
   }, []);
 
-  // Hero 2-slide auto-carousel (4s)
+  // Hero 2-slide auto-carousel (6s)
   useEffect(() => {
     if (heroPaused) return;
     const timer = window.setInterval(() => {
@@ -169,23 +138,9 @@ export const MpHomePage: React.FC = () => {
       if (el && el.clientWidth > 0) {
         el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
       }
-    }, 4000);
+    }, 6000);
     return () => window.clearInterval(timer);
   }, [heroSlide, heroPaused]);
-
-  // Waterfall 4-poster auto-carousel (3.5s)
-  useEffect(() => {
-    if (posterPaused) return;
-    const timer = window.setInterval(() => {
-      const next = (posterSlide + 1) % WATERFALL_POSTERS.length;
-      setPosterSlide(next);
-      const el = posterTrackRef.current;
-      if (el && el.clientWidth > 0) {
-        el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
-      }
-    }, 3500);
-    return () => window.clearInterval(timer);
-  }, [posterSlide, posterPaused]);
 
   useEffect(() => {
     const scrollParent = rootRef.current?.closest('.overflow-y-auto') as HTMLElement | null;
@@ -204,12 +159,6 @@ export const MpHomePage: React.FC = () => {
     const el = heroTrackRef.current;
     if (!el || el.clientWidth === 0) return;
     setHeroSlide(Math.round(el.scrollLeft / el.clientWidth));
-  };
-
-  const handlePosterScroll = () => {
-    const el = posterTrackRef.current;
-    if (!el || el.clientWidth === 0) return;
-    setPosterSlide(Math.round(el.scrollLeft / el.clientWidth));
   };
 
   const handleCatScroll = () => {
@@ -692,7 +641,7 @@ export const MpHomePage: React.FC = () => {
               >
                 <BrandIcon
                   name={isDelivery ? 'truck' : 'cnc-bag'}
-                  size={18}
+                  size={20}
                   color="#FFFFFF"
                 />
                 <span className="font-bold shrink-0">
@@ -1052,7 +1001,7 @@ export const MpHomePage: React.FC = () => {
                       className="inline-block px-2.5 py-1 text-[14px] leading-[18px] font-semibold text-white transition-colors"
                       style={{ backgroundColor: t.sage, fontFamily: t.adHeroFont }}
                     >
-                      Fresh pre-order
+                      {tc('Fresh pre-order', isTc)}
                     </span>
                   </div>
                   <div>
@@ -1503,46 +1452,18 @@ export const MpHomePage: React.FC = () => {
               <>
                 <div className="flex gap-[8px] items-start px-[8px]">
                   <div className="flex-1 min-w-0 flex flex-col gap-[8px]">
-                    {/* 4-Slide Auto-Carousel Vertical Poster (0px sharp, 1/4 ~ 4/4 pill) */}
-                    <div
-                      onTouchStart={() => setPosterPaused(true)}
-                      onTouchEnd={() => setPosterPaused(false)}
-                      onMouseEnter={() => setPosterPaused(true)}
-                      onMouseLeave={() => setPosterPaused(false)}
-                      className="relative w-full overflow-hidden bg-[#1D2421]"
+                    {/* Static Editorial Cellar Poster (0px sharp, Figma 11309:218510) */}
+                    <button
+                      type="button"
+                      onClick={() => navigate('pdp', 'ruinart-blanc-de-blancs')}
+                      className="relative w-full overflow-hidden bg-[#1D2421] block active:opacity-95"
                     >
-                      <div
-                        ref={posterTrackRef}
-                        onScroll={handlePosterScroll}
-                        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
-                      >
-                        {WATERFALL_POSTERS.map((poster) => (
-                          <button
-                            key={poster.id}
-                            type="button"
-                            onClick={() => {
-                              if ('route' in poster && poster.route) {
-                                navigate(poster.route);
-                              } else if ('pdpId' in poster && poster.pdpId) {
-                                navigate('pdp', poster.pdpId);
-                              } else {
-                                navigate('smart-tips');
-                              }
-                            }}
-                            className="w-full shrink-0 snap-center block active:opacity-95"
-                          >
-                            <img
-                              src={poster.img}
-                              alt={poster.alt}
-                              className="w-full aspect-[184/256] object-cover block"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                      <span className="pointer-events-none absolute bottom-[8px] right-[8px] h-[22px] min-w-[38px] px-[8px] rounded-full bg-[#241B14]/85 text-white text-[11px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
-                        {posterSlide + 1}/{WATERFALL_POSTERS.length}
-                      </span>
-                    </div>
+                      <img
+                        src={MP_ASSETS.waterfallCellarBanner}
+                        alt="Good Company Great Moments"
+                        className="w-full aspect-[184/256] object-cover block"
+                      />
+                    </button>
 
                     {leftItems.map(({ product, renderKey }) => (
                       <ProductCard

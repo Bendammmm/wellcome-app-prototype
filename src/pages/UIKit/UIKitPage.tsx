@@ -4,7 +4,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useEffectiveViewport } from '../../components/director/ViewportContext';
 import { useI18n } from '../../i18n/mpTc';
 import type { FulfillmentMode, Product, ProductBadgeType } from '../../types';
-import { BrandIcon } from '../../components/shared/BrandIcon';
+import { BrandIcon, type BrandIconName } from '../../components/shared/BrandIcon';
 import { Module } from '../../components/shared/Module';
 import { SearchBar } from '../../components/shared/SearchBar';
 import { FilterPill } from '../../components/shared/FilterPill';
@@ -28,7 +28,95 @@ const SECTION_ANCHORS = [
   { id: 'threshold', en: 'Threshold', tc: '湊單進度' },
   { id: 'cards', en: 'Cards & Seal', tc: '商品卡' },
   { id: 'drawers', en: 'Drawers', tc: '全高抽屜' },
+  { id: 'icons', en: 'Icons (62)', tc: '圖標矩陣' },
 ] as const;
+
+const ALL_BRAND_ICONS: readonly { groupEn: string; groupTc: string; icons: readonly BrandIconName[] }[] = [
+  {
+    groupEn: 'Bottom Navigation (6)',
+    groupTc: '底部導航欄 (6)',
+    icons: ['tab-home', 'tab-categories', 'tab-yuuid', 'tab-ai', 'tab-cart', 'tab-me'],
+  },
+  {
+    groupEn: 'Header & General Navigation (15)',
+    groupTc: '頂欄與通用導航 (15)',
+    icons: [
+      'chevron-left',
+      'chevron-right',
+      'chevron-down',
+      'chevron-up',
+      'arrow-right',
+      'close',
+      'search',
+      'qr-scan',
+      'qr-code',
+      'share',
+      'more',
+      'settings',
+      'edit',
+      'trash',
+      'copy',
+    ],
+  },
+  {
+    groupEn: 'Commerce & Fulfillment (16)',
+    groupTc: '交易與履約 (16)',
+    icons: [
+      'store',
+      'truck',
+      'cnc-bag',
+      'time-outline',
+      'plus',
+      'minus',
+      'addmore-cart',
+      'promo-outline',
+      'ticket',
+      'gift',
+      'filter',
+      'sort-price',
+      'crosshair',
+      'map-pin',
+      'navigation',
+      'clipboard-list',
+    ],
+  },
+  {
+    groupEn: 'Form & Status (13)',
+    groupTc: '表單與狀態 (13)',
+    icons: [
+      'radio-checked',
+      'radio-blank',
+      'checkbox-checked',
+      'checkbox-blank',
+      'heart-outline',
+      'heart-solid',
+      'star-solid',
+      'alert-circle',
+      'alert-triangle',
+      'info',
+      'eye',
+      'shield-check',
+      'check',
+    ],
+  },
+  {
+    groupEn: 'Me & After-Sales (11)',
+    groupTc: '個人中心與售後 (11)',
+    icons: [
+      'wallet',
+      'package',
+      'to-review',
+      'refund',
+      'credit-card',
+      'help-agent',
+      'survey',
+      'user-circle',
+      'award',
+      'history',
+      'bell-notice',
+    ],
+  },
+];
 
 const ALL_PRODUCT_BADGES: readonly ProductBadgeType[] = [
   'New',
@@ -940,6 +1028,76 @@ export const UIKitPage: React.FC = () => {
                     : 'Open "Delivery or pickup?" Drawer'}
                 </span>
               </button>
+            </div>
+          </Module>
+        </div>
+
+        {/* 9. BrandIcon · Dual-Brand 24px Icon System Matrix */}
+        <div id="uikit-sec-icons" className="scroll-mt-[96px]">
+          <Module
+            title={
+              isTc
+                ? '9. BrandIcon · 雙品牌 24px 官方圖標矩陣'
+                : '9. BrandIcon · Dual-Brand 24px Official Icon Matrix'
+            }
+            subtitle={
+              isTc
+                ? 'WE 2px 圓潤端點 vs MP 1.5px 方正銳角（並排 WE / MP 實時對照）'
+                : 'WE 2px round stroke vs MP 1.5px square/miter stroke (side-by-side WE / MP)'
+            }
+          >
+            <div className="space-y-[12px]">
+              {ALL_BRAND_ICONS.map((group) => (
+                <div key={group.groupEn} className="space-y-[6px]">
+                  <p className="text-[11px] font-semibold text-[#666666]">
+                    {isTc ? group.groupTc : group.groupEn}
+                  </p>
+                  <div className="grid grid-cols-3 gap-[6px]">
+                    {group.icons.map((iconName) => (
+                      <div
+                        key={iconName}
+                        className="rounded-card border border-[var(--color-border-subtle)] bg-card p-[8px] flex flex-col items-center gap-[6px]"
+                      >
+                        <div className="flex items-center justify-center gap-[10px]">
+                          <span
+                            title={`WE · ${iconName}`}
+                            className="inline-flex flex-col items-center gap-[2px]"
+                          >
+                            <BrandIcon
+                              name={iconName}
+                              brand="we"
+                              size={24}
+                              color="#1A1A1A"
+                            />
+                            <span className="text-[9px] leading-[11px] text-[#858585] font-mono">
+                              WE
+                            </span>
+                          </span>
+                          <span className="w-[1px] h-[20px] bg-[#EFEFEF]" aria-hidden="true" />
+                          <span
+                            title={`MP · ${iconName}`}
+                            className="inline-flex flex-col items-center gap-[2px]"
+                          >
+                            <BrandIcon
+                              name={iconName}
+                              brand="mp"
+                              variant="proposal"
+                              size={24}
+                              color="#1A1A1A"
+                            />
+                            <span className="text-[9px] leading-[11px] text-[#858585] font-mono">
+                              MP
+                            </span>
+                          </span>
+                        </div>
+                        <span className="text-[10px] leading-[13px] font-mono text-[#3D3D3D] truncate max-w-full">
+                          {iconName}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </Module>
         </div>

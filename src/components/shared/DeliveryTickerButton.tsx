@@ -80,7 +80,7 @@ export const DeliveryTickerButton: React.FC<DeliveryTickerButtonProps> = ({
       {iconSrc && !iconName ? (
         <span
           aria-hidden="true"
-          className="block w-[16px] h-[16px] shrink-0"
+          className="block w-[20px] h-[20px] shrink-0"
           style={{
             backgroundColor: iconColor,
             WebkitMaskImage: `url(${iconSrc})`,
@@ -94,7 +94,7 @@ export const DeliveryTickerButton: React.FC<DeliveryTickerButtonProps> = ({
           }}
         />
       ) : (
-        <BrandIcon name={resolvedIconName} size={16} color={iconColor} />
+        <BrandIcon name={resolvedIconName} size={20} color={iconColor} />
       )}
 
       <span className="relative h-[20px] min-w-0 max-w-full overflow-hidden inline-flex items-center text-left">

@@ -147,7 +147,7 @@ export const FulfillmentSheet: React.FC = () => {
                       {tc(addr.address, isTc)}
                     </p>
                     <p className="text-[12px] text-[var(--color-text-placeholder)] mt-1">
-                      {addr.recipient} &nbsp; {addr.phone}
+                      {tc(addr.recipient, isTc)} &nbsp; {addr.phone}
                     </p>
                   </div>
 

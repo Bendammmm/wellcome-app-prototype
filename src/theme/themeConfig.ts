@@ -242,7 +242,7 @@ export function getThemeTokens(
       gold: '#DDB97D',
       sage: '#9CAF88',
       canvasBg: '#F7F5F0',
-      headingColor: '#28443C',
+      headingColor: '#1A1A1A',
       headingFont: isTc ? "'Noto Sans TC', 'Noto Sans', sans-serif" : "'Lora', Georgia, serif",
       heroFont: "'Lora', Georgia, serif",
       adHeroFont: "'Lora', Georgia, serif",

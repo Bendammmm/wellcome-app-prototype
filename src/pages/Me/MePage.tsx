@@ -168,7 +168,7 @@ export const MePage: React.FC = () => {
                   onClick={() => navigate('yuu-id')}
                   className="inline-flex items-center gap-[6px] bg-card rounded-card px-[10px] py-[6px] shadow-[0_1px_3px_rgba(0,0,0,0.04)] active:scale-[0.98] transition-transform"
                 >
-                  <span className="text-[14px] leading-[20px] font-bold font-price text-[#1A1A1A] tabular-nums">
+                  <span className="text-[14px] leading-[20px] font-bold font-sans text-[#1A1A1A] tabular-nums">
                     {yuuPointsFormatted}
                   </span>
                   <img
@@ -176,7 +176,7 @@ export const MePage: React.FC = () => {
                     alt="yuu"
                     className="w-[18px] h-[18px] object-contain"
                   />
-                  <span className="text-[14px] leading-[20px] font-bold font-price text-[#1A1A1A] tabular-nums">
+                  <span className="text-[14px] leading-[20px] font-bold font-sans text-[#1A1A1A] tabular-nums">
                     = &#36;{yuuCashEquivalent}
                   </span>
                 </button>

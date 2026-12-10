@@ -70,8 +70,6 @@ export const RecipesDetailPage: React.FC = () => {
 
   const displayTitle = isTc ? recipe.titleTc : recipe.title;
   const displaySummary = isTc ? recipe.summaryTc : recipe.summary;
-  const totalShoppableItems =
-    recipe.ingredients.length + recipe.seasonings.length;
 
   const metaTags = [
     isTc
@@ -95,9 +93,6 @@ export const RecipesDetailPage: React.FC = () => {
     const product = getProductById(row.productId);
     const productTitle =
       isTc && product.nameTc ? product.nameTc : tc(product.name, isTc);
-    const amountText = isTc
-      ? (row.amountLabelTc ?? row.amountLabel ?? tc(product.shortSpec, true))
-      : (row.amountLabel ?? product.shortSpec);
 
     return (
       <div
@@ -105,7 +100,7 @@ export const RecipesDetailPage: React.FC = () => {
         onClick={() => navigate('pdp', product.id)}
         className="py-[10px] border-b border-subtle last:border-b-0 flex items-center gap-[12px] cursor-pointer active:bg-[#FAF9F6] transition-colors"
       >
-        <div className="w-[64px] h-[64px] bg-white border border-[#EFECE6] rounded-none shrink-0 overflow-hidden flex items-center justify-center">
+        <div className="w-[64px] h-[64px] bg-white rounded-none shrink-0 overflow-hidden flex items-center justify-center">
           <img
             src={product.image}
             alt={productTitle}
@@ -114,21 +109,12 @@ export const RecipesDetailPage: React.FC = () => {
           />
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
+        <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[56px]">
           <p className="text-[14px] leading-[20px] font-normal text-[#1A1A1A] line-clamp-2">
             {productTitle}
           </p>
-          {amountText && (
-            <p className="text-[12px] leading-[16px] text-[#666666] truncate">
-              {amountText}
-            </p>
-          )}
-          <div className="pt-[2px]">
-            <PriceBlock
-              price={product.price}
-              originalPrice={product.originalPrice}
-              size="md"
-            />
+          <div className="pt-[4px]">
+            <PriceBlock price={product.price} size="md" />
           </div>
         </div>
 
@@ -253,16 +239,7 @@ export const RecipesDetailPage: React.FC = () => {
 
         {/* 3A. Shoppable Ingredient List */}
         <section className="bg-card p-[16px] flex flex-col gap-[8px]">
-          <ModuleTitle
-            title={isTc ? '食材清單' : 'Ingredient list'}
-            rightSlot={
-              <span className="text-[12px] leading-[16px] text-[#666666] shrink-0">
-                {isTc
-                  ? `共 ${recipe.ingredients.length} 款`
-                  : `${recipe.ingredients.length} items`}
-              </span>
-            }
-          />
+          <ModuleTitle title={isTc ? '食材清單' : 'Ingredient list'} />
           <div className="flex flex-col">
             {recipe.ingredients.map(renderShoppableRow)}
           </div>
@@ -270,16 +247,7 @@ export const RecipesDetailPage: React.FC = () => {
 
         {/* 3B. Shoppable Seasoning List */}
         <section className="bg-card p-[16px] flex flex-col gap-[8px]">
-          <ModuleTitle
-            title={isTc ? '調料清單' : 'Seasoning list'}
-            rightSlot={
-              <span className="text-[12px] leading-[16px] text-[#666666] shrink-0">
-                {isTc
-                  ? `共 ${recipe.seasonings.length} 款`
-                  : `${recipe.seasonings.length} items`}
-              </span>
-            }
-          />
+          <ModuleTitle title={isTc ? '調料清單' : 'Seasoning list'} />
           <div className="flex flex-col">
             {recipe.seasonings.map(renderShoppableRow)}
           </div>
@@ -424,14 +392,9 @@ export const RecipesDetailPage: React.FC = () => {
         <button
           type="button"
           onClick={() => addAllRecipeItemsToCart(recipe.id)}
-          className="flex-1 h-[48px] rounded-btn bg-brand text-on-brand text-[15px] leading-[22px] font-bold flex items-center justify-center gap-[6px] active:opacity-90 transition-opacity"
+          className="flex-1 h-[48px] rounded-btn bg-brand text-on-brand text-[15px] leading-[22px] font-bold flex items-center justify-center active:opacity-90 transition-opacity"
         >
-          <BrandIcon name="plus" size={16} color="var(--color-brand-on-primary)" />
-          <span>
-            {isTc
-              ? `一鍵加購全部食材 (${totalShoppableItems})`
-              : `Add all items (${totalShoppableItems})`}
-          </span>
+          <span>{isTc ? '一鍵加購全部食材' : 'Add all items'}</span>
         </button>
       </footer>
     </div>

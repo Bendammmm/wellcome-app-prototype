@@ -320,7 +320,7 @@ export const CheckoutPage: React.FC = () => {
                       key={item.key}
                       type="button"
                       onClick={() => setItemsDrawerOpen(true)}
-                      className="w-[64px] h-[64px] rounded-sm-token bg-white border border-subtle p-1 flex items-center justify-center shrink-0 active:opacity-80"
+                      className="w-[64px] h-[64px] rounded-sm-token bg-white p-1 flex items-center justify-center shrink-0 active:opacity-80"
                     >
                       <img
                         src={meta.image}
@@ -340,8 +340,16 @@ export const CheckoutPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setItemsDrawerOpen(true)}
-              className="h-[64px] pl-[12px] pr-[2px] flex flex-col items-center justify-center bg-card relative shrink-0 shadow-[-10px_0_12px_-6px_rgba(0,0,0,0.08)]"
+              className="h-[64px] pl-[12px] pr-[2px] flex flex-col items-center justify-center bg-card relative shrink-0"
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[20px] inset-y-0 w-[20px]"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFFFFF 100%)',
+                }}
+              />
               <BrandIcon name="chevron-right" size={16} color="#666666" />
               <span className="text-[10px] leading-[14px] font-medium text-[#666666] whitespace-nowrap">
                 {isTc
@@ -494,26 +502,6 @@ export const CheckoutPage: React.FC = () => {
                 &#36;{pricing.packagingFee.toFixed(2)}
               </span>
             </div>
-
-            {pricing.promoDiscount > 0 && (
-              <div className="flex items-center justify-between text-[14px] leading-[20px]">
-                <span className="text-[#3D3D3D]">{i18n('Promotion Savings')}</span>
-                <span className="text-brand">
-                  -&#36;{pricing.promoDiscount.toFixed(2)}
-                </span>
-              </div>
-            )}
-
-            {pricing.tier12Discount > 0 && (
-              <div className="flex items-center justify-between text-[14px] leading-[20px]">
-                <span className="text-[#3D3D3D]">
-                  {i18n('12% Order Reward ($800+)')}
-                </span>
-                <span className="text-brand">
-                  -&#36;{pricing.tier12Discount.toFixed(2)}
-                </span>
-              </div>
-            )}
 
             <div className="h-[1px] bg-[#EFEFEF] w-full" />
 

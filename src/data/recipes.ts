@@ -72,53 +72,53 @@ export const RECIPES: RecipeItem[] = [
     steps: [
       {
         stepNumber: 1,
-        title: 'Marinate the Chicken Fillet',
+        title: 'Prepare the Chicken',
         titleTc: '醃製有機雞胸柳',
         description:
           'Pat the organic chicken breast dry, rub evenly with 1 tbsp extra virgin olive oil, flaky sea salt, and freshly cracked Tellicherry black pepper, and rest for 10 minutes.',
         descriptionTc:
           '將有機走地雞胸印乾水份，均勻抹上 1 湯匙特級初榨橄欖油、海鹽及現磨黑胡椒，靜置醃製 10 分鐘入味。',
-        image: '/assets/figma/mp/cat-meat.png',
+        image: '/assets/figma/recipes-hd/salad-step-1.png',
       },
       {
         stepNumber: 2,
-        title: 'Prep Avocado & Vine Tomatoes',
-        titleTc: '切配牛油果與串茄沙律菜',
-        description:
-          'Halve and thinly slice the ripe Australian Hass avocado, halve the sweet organic vine cherry tomatoes, and rinse the crisp baby greens.',
-        descriptionTc:
-          '將即食澳洲哈斯牛油果去核切成薄片，有機串茄對半切開，嫩葉沙律菜瀝乾備用。',
-        image: '/assets/figma/mp/cat-vegetable.jpg',
-      },
-      {
-        stepNumber: 3,
-        title: 'Pan-Grill Until Golden & Juicy',
+        title: 'Grill the Chicken',
         titleTc: '香煎鎖汁至金黃熟透',
         description:
           'Sear the chicken breast over medium-high heat for 5–6 minutes per side until deeply golden. Transfer to a warm board and rest for 3 minutes before slicing.',
         descriptionTc:
           '中大火熱鍋，將雞胸每面香煎 5 至 6 分鐘至表面金黃焦香，盛起靜置 3 分鐘鎖住肉汁後斜切成厚片。',
-        image: '/assets/figma/mp/hero-steak.png',
+        image: '/assets/figma/recipes-hd/salad-step-2.png',
+      },
+      {
+        stepNumber: 3,
+        title: 'Prepare the Salad',
+        titleTc: '切配牛油果與串茄沙律菜',
+        description:
+          'Halve and thinly slice the ripe Australian Hass avocado, halve the sweet organic vine cherry tomatoes, and rinse the crisp baby greens.',
+        descriptionTc:
+          '將即食澳洲哈斯牛油果去核切成薄片，有機串茄對半切開，嫩葉沙律菜瀝乾備用。',
+        image: '/assets/figma/recipes-hd/salad-step-3.png',
       },
       {
         stepNumber: 4,
-        title: 'Whisk the Olive Oil Vinaigrette',
-        titleTc: '調製初榨橄欖油黑椒醬汁',
+        title: 'Dress & Serve',
+        titleTc: '淋上初榨橄欖油黑椒醬汁',
         description:
-          'Emulsify the remaining cold-pressed extra virgin olive oil with pan juices, a pinch of sea salt, and cracked black pepper until glossy.',
+          'Arrange baby greens, tomatoes, avocado slices, and warm grilled chicken in a bowl, and drizzle generously with cold-pressed extra virgin olive oil.',
         descriptionTc:
-          '將餘下 1 湯匙冷壓特級初榨橄欖油與少許海鹽、現磨黑胡椒拌勻成清亮油醋汁。',
-        image: '/assets/figma/mp/cat-snacks.jpg',
+          '於碗內鋪上嫩葉沙律菜、串茄、扇形牛油果片與溫熱烤雞胸，均勻淋上冷壓特級初榨橄欖油。',
+        image: '/assets/figma/recipes-hd/salad-step-4.png',
       },
       {
         stepNumber: 5,
-        title: 'Assemble & Serve Fresh',
+        title: 'Enjoy delicious food',
         titleTc: '層次擺盤即可享用',
         description:
-          'Arrange baby greens and tomatoes in a wide bowl, fan out the avocado slices and warm grilled chicken on top, and drizzle with the olive oil dressing.',
+          'Finish with a pinch of flaky sea salt and cracked black pepper and serve fresh.',
         descriptionTc:
-          '於寬口碗內鋪上嫩葉沙律菜及串茄，依序擺上扇形牛油果片與溫熱烤雞胸，淋上橄欖油醬汁即可上桌。',
-        image: '/assets/figma/recipes-hd/recipe-salad-hd.png',
+          '灑上少許海鹽及現磨黑胡椒點綴，即可享用清爽均衡的烤雞牛油果沙律。',
+        image: '/assets/figma/recipes-hd/salad-step-5.png',
       },
     ],
     pairingProductIds: [

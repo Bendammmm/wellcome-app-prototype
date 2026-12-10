@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   PRODUCTS,
   getRealisticSoldText,
@@ -32,11 +32,10 @@ interface TopCategory {
   id: string;
   label: string;
   image: string;
-  scaleCrop?: boolean;
   subCategories: string[];
 }
 
-// 24 unified L1 photo-circle categories (Home-aligned names + full reference set)
+// 24 unified L1 light-studio cutout categories (Figma 11309:221360 + clean cutout set)
 const TOP_CATEGORIES: TopCategory[] = [
   {
     id: 'case-deal',
@@ -47,70 +46,67 @@ const TOP_CATEGORIES: TopCategory[] = [
   {
     id: 'fruit',
     label: 'Fruit',
-    image: '/assets/figma/mp/cat-fruit.png',
+    image: '/assets/figma/categories-v2/cat-fruit.png',
     subCategories: ['Apples & Pears', 'Berries', 'Citrus', 'Tropical Fruit', 'Grapes'],
   },
   {
     id: 'vegetable',
     label: 'Vegetable',
-    image: '/assets/figma/mp/cat-vegetable.jpg',
+    image: '/assets/figma/categories-v2/cat-vegetable.png',
     subCategories: ['Veg & Salads', 'Organic', 'Mushrooms', 'Root Vegetables'],
   },
   {
     id: 'meat',
     label: 'Meat',
-    image: '/assets/figma/mp/cat-meat.png',
+    image: '/assets/figma/categories-v2/cat-meat.png',
     subCategories: ['Beef', 'Wagyu', 'Pork', 'Poultry'],
   },
   {
     id: 'seafood',
     label: 'Seafood',
-    image: '/assets/figma/mp/cat-seafood.png',
+    image: '/assets/figma/categories-v2/cat-seafood.png',
     subCategories: ['Salmon & Fish', 'Prawns & Shellfish', 'Frozen Seafood'],
   },
   {
     id: 'rice-oil-noodles',
     label: 'Rice, Oil & Noodles',
-    image: '/assets/figma/home-v2/cat-rice.png',
-    scaleCrop: true,
+    image: '/assets/figma/categories-v2/cat-rice-oil-noodles.png',
     subCategories: ['Rice', 'Cooking Oil', 'Instant Noodles', 'Pasta'],
   },
   {
     id: 'dairy-chilled-eggs',
     label: 'Dairy, Chilled & Eggs',
-    image: '/assets/figma/mp/cat-dairy.jpg',
+    image: '/assets/figma/categories-v2/cat-dairy-chilled-eggs.png',
     subCategories: ['Fresh Milk', 'UHT Milk', 'Cheese', 'Yogurt', 'Eggs'],
   },
   {
     id: 'bakery',
     label: 'Bakery',
-    image: '/assets/figma/mp/cat-bakery.jpg',
+    image: '/assets/figma/categories-v2/cat-bakery.png',
     subCategories: ['Bread & Loaves', 'Pastries', 'Cakes', 'Breakfast'],
   },
   {
     id: 'frozen-food',
     label: 'Frozen Food',
-    image: '/assets/figma/home-v2/cat-frozen-food.png',
-    scaleCrop: true,
+    image: '/assets/figma/categories-v2/cat-frozen-food.png',
     subCategories: ['Beef & Meat', 'Seafood', 'Dim Sum', 'Ice Cream', 'Ready Meals'],
   },
   {
     id: 'snacks',
     label: 'Snacks',
-    image: '/assets/figma/mp/cat-snacks.jpg',
+    image: '/assets/figma/categories-v2/cat-snacks.png',
     subCategories: ['Chips & Crisps', 'Chocolate', 'Biscuits', 'Nuts & Dried Fruit'],
   },
   {
     id: 'wine',
     label: 'Wine',
-    image: '/assets/figma/mp/cat-wine.png',
+    image: '/assets/figma/categories-v2/cat-wine.png',
     subCategories: ['Red Wine', 'White Wine', 'Sparkling', 'Beer & Cider', 'Spirits'],
   },
   {
     id: 'beverages',
     label: 'Beverages',
-    image: '/assets/figma/home-v2/cat-still-drinks.png',
-    scaleCrop: true,
+    image: '/assets/figma/categories-v2/cat-beverages.png',
     subCategories: ['Soft Drinks', 'Tea & Coffee', 'Juice', 'Water', 'Energy Drinks'],
   },
   {
@@ -340,8 +336,30 @@ export const CategoriesPage: React.FC = () => {
   const [activeSubCat, setActiveSubCat] = useState<string>('Beverage Cases');
   const [activeChip, setActiveChip] = useState<QuickChipId>('Bestsellers');
   const [expandOpen, setExpandOpen] = useState(false);
+  const [topStripCollapsed, setTopStripCollapsed] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Auto-collapse top L1 category strip on downward scroll (Figma 11309:221359)
+  useEffect(() => {
+    const scrollParent = rootRef.current?.closest('.app-viewport-scroller') as HTMLElement | null;
+    const readY = () => (scrollParent ? scrollParent.scrollTop : window.scrollY);
+    const onScroll = () => {
+      const y = readY();
+      if (y > 36) {
+        setTopStripCollapsed(true);
+      } else if (y <= 12) {
+        setTopStripCollapsed(false);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    scrollParent?.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      scrollParent?.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   const activeDrawerFilterCount = useMemo(
     () => Object.values(selectedFilters).reduce((sum, list) => sum + list.length, 0),
@@ -449,7 +467,7 @@ export const CategoriesPage: React.FC = () => {
   const activeExpandedId = activeTopCat.id;
 
   return (
-    <div className="min-h-dvh pb-[118px] relative bg-canvas">
+    <div ref={rootRef} className="min-h-dvh pb-[118px] relative bg-canvas">
       {/* 1. Sticky Top Search Bar — MP: #28443C (matches TabBar), WE: #FFFFFF */}
       <header
         className={`sticky top-0 z-30 pt-[env(safe-area-inset-top)] ${
@@ -474,10 +492,14 @@ export const CategoriesPage: React.FC = () => {
         </div>
       </header>
 
-      {/* 2. Top L1 Circular Category Bar (MP: #F7F5F0 warm canvas + #EAE6DD divider; WE: #FFFFFF + #E0E0E0 divider) */}
+      {/* 2. Top L1 Circular Category Bar (MP: #F7F5F0 warm canvas + #EAE6DD divider; WE: #FFFFFF + #E0E0E0 divider; collapses on scroll per Figma 11309:221359) */}
       <section
-        className={`relative border-b ${
-          t.isMp ? 'border-[#EAE6DD]' : 'bg-white border-[#E0E0E0]'
+        className={`relative transition-[max-height,opacity] duration-200 ease-out ${
+          topStripCollapsed && !expandOpen
+            ? 'max-h-0 opacity-0 overflow-hidden border-b-0 pointer-events-none'
+            : `max-h-[120px] opacity-100 border-b ${
+                t.isMp ? 'border-[#EAE6DD]' : 'bg-white border-[#E0E0E0]'
+              }`
         }`}
         style={t.isMp ? { backgroundColor: 'var(--color-surface-canvas)' } : undefined}
       >
@@ -491,11 +513,15 @@ export const CategoriesPage: React.FC = () => {
                 onClick={() => handleSelectTopCat(cat.id)}
                 className="w-[78px] shrink-0 flex flex-col items-center gap-[4px]"
               >
-                <div className="w-[54px] h-[54px] rounded-full overflow-hidden shrink-0">
+                <div
+                  className={`w-[54px] h-[54px] rounded-full overflow-hidden shrink-0 flex items-center justify-center p-[5px] ${
+                    t.isMp ? 'bg-white' : 'bg-[#F5F6F8]'
+                  }`}
+                >
                   <img
                     src={cat.image}
                     alt={cat.label}
-                    className={`w-full h-full object-cover ${cat.scaleCrop ? 'scale-[1.14]' : ''}`}
+                    className="w-full h-full object-contain mix-blend-multiply"
                   />
                 </div>
                 <div className="min-h-[32px] flex items-start justify-center">
@@ -569,11 +595,15 @@ export const CategoriesPage: React.FC = () => {
                       onClick={() => handleSelectTopCat(item.id)}
                       className="flex flex-col items-center gap-[4px]"
                     >
-                      <div className="w-[54px] h-[54px] rounded-full overflow-hidden shrink-0">
+                      <div
+                        className={`w-[54px] h-[54px] rounded-full overflow-hidden shrink-0 flex items-center justify-center p-[5px] ${
+                          t.isMp ? 'bg-white' : 'bg-[#F5F6F8]'
+                        }`}
+                      >
                         <img
                           src={item.image}
                           alt={item.label}
-                          className={`w-full h-full object-cover ${item.scaleCrop ? 'scale-[1.14]' : ''}`}
+                          className="w-full h-full object-contain mix-blend-multiply"
                         />
                       </div>
                       <span
@@ -615,10 +645,10 @@ export const CategoriesPage: React.FC = () => {
                   key={sub}
                   type="button"
                   onClick={() => setActiveSubCat(sub)}
-                  className={`w-full text-left px-[8px] py-[12px] text-[12px] leading-[16px] transition-colors border-l-4 ${
+                  className={`w-full text-left px-[10px] py-[12px] text-[12px] leading-[16px] transition-colors ${
                     active
-                      ? 'bg-white border-brand text-brand font-bold'
-                      : 'border-transparent text-[#3D3D3D] font-normal'
+                      ? 'text-[#1A1A1A] font-bold'
+                      : 'text-[#3D3D3D] font-normal'
                   }`}
                 >
                   <span className="line-clamp-2">{tc(sub, isTc)}</span>
@@ -656,8 +686,8 @@ export const CategoriesPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Sticky Quick Filter Row (<FilterPill /> 4 items + [funnel icon] [Filter] [count]) */}
-          <div className="sticky top-[48px] z-20 bg-white px-[10px] py-[10px] flex items-center justify-between gap-[6px]">
+          {/* Sticky Quick Filter Row (<FilterPill /> 4 items + [Filter] [funnel icon] [count]) */}
+          <div className="sticky top-[48px] z-20 bg-white pl-[10px] pr-0 py-[6px] flex items-center justify-between gap-[4px]">
             <div className="flex items-center gap-[6px] overflow-x-auto no-scrollbar flex-1 min-w-0 pr-[8px]">
               {QUICK_CHIPS.map((chip) => (
                 <FilterPill
@@ -674,10 +704,19 @@ export const CategoriesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setFilterDrawerOpen(true)}
-              className={`relative z-10 inline-flex items-center gap-[4px] pl-[10px] py-[4px] shadow-[-8px_0_12px_-6px_rgba(0,0,0,0.12)] bg-white text-[12px] leading-[16px] font-medium shrink-0 ${
+              className={`relative z-10 h-[36px] inline-flex items-center gap-[4px] pl-[8px] pr-[12px] bg-white text-[12px] leading-[16px] font-medium shrink-0 whitespace-nowrap ${
                 activeDrawerFilterCount > 0 ? 'text-brand' : 'text-[#1A1A1A]'
               }`}
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[16px] inset-y-0 w-[16px]"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFFFFF 100%)',
+                }}
+              />
+              <span>{tc('Filter', isTc)}</span>
               <BrandIcon
                 name="filter"
                 size={16}
@@ -685,7 +724,6 @@ export const CategoriesPage: React.FC = () => {
                   activeDrawerFilterCount > 0 ? 'var(--color-brand-primary)' : '#1A1A1A'
                 }
               />
-              <span>{tc('Filter', isTc)}</span>
               {activeDrawerFilterCount > 0 && (
                 <span
                   className="min-w-[14px] h-[14px] px-[2px] rounded-full text-[8px] leading-[12px] font-semibold text-[#1A1A1A] inline-flex items-center justify-center"

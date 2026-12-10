@@ -760,7 +760,7 @@ export const PRODUCTS: Product[] = [
       'Air-chilled, antibiotic-free organic chicken breast fillets — tender, lean, and ideal for pan-searing or healthy grain salads.',
     descriptionTc:
       '無激素冰鮮有機走地雞胸柳，肉質鮮嫩多汁、低脂高蛋白，適合香煎或配搭輕食沙律。',
-    image: '/assets/figma/mp/recipe-salad.png',
+    image: '/assets/figma/recipes-hd/ing-chicken-breast.png',
     price: 58.0,
     originalPrice: 68.0,
     soldText: '1.8k sold',
@@ -784,7 +784,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Creamy, buttery ready-to-eat Australian Hass avocados rich in healthy monounsaturated fats.',
     descriptionTc: '果肉綿密軟滑的澳洲即食哈斯牛油果，富含優質不飽和脂肪，切開即可拌沙律或塗抹酸種麵包。',
-    image: '/assets/figma/dfece.png',
+    image: '/assets/figma/recipes-hd/ing-avocado.png',
     price: 34.0,
     originalPrice: 42.0,
     soldText: '3.2k sold',
@@ -809,7 +809,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Sun-ripened sweet organic cherry tomatoes on the vine paired with crisp baby salad leaves.',
     descriptionTc: '陽光熟成的清甜有機串茄配搭鮮嫩沙律菜葉，免洗即食，色澤鮮亮。',
-    image: '/assets/figma/mp/cat-vegetable.jpg',
+    image: '/assets/figma/recipes-hd/ing-vine-tomatoes.png',
     price: 38.0,
     originalPrice: 45.0,
     soldText: '1.5k sold',
@@ -833,7 +833,7 @@ export const PRODUCTS: Product[] = [
     description:
       'First-harvest organic cold-pressed oil with grassy aroma and peppery finish for dressings and finishing.',
     descriptionTc: '頭道冷壓萃取特級初榨橄欖油，果香清新馥郁，適合調製沙律油醋汁及西式料理點綴。',
-    image: '/assets/figma/dfece.png',
+    image: '/assets/figma/recipes-hd/ing-olive-oil.png',
     price: 88.0,
     originalPrice: 105.0,
     soldText: '1.4k sold',
@@ -858,7 +858,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Aromatic whole Tellicherry peppercorns balanced with flaky Mediterranean sea salt crystals.',
     descriptionTc: '嚴選飽滿辛香的特里切里原粒黑胡椒配地中海海鹽晶，現磨瞬間釋放層次香氣。',
-    image: '/assets/figma/mp/cat-snacks.jpg',
+    image: '/assets/figma/recipes-hd/ing-salt-pepper.png',
     price: 42.0,
     originalPrice: 49.0,
     soldText: '960 sold',
