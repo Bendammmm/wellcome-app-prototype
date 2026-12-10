@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ASSETS,
   PRODUCTS,
-  SEARCH_ASSETS,
   getRealisticSoldText,
 } from '../../data/catalog';
 import { useAppStore } from '../../store/useAppStore';
@@ -24,12 +22,6 @@ import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressB
 import { FilterDrawer, productMatchesFilterOption } from '../Search/FilterDrawer';
 
 const CAT_ASSETS = {
-  fresh: '/assets/figma/categories/cat-fresh.png',
-  wine: '/assets/figma/categories/cat-wine.png',
-  beverages: '/assets/figma/categories/cat-beverages.png',
-  home: '/assets/figma/categories/cat-home.png',
-  frozen: '/assets/figma/categories/cat-frozen.png',
-  vegetable: '/assets/figma/categories/cat-fresh.png',
   banner: '/assets/figma/categories/cat-banner.png',
   ribeye200: '/assets/figma/categories/prod-ribeye-200g.png',
   burgers: '/assets/figma/categories/prod-burgers.png',
@@ -40,85 +32,159 @@ interface TopCategory {
   id: string;
   label: string;
   image: string;
-  bg: string;
+  scaleCrop?: boolean;
   subCategories: string[];
 }
 
-// 6 unified L1 pastel circular illustration categories across WE (5904:439756) & MP (11216:412299)
+// 24 unified L1 photo-circle categories (Home-aligned names + full reference set)
 const TOP_CATEGORIES: TopCategory[] = [
   {
-    id: 'fresh',
-    label: 'Fresh',
-    image: CAT_ASSETS.fresh,
-    bg: '#DDF6DF',
-    subCategories: [
-      'Beef',
-      'Fruit',
-      'Veg & Salads',
-      'Mushrooms',
-      'Rice',
-      'Canned & Dried',
-      'Frozen',
-      'Wine Offers',
-    ],
+    id: 'case-deal',
+    label: 'Case Deal',
+    image: '/assets/figma/categories-v2/cat-case-deal.png',
+    subCategories: ['Beverage Cases', 'Wine Cases', 'Noodle Cases', 'Dairy Cases'],
   },
   {
-    id: 'wine',
-    label: 'Beer, Wine, Spirits',
-    image: CAT_ASSETS.wine,
-    bg: '#FFF2CC',
-    subCategories: ['Red Wine', 'Case Deals', 'White Wine', 'Sparkling', 'Beer & Cider', 'Spirits'],
-  },
-  {
-    id: 'beverages',
-    label: 'Beverages',
-    image: CAT_ASSETS.beverages,
-    bg: '#DCF6EE',
-    subCategories: ['Soft Drinks', 'Tea & Coffee', 'Juice', 'Water', 'Energy Drinks'],
-  },
-  {
-    id: 'home',
-    label: 'Home Essentials',
-    image: CAT_ASSETS.home,
-    bg: '#E8E4FA',
-    subCategories: ['Cleaning', 'Paper Goods', 'Laundry', 'Kitchen', 'Bath'],
-  },
-  {
-    id: 'frozen',
-    label: 'Frozen Food',
-    image: CAT_ASSETS.frozen,
-    bg: '#FFF1DE',
-    subCategories: ['Beef & Meat', 'Seafood', 'Dim Sum', 'Ice Cream', 'Ready Meals'],
+    id: 'fruit',
+    label: 'Fruit',
+    image: '/assets/figma/mp/cat-fruit.png',
+    subCategories: ['Apples & Pears', 'Berries', 'Citrus', 'Tropical Fruit', 'Grapes'],
   },
   {
     id: 'vegetable',
     label: 'Vegetable',
-    image: CAT_ASSETS.vegetable,
-    bg: '#E6F7E2',
-    subCategories: ['Veg & Salads', 'Organic', 'Mushrooms', 'Fruit'],
+    image: '/assets/figma/mp/cat-vegetable.jpg',
+    subCategories: ['Veg & Salads', 'Organic', 'Mushrooms', 'Root Vegetables'],
   },
-];
-
-// 18 distinct cutout product icons for Categories - Expand (rendered borderless on bg-canvas with mix-blend-multiply)
-const EXPANDED_GRID_CATEGORIES: { id: string; label: string; image: string }[] = [
-  { id: 'fresh', label: 'Rice, Oil & Noodles', image: ASSETS.yellowOil },
-  { id: 'home', label: 'Canned, Preserved, Dry Food', image: ASSETS.buyAgain3 },
-  { id: 'beverages', label: 'Condiment, Sauce & Soup', image: ASSETS.buyAgain2 },
-  { id: 'home', label: 'Outdoor Travel & Sundries', image: SEARCH_ASSETS.milkHokkaido },
-  { id: 'frozen', label: 'Meat & Seafood', image: CAT_ASSETS.ribeye200 },
-  { id: 'vegetable', label: 'Fruits & Vegetables', image: CAT_ASSETS.fresh },
-  { id: 'fresh', label: 'Seasonal Items', image: ASSETS.orange },
-  { id: 'home', label: 'Kitchen & Dining', image: ASSETS.nissinBowl },
-  { id: 'home', label: 'Beauty & Personal Care', image: SEARCH_ASSETS.qfFresh },
-  { id: 'home', label: 'Household Supplies', image: CAT_ASSETS.home },
-  { id: 'fresh', label: 'Dairy, Chilled & Eggs', image: ASSETS.eminaCheese },
-  { id: 'beverages', label: 'Choco, Chips, Snacks', image: ASSETS.greenPouch },
-  { id: 'beverages', label: 'Beverages', image: CAT_ASSETS.beverages },
-  { id: 'wine', label: 'Wines, Beers & Spirits', image: ASSETS.wineBottleClean },
-  { id: 'fresh', label: 'Health', image: ASSETS.blueberry },
-  { id: 'fresh', label: 'Bakery & Breakfast', image: SEARCH_ASSETS.milkMeadowsFull },
-  { id: 'frozen', label: 'Frozen Food', image: CAT_ASSETS.frozen },
-  { id: 'home', label: 'Mother & Baby', image: SEARCH_ASSETS.qfPowder },
+  {
+    id: 'meat',
+    label: 'Meat',
+    image: '/assets/figma/mp/cat-meat.png',
+    subCategories: ['Beef', 'Wagyu', 'Pork', 'Poultry'],
+  },
+  {
+    id: 'seafood',
+    label: 'Seafood',
+    image: '/assets/figma/mp/cat-seafood.png',
+    subCategories: ['Salmon & Fish', 'Prawns & Shellfish', 'Frozen Seafood'],
+  },
+  {
+    id: 'rice-oil-noodles',
+    label: 'Rice, Oil & Noodles',
+    image: '/assets/figma/home-v2/cat-rice.png',
+    scaleCrop: true,
+    subCategories: ['Rice', 'Cooking Oil', 'Instant Noodles', 'Pasta'],
+  },
+  {
+    id: 'dairy-chilled-eggs',
+    label: 'Dairy, Chilled & Eggs',
+    image: '/assets/figma/mp/cat-dairy.jpg',
+    subCategories: ['Fresh Milk', 'UHT Milk', 'Cheese', 'Yogurt', 'Eggs'],
+  },
+  {
+    id: 'bakery',
+    label: 'Bakery',
+    image: '/assets/figma/mp/cat-bakery.jpg',
+    subCategories: ['Bread & Loaves', 'Pastries', 'Cakes', 'Breakfast'],
+  },
+  {
+    id: 'frozen-food',
+    label: 'Frozen Food',
+    image: '/assets/figma/home-v2/cat-frozen-food.png',
+    scaleCrop: true,
+    subCategories: ['Beef & Meat', 'Seafood', 'Dim Sum', 'Ice Cream', 'Ready Meals'],
+  },
+  {
+    id: 'snacks',
+    label: 'Snacks',
+    image: '/assets/figma/mp/cat-snacks.jpg',
+    subCategories: ['Chips & Crisps', 'Chocolate', 'Biscuits', 'Nuts & Dried Fruit'],
+  },
+  {
+    id: 'wine',
+    label: 'Wine',
+    image: '/assets/figma/mp/cat-wine.png',
+    subCategories: ['Red Wine', 'White Wine', 'Sparkling', 'Beer & Cider', 'Spirits'],
+  },
+  {
+    id: 'beverages',
+    label: 'Beverages',
+    image: '/assets/figma/home-v2/cat-still-drinks.png',
+    scaleCrop: true,
+    subCategories: ['Soft Drinks', 'Tea & Coffee', 'Juice', 'Water', 'Energy Drinks'],
+  },
+  {
+    id: 'canned-dried',
+    label: 'Canned, Preserved & Dried',
+    image: '/assets/figma/categories-v2/cat-canned-dried.png',
+    subCategories: ['Canned Meat & Fish', 'Canned Veg & Fruit', 'Dried Mushrooms', 'Dried Seafood'],
+  },
+  {
+    id: 'condiment-sauce',
+    label: 'Condiment & Sauce',
+    image: '/assets/figma/categories-v2/cat-condiment-sauce.png',
+    subCategories: ['Soy Sauce', 'Spices & Herbs', 'Hot Pot Broth', 'Salad Dressing'],
+  },
+  {
+    id: 'household-supplies',
+    label: 'Household Supplies',
+    image: '/assets/figma/categories-v2/cat-household-supplies.png',
+    subCategories: ['Cleaning', 'Paper Goods', 'Laundry', 'Trash Bags'],
+  },
+  {
+    id: 'kitchen-dining',
+    label: 'Kitchen & Dining',
+    image: '/assets/figma/categories-v2/cat-kitchen-dining.png',
+    subCategories: ['Cookware', 'Tableware', 'Food Storage', 'Kitchen Tools'],
+  },
+  {
+    id: 'beauty-personal-care',
+    label: 'Beauty & Personal Care',
+    image: '/assets/figma/categories-v2/cat-beauty-personal-care.png',
+    subCategories: ['Skincare', 'Hair Care', 'Bath & Body', 'Oral Care'],
+  },
+  {
+    id: 'mother-baby',
+    label: 'Mother & Baby',
+    image: '/assets/figma/categories-v2/cat-mother-baby.png',
+    subCategories: ['Baby Formula', 'Diapers & Wipes', 'Baby Food', 'Feeding'],
+  },
+  {
+    id: 'health-care',
+    label: 'Health Care',
+    image: '/assets/figma/categories-v2/cat-health-care.png',
+    subCategories: ['Vitamins', 'Supplements', 'Herbal Care', 'First Aid'],
+  },
+  {
+    id: 'outdoor-sundries',
+    label: 'Outdoor & Sundries',
+    image: '/assets/figma/categories-v2/cat-outdoor-sundries.png',
+    subCategories: ['Travel Gear', 'Umbrellas', 'Drinkware', 'Batteries & Tools'],
+  },
+  {
+    id: 'cat',
+    label: 'Cat',
+    image: '/assets/figma/categories-v2/cat-cat.png',
+    subCategories: ['Dry Cat Food', 'Wet Cat Food', 'Cat Treats', 'Cat Litter'],
+  },
+  {
+    id: 'dog',
+    label: 'Dog',
+    image: '/assets/figma/categories-v2/cat-dog.png',
+    subCategories: ['Dry Dog Food', 'Wet Dog Food', 'Dog Treats', 'Dog Care'],
+  },
+  {
+    id: 'fitness-wellness',
+    label: 'Fitness & Wellness',
+    image: '/assets/figma/categories-v2/cat-fitness-wellness.png',
+    subCategories: ['Protein Powder', 'Protein Bars', 'Electrolytes', 'Healthy Nuts'],
+  },
+  {
+    id: 'festive-items',
+    label: 'Festive items',
+    image: '/assets/figma/categories-v2/cat-festive-items.png',
+    subCategories: ['Gift Hampers', 'Mooncakes', 'Festive Biscuits', 'Holiday Wine'],
+  },
 ];
 
 const QUICK_CHIPS = [
@@ -159,8 +225,8 @@ const CATEGORY_FEATURED_ROWS: CategoryRowItem[] = [
     badge: 'New',
     inheritCatalogBadge: false,
     promoTag: '20% Off',
-    topCat: 'fresh',
-    subHint: ['Beef', 'Beef & Meat'],
+    topCat: 'meat',
+    subHint: ['Beef', 'Beef & Meat', 'Wagyu'],
     filterTags: ['Bestsellers', 'Offers', 'SeasonalPicks'],
   },
   {
@@ -172,7 +238,7 @@ const CATEGORY_FEATURED_ROWS: CategoryRowItem[] = [
     originalPrice: 45,
     soldText: '2k sold',
     inheritCatalogBadge: false,
-    topCat: 'fresh',
+    topCat: 'meat',
     subHint: ['Beef', 'Beef & Meat'],
     filterTags: ['Bestsellers', 'SeasonalPicks'],
   },
@@ -185,7 +251,7 @@ const CATEGORY_FEATURED_ROWS: CategoryRowItem[] = [
     originalPrice: 45,
     soldText: '2k sold',
     inheritCatalogBadge: false,
-    topCat: 'fresh',
+    topCat: 'meat',
     subHint: ['Beef', 'Beef & Meat', 'Frozen'],
     filterTags: ['Bestsellers', 'Offers'],
   },
@@ -242,17 +308,26 @@ function rowMatchesSubCat(item: CategoryRowItem, subCat: string, product?: Produ
     product.specs?.brandCategories ?? []
   ).join(' ')}`.toLowerCase();
   const s = subCat.toLowerCase();
-  if (s === 'beef' || s === 'beef & meat') {
+  if (s === 'beef' || s === 'beef & meat' || s === 'wagyu') {
     return hay.includes('beef') || hay.includes('wagyu') || hay.includes('steak') || hay.includes('meat');
   }
-  if (s === 'fruit') return hay.includes('fruit') || hay.includes('apple') || hay.includes('kiwi') || hay.includes('blueberry') || hay.includes('grape') || hay.includes('orange');
-  if (s === 'veg & salads' || s === 'organic') return hay.includes('vegetable') || hay.includes('salad') || hay.includes('tomato') || hay.includes('avocado') || hay.includes('organic');
-  if (s === 'seafood') return hay.includes('seafood') || hay.includes('salmon') || hay.includes('prawn') || hay.includes('shrimp');
-  if (s === 'wine offers' || s === 'red wine') return hay.includes('wine') || hay.includes('shiraz');
+  if (s === 'apples & pears' || s === 'berries' || s === 'citrus' || s === 'tropical fruit' || s === 'grapes') {
+    return hay.includes('fruit') || hay.includes('apple') || hay.includes('kiwi') || hay.includes('blueberry') || hay.includes('grape') || hay.includes('orange');
+  }
+  if (s === 'veg & salads' || s === 'organic' || s === 'root vegetables') {
+    return hay.includes('vegetable') || hay.includes('salad') || hay.includes('tomato') || hay.includes('avocado') || hay.includes('organic');
+  }
+  if (s === 'salmon & fish' || s === 'prawns & shellfish' || s === 'frozen seafood') {
+    return hay.includes('seafood') || hay.includes('salmon') || hay.includes('prawn') || hay.includes('shrimp');
+  }
+  if (s === 'red wine' || s === 'holiday wine' || s === 'wine cases') return hay.includes('wine') || hay.includes('shiraz');
   if (s === 'white wine') return hay.includes('white wine') || hay.includes('meursault');
   if (s === 'sparkling') return hay.includes('champagne') || hay.includes('sparkling') || hay.includes('rose');
-  if (s === 'case deals') return Boolean(product.isExtraLeadTime || hay.includes('case'));
-  if (s === 'rice') return hay.includes('oil') || hay.includes('noodle');
+  if (s.includes('cases')) return Boolean(product.isExtraLeadTime || hay.includes('case'));
+  if (s === 'fresh milk' || s === 'uht milk' || s === 'dairy cases') return hay.includes('milk');
+  if (s === 'rice' || s === 'cooking oil' || s === 'instant noodles' || s === 'noodle cases') {
+    return hay.includes('oil') || hay.includes('noodle') || hay.includes('rice');
+  }
   return hay.includes(s);
 }
 
@@ -261,8 +336,8 @@ export const CategoriesPage: React.FC = () => {
   const t = useEffectiveTheme();
   const { isTc } = useI18n();
 
-  const [activeTopCatId, setActiveTopCatId] = useState<string>('fresh');
-  const [activeSubCat, setActiveSubCat] = useState<string>('Beef');
+  const [activeTopCatId, setActiveTopCatId] = useState<string>('case-deal');
+  const [activeSubCat, setActiveSubCat] = useState<string>('Beverage Cases');
   const [activeChip, setActiveChip] = useState<QuickChipId>('Bestsellers');
   const [expandOpen, setExpandOpen] = useState(false);
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
@@ -293,24 +368,43 @@ export const CategoriesPage: React.FC = () => {
 
   const rows = useMemo(() => {
     const mappedCatalog: CategoryRowItem[] = PRODUCTS.map((p) => {
+      if (p.isExtraLeadTime || p.name.toLowerCase().includes('case')) {
+        return catalogToRow(p, 'case-deal');
+      }
       if (p.category === 'Wine & Spirits') return catalogToRow(p, 'wine');
-      if (
-        p.id === 'organic-vine-tomatoes' ||
-        p.id === 'aus-hass-avocado'
-      ) {
+      if (p.id === 'organic-vine-tomatoes' || p.id === 'aus-hass-avocado') {
         return catalogToRow(p, 'vegetable');
       }
-      if (p.category === 'Noodles & Pantry') return catalogToRow(p, 'beverages');
-      if (p.category === 'Snacks & Dairy') return catalogToRow(p, 'home');
-      if (p.category === 'Meat & Seafood') return catalogToRow(p, 'frozen');
-      return catalogToRow(p, 'fresh');
+      if (p.category === 'Fruit & Vegetable') return catalogToRow(p, 'fruit');
+      if (p.category === 'Noodles & Pantry') return catalogToRow(p, 'rice-oil-noodles');
+      if (p.category === 'Snacks & Dairy') {
+        if (p.name.toLowerCase().includes('wafer') || p.name.toLowerCase().includes('snack')) {
+          return catalogToRow(p, 'snacks');
+        }
+        return catalogToRow(p, 'dairy-chilled-eggs');
+      }
+      if (p.category === 'Meat & Seafood') {
+        if (p.name.toLowerCase().includes('salmon') || p.name.toLowerCase().includes('prawn')) {
+          return catalogToRow(p, 'seafood');
+        }
+        if (p.name.toLowerCase().includes('frozen')) {
+          return catalogToRow(p, 'frozen-food');
+        }
+        return catalogToRow(p, 'meat');
+      }
+      return catalogToRow(p, 'fruit');
     });
 
     const base =
-      activeTopCatId === 'fresh'
+      activeTopCatId === 'meat'
         ? [
             ...CATEGORY_FEATURED_ROWS,
-            ...mappedCatalog.filter((r) => !FEATURED_CATALOG_IDS.has(r.catalogProductId)),
+            ...mappedCatalog.filter(
+              (r) => r.topCat === 'meat' && !FEATURED_CATALOG_IDS.has(r.catalogProductId)
+            ),
+            ...mappedCatalog.filter(
+              (r) => r.topCat !== 'meat' && !FEATURED_CATALOG_IDS.has(r.catalogProductId)
+            ),
           ]
         : [
             ...mappedCatalog.filter((r) => r.topCat === activeTopCatId),
@@ -352,10 +446,7 @@ export const CategoriesPage: React.FC = () => {
     });
   }, [activeTopCatId, activeSubCat, activeChip, selectedFilters, productLookup]);
 
-  const firstExpandedActiveIdx = useMemo(
-    () => EXPANDED_GRID_CATEGORIES.findIndex((c) => c.id === activeTopCatId),
-    [activeTopCatId]
-  );
+  const activeExpandedId = activeTopCat.id;
 
   return (
     <div className="min-h-dvh pb-[118px] relative bg-canvas">
@@ -400,14 +491,11 @@ export const CategoriesPage: React.FC = () => {
                 onClick={() => handleSelectTopCat(cat.id)}
                 className="w-[78px] shrink-0 flex flex-col items-center gap-[4px]"
               >
-                <div
-                  className="w-[54px] h-[54px] rounded-full flex items-center justify-center overflow-hidden"
-                  style={{ backgroundColor: cat.bg }}
-                >
+                <div className="w-[54px] h-[54px] rounded-full overflow-hidden shrink-0">
                   <img
                     src={cat.image}
                     alt={cat.label}
-                    className="w-[46px] h-[46px] object-contain"
+                    className={`w-full h-full object-cover ${cat.scaleCrop ? 'scale-[1.14]' : ''}`}
                   />
                 </div>
                 <div className="min-h-[32px] flex items-start justify-center">
@@ -471,28 +559,27 @@ export const CategoriesPage: React.FC = () => {
               }`}
               style={{ backgroundColor: 'var(--color-surface-canvas)' }}
             >
-              <div className="grid grid-cols-5 gap-y-[14px] gap-x-[4px] px-[8px] pt-[12px] pb-[8px]">
-                {EXPANDED_GRID_CATEGORIES.map((item, idx) => {
-                  const isHighlighted =
-                    idx === (firstExpandedActiveIdx >= 0 ? firstExpandedActiveIdx : 0);
+              <div className="grid grid-cols-4 gap-y-[14px] gap-x-[6px] px-[10px] pt-[12px] pb-[8px] max-h-[calc(100dvh-108px)] overflow-y-auto">
+                {TOP_CATEGORIES.map((item) => {
+                  const isHighlighted = item.id === activeExpandedId;
                   return (
                     <button
-                      key={`${item.label}-${idx}`}
+                      key={item.id}
                       type="button"
                       onClick={() => handleSelectTopCat(item.id)}
                       className="flex flex-col items-center gap-[4px]"
                     >
-                      <div className="w-[52px] h-[52px] flex items-center justify-center overflow-hidden">
+                      <div className="w-[54px] h-[54px] rounded-full overflow-hidden shrink-0">
                         <img
                           src={item.image}
                           alt={item.label}
-                          className="w-[46px] h-[46px] object-contain mix-blend-multiply"
+                          className={`w-full h-full object-cover ${item.scaleCrop ? 'scale-[1.14]' : ''}`}
                         />
                       </div>
                       <span
                         className={`text-[11px] leading-[14px] text-center line-clamp-2 ${
                           isHighlighted
-                            ? 'font-bold text-brand'
+                            ? 'font-bold text-[#1A1A1A]'
                             : 'font-normal text-[#3D3D3D]'
                         }`}
                       >
