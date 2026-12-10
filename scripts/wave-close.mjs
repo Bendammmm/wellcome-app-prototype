@@ -5,7 +5,7 @@
  * Run after merging and verifying a wave into `dev` / `uat`:
  *  1. Removes leftover `../wellcome-wt-*` temporary Git worktrees (if their branch is already merged into `dev`).
  *  2. Deletes local `feat/*` & `dev-wave*` branches already merged into `dev` (never touches `main`, `dev`, `uat`, or unmerged branches).
- *  3. Archives completed (`RUN_STATE_IDLE`) `subtask` conversations in Antigravity sidebar via
+ *  3. Archives completed (`RUN_STATE_IDLE`) `subtask` and `qa` conversations in Antigravity sidebar via
  *     `ConversationService/UpdateConversation` (`"archived": true`) so transcripts remain 100% preserved
  *     while keeping the left conversation list clean.
  */
@@ -76,34 +76,49 @@ for (const branch of mergedBranches) {
   }
 }
 
-// 4. Archive completed (`RUN_STATE_IDLE`) `subtask` conversations via ConversationService
+// 4. Archive completed (`RUN_STATE_IDLE`) `subtask` & `qa` conversations via ConversationService
 const lsAddress = process.env.ANTIGRAVITY_LS_ADDRESS;
 const csrfToken = process.env.ANTIGRAVITY_CSRF_TOKEN;
 const archivedConversations = [];
 
 if (lsAddress && csrfToken) {
-  const tags = waveFilter ? ['subtask', waveFilter] : ['subtask'];
+  const tagQueries = waveFilter
+    ? [
+        ['subtask', waveFilter],
+        ['qa', waveFilter],
+      ]
+    : [['subtask'], ['qa']];
   try {
-    const listRes = await fetch(
-      `http://${lsAddress}/product.v1.ConversationService/ListConversations`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Connect-Protocol-Version': '1',
-          'x-antigravity-csrf-token': csrfToken,
-        },
-        body: JSON.stringify({
-          pageSize: 100,
-          tags,
-          includeArchived: false,
-        }),
-      }
-    );
+    const seenIds = new Set();
+    for (const tags of tagQueries) {
+      const listRes = await fetch(
+        `http://${lsAddress}/product.v1.ConversationService/ListConversations`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Connect-Protocol-Version': '1',
+            'x-antigravity-csrf-token': csrfToken,
+          },
+          body: JSON.stringify({
+            pageSize: 100,
+            tags,
+            includeArchived: false,
+          }),
+        }
+      );
 
-    if (listRes.ok) {
+      if (!listRes.ok) {
+        console.warn(
+          `⚠️ ConversationService returned ${listRes.status}; run wave-close.mjs outside sandbox to archive sidebar conversations.`
+        );
+        break;
+      }
+
       const { conversations = [] } = await listRes.json();
       for (const conv of conversations) {
+        if (seenIds.has(conv.id)) continue;
+        seenIds.add(conv.id);
         if (conv.state?.runState !== 'RUN_STATE_IDLE') continue;
         const title = conv.annotations?.title || conv.state?.summary || conv.id;
         if (!dryRun) {
@@ -129,10 +144,6 @@ if (lsAddress && csrfToken) {
         }
         archivedConversations.push(`${title} (${conv.id})`);
       }
-    } else {
-      console.warn(
-        `⚠️ ConversationService returned ${listRes.status}; run wave-close.mjs outside sandbox to archive sidebar conversations.`
-      );
     }
   } catch (err) {
     console.warn(
