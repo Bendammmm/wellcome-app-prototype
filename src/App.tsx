@@ -11,6 +11,7 @@ import { SearchPage } from './pages/Search/SearchPage';
 import { SearchResultsPage } from './pages/Search/SearchResultsPage';
 import { CategoriesPage } from './pages/Categories/CategoriesPage';
 import { MePage } from './pages/Me/MePage';
+import { CouponPage } from './pages/Coupons/CouponPage';
 import { YuuIdPage } from './pages/Me/YuuIdPage';
 import { MyCardPage } from './pages/Me/MyCardPage';
 import { HelpCenterPage } from './pages/Me/HelpCenterPage';
@@ -68,6 +69,12 @@ function renderPage(page: RoutePage, isMp: boolean): React.ReactNode {
       return <PaymentSuccessPage />;
     case 'me':
       return <MePage />;
+    case 'coupons':
+      return <CouponPage mode="account" />;
+    case 'coupon-select':
+      return <CouponPage mode="select" />;
+    case 'coupon-expired':
+      return <CouponPage mode="expired" />;
     case 'yuu-id':
       return <YuuIdPage />;
     case 'my-card':

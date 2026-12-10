@@ -27,7 +27,7 @@ export const MePage: React.FC = () => {
   const yuuPointsFormatted = userProfile.yuuPoints.toLocaleString();
   const yuuCashEquivalent = (userProfile.yuuPoints / 200).toFixed(2);
 
-  const claimedCouponsCount = coupons.filter((c) => c.claimed).length;
+  const claimedCouponsCount = coupons.filter((c) => c.claimed && !c.expired).length;
 
   const toPayCount = orders.filter(
     (o) => o.channel === 'online' && o.statusTab === 'To Pay'
@@ -223,7 +223,11 @@ export const MePage: React.FC = () => {
         {/* 4-Column Wallet Stats (`16px font-price` => Lora Bold on MP) */}
         <section className="px-[12px] grid grid-cols-4 gap-[4px] py-[4px]">
           {[
-            { count: claimedCouponsCount, label: 'Coupon' },
+            {
+              count: claimedCouponsCount,
+              label: 'Coupon',
+              onClick: () => navigate('coupons'),
+            },
             { count: isSignedIn ? 3 : 0, label: 'Cash Voucher' },
             { count: userProfile.stamps, label: 'eStamp' },
             { count: isSignedIn ? 2 : 0, label: 'Redemption Voucher' },
@@ -231,12 +235,14 @@ export const MePage: React.FC = () => {
             <button
               key={stat.label}
               type="button"
-              onClick={() =>
-                showToast(
-                  isTc
-                    ? `${t(stat.label)}：尚有 ${stat.count} 張可用`
-                    : `${stat.label}: ${stat.count} available`
-                )
+              onClick={
+                stat.onClick ??
+                (() =>
+                  showToast(
+                    isTc
+                      ? `${t(stat.label)}：尚有 ${stat.count} 張可用`
+                      : `${stat.label}: ${stat.count} available`
+                  ))
               }
               className="flex flex-col items-center text-center gap-[2px] active:opacity-75"
             >

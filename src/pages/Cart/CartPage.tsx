@@ -8,7 +8,11 @@ import {
 import {
   getPromoRule,
 } from '../../data/promotions';
-import { computePricingSummary, useAppStore } from '../../store/useAppStore';
+import {
+  computePricingSummary,
+  evaluateCouponUsability,
+  useAppStore,
+} from '../../store/useAppStore';
 import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 import type { CartItem, OrderRecord, EvaluatedPromoGroup } from '../../types';
@@ -75,6 +79,8 @@ export const CartPage: React.FC = () => {
   const deselectExtraLeadTimeItems = useAppStore((s) => s.deselectExtraLeadTimeItems);
 
   const coupons = useAppStore((s) => s.coupons);
+  const selectedCouponIds = useAppStore((s) => s.selectedCouponIds);
+  const toggleSelectCoupon = useAppStore((s) => s.toggleSelectCoupon);
   const claimCoupon = useAppStore((s) => s.claimCoupon);
   const appliedPromoCode = useAppStore((s) => s.appliedPromoCode);
   const promoCodeDiscount = useAppStore((s) => s.promoCodeDiscount);
@@ -116,8 +122,15 @@ export const CartPage: React.FC = () => {
   );
 
   const mainPricing = useMemo(
-    () => computePricingSummary(mainItems, fulfillmentMode, promoCodeDiscount),
-    [mainItems, fulfillmentMode, promoCodeDiscount]
+    () =>
+      computePricingSummary(
+        mainItems,
+        fulfillmentMode,
+        promoCodeDiscount,
+        coupons,
+        selectedCouponIds
+      ),
+    [mainItems, fulfillmentMode, promoCodeDiscount, coupons, selectedCouponIds]
   );
   const preorderPricing = useMemo(
     () => computePricingSummary(preorderItems, fulfillmentMode, 0),
@@ -231,7 +244,7 @@ export const CartPage: React.FC = () => {
   const bestEligibleUnclaimedCoupon = useMemo(() => {
     if (pricing.subtotalAfterPromo <= 0) return undefined;
     const eligible = coupons.filter(
-      (c) => !c.claimed && pricing.subtotalAfterPromo >= c.minSpend
+      (c) => !c.claimed && !c.expired && pricing.subtotalAfterPromo >= c.minSpend
     );
     if (eligible.length === 0) return undefined;
     return [...eligible].sort((a, b) => b.amount - a.amount)[0];
@@ -240,28 +253,48 @@ export const CartPage: React.FC = () => {
   const availableCouponsCount = useMemo(
     () =>
       coupons.filter(
-        (c) => pricing.subtotalAfterPromo >= c.minSpend || c.claimed
+        (c) =>
+          evaluateCouponUsability(
+            c,
+            pricing.subtotalAfterPromo,
+            fulfillmentMode
+          ).usable
       ).length,
-    [coupons, pricing.subtotalAfterPromo]
+    [coupons, pricing.subtotalAfterPromo, fulfillmentMode]
+  );
+
+  const selectedCouponsCount = useMemo(
+    () =>
+      coupons.filter(
+        (c) =>
+          selectedCouponIds.includes(c.id) &&
+          evaluateCouponUsability(
+            c,
+            pricing.subtotalAfterPromo,
+            fulfillmentMode
+          ).usable
+      ).length,
+    [coupons, selectedCouponIds, pricing.subtotalAfterPromo, fulfillmentMode]
   );
 
   const handleInPlaceGetCoupon = (couponId?: string) => {
     const target =
       (couponId ? coupons.find((c) => c.id === couponId) : undefined) ??
       bestEligibleUnclaimedCoupon ??
-      coupons.find((c) => !c.claimed);
+      coupons.find((c) => !c.claimed && !c.expired);
 
     if (target) {
       claimCoupon(target.id);
-      const code = target.amount >= 30 ? 'WELLCOME30' : `COUPON${target.amount}`;
-      applyPromoCode(code);
+      if (!useAppStore.getState().selectedCouponIds.includes(target.id)) {
+        toggleSelectCoupon(target.id);
+      }
       showToast(
         isTc
-          ? `已領取並即時扣減 $30 優惠券！`
-          : `Coupon claimed & -$${target.amount >= 30 ? '30.00' : '24.00'} applied to cart!`
+          ? `已領取並選用 -$${target.amount.toFixed(0)} 電子優惠券！`
+          : `-$${target.amount.toFixed(2)} eCoupon claimed & applied to cart!`
       );
     } else {
-      applyPromoCode('WELLCOME30');
+      navigate('coupon-select');
     }
   };
 
@@ -973,9 +1006,11 @@ export const CartPage: React.FC = () => {
                 isMpOpt1={t.isMpOpt1}
                 isTc={isTc}
                 appliedPromoCode={appliedPromoCode}
+                selectedCouponsCount={selectedCouponsCount}
                 availableCouponsCount={availableCouponsCount}
                 onOpenCouponDrawer={() => {
                   setBreakdownOpen(false);
+                  navigate('coupon-select');
                 }}
               />
 

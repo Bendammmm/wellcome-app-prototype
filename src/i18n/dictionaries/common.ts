@@ -250,4 +250,19 @@ export const COMMON_TC: Record<string, string> = {
   'YOHO Town Phase 2 Tower 6 11/F': '新時代廣場二期第6座11樓',
   'YOHO Town': '新時代廣場',
   '8 Yuen Lung Street, Yuen Long, New Territories': '新界元朗元龍街8號',
+
+  // Coupon Secondary Pages (TASK-37 · Figma 11413:175492)
+  'Usage Rules': '使用規則',
+  Expired: '已過期',
+  'Expired Coupons': '已過期優惠券',
+  eCoupon: '電子優惠券',
+  Online: '網購',
+  'Use in-store': '門市使用',
+  'Can be combined with other coupon': '可與其他優惠券同時使用',
+  'No more vouchers': '沒有更多優惠券',
+  'View expired voucher': '查看已過期優惠券',
+  'Got it': '知道了',
+  'Orders over $200': '買滿 $200 適用',
+  'Orders over $400': '買滿 $400 適用',
+  'Online orders over $500': '網購買滿 $500 適用',
 };

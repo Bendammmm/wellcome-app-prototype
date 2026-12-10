@@ -12,6 +12,7 @@ interface CartPriceBreakdownPopoverProps {
   isMpOpt1: boolean;
   isTc: boolean;
   appliedPromoCode: string | null;
+  selectedCouponsCount: number;
   availableCouponsCount: number;
   onOpenCouponDrawer: () => void;
 }
@@ -33,6 +34,7 @@ export const CartPriceBreakdownPopover: React.FC<CartPriceBreakdownPopoverProps>
   isMpOpt1,
   isTc,
   appliedPromoCode,
+  selectedCouponsCount,
   availableCouponsCount,
   onOpenCouponDrawer,
 }) => {
@@ -153,6 +155,17 @@ export const CartPriceBreakdownPopover: React.FC<CartPriceBreakdownPopoverProps>
         <span className="inline-flex items-center gap-[6px] text-[#1A1A1A] font-medium min-w-0">
           <BrandIcon name="ticket" size={16} color="var(--color-brand-primary)" />
           <span>{isTc ? '優惠券' : 'Coupon'}</span>
+          {selectedCouponsCount > 0 && (
+            <span
+              className="px-[6px] py-[1px] rounded-xs-token text-[10px] leading-[14px] font-semibold truncate"
+              style={{
+                backgroundColor: 'var(--color-brand-tint)',
+                color: 'var(--color-brand-primary)',
+              }}
+            >
+              {isTc ? `已選 ${selectedCouponsCount} 張` : `${selectedCouponsCount} selected`}
+            </span>
+          )}
           {appliedPromoCode && (
             <span
               className="px-[6px] py-[1px] rounded-xs-token text-[10px] leading-[14px] font-semibold truncate"

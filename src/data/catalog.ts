@@ -1631,27 +1631,71 @@ export const HOME_COUPONS: Coupon[] = [
   {
     id: 'cp-1',
     amount: 30,
-    minSpend: 100,
-    condition: 'Click & Collect only',
+    minSpend: 200,
+    condition: 'Orders over $200',
     brandLabel: 'Wellcome',
     claimed: true,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 26',
+    validPeriodTc: '2026年11月6日 – 12月31日',
+    daysLeft: 2,
+    channels: ['online', 'instore'],
+    combinable: false,
+    description:
+      'E-Coupon for use in a single order over HK$200. Applicable to regular-priced and selected promotional items.',
+    descriptionTc:
+      '單一訂單買滿 HK$200 即可使用此電子優惠券，適用於正價及指定推廣貨品。',
+    detail:
+      '1. Valid on a single net purchase of HK$200 or above (excluding delivery fee & plastic shopping bag charge).\n2. Applicable to both Online (Home Delivery / Click & Collect) and In-store checkout via yuu ID.\n3. Cannot be combined with other standard non-combinable eCoupons, Stage 1 infant formula, or gift vouchers.',
+    detailTc:
+      '1. 單一折實消費滿 HK$200 或以上方可使用（不包括運費及膠袋收費）。\n2. 同時適用於網購（送貨上門 / 網購店取）及門市出示 yuuID 結帳。\n3. 不可與其他標準互斥優惠券、初生嬰兒配方奶粉（1號）或禮券同時使用。',
   },
   {
     id: 'cp-2',
-    amount: 30,
-    minSpend: 500,
-    condition: 'Specific brand only',
+    amount: 50,
+    minSpend: 400,
+    condition: 'Orders over $400',
     brandLabel: 'Meadows',
-    claimed: false,
+    claimed: true,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 26',
+    validPeriodTc: '2026年11月6日 – 12月31日',
+    daysLeft: 2,
+    channels: ['online', 'instore'],
+    combinable: false,
+    description:
+      'E-Coupon for use in a single order over HK$400. Valid across online delivery, Click & Collect, and participating stores.',
+    descriptionTc:
+      '單一訂單買滿 HK$400 即可使用此電子優惠券，適用於網購送貨、網購店取及指定門市。',
+    detail:
+      '1. Valid on a single net purchase of HK$400 or above (excluding delivery fee & packaging handling charge).\n2. Limit one standard eCoupon per transaction unless combined with a stackable bonus coupon.\n3. In case of order cancellation or full refund, the eCoupon will be returned within 24 hours if still within validity.',
+    detailTc:
+      '1. 單一折實消費滿 HK$400 或以上方可使用（不包括運費及包裝處理費）。\n2. 每次交易限用一張標準電子優惠券（可與標明「可同時使用」之疊加券共用）。\n3. 如整單取消或全額退款，尚在有效期內之優惠券將於 24 小時內退回帳戶。',
   },
   {
     id: 'cp-3',
-    amount: 30,
-    minSpend: 100,
-    condition: 'Specific item only',
-    brandLabel: 'Zespri',
-    brandIcon: ASSETS.kiwi,
-    claimed: false,
+    amount: 100,
+    minSpend: 500,
+    condition: 'Online orders over $500',
+    brandLabel: 'Wellcome',
+    claimed: true,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 26',
+    validPeriodTc: '2026年11月6日 – 12月31日',
+    daysLeft: 2,
+    channels: ['online'],
+    combinable: true,
+    description:
+      'E-Coupon for use in a single order over HK$500. Can be combined with one standard eCoupon in the same online order.',
+    descriptionTc:
+      '單一網購訂單買滿 HK$500 即可使用此電子優惠券，可與另一張標準優惠券同時疊加使用。',
+    detail:
+      '1. Valid exclusively on Online orders with net merchandise subtotal of HK$500 or above after multi-buy discounts.\n2. Stackable privilege: may be combined with one other eligible eCoupon in the same checkout.\n3. Non-transferable, non-exchangeable for cash, and no change will be given.',
+    detailTc:
+      '1. 只限網購訂單於扣除多件促銷優惠後貨品淨額滿 HK$500 或以上使用。\n2. 疊加禮遇：可於同一結帳訂單內與另一張合資格電子優惠券同時使用。\n3. 優惠券不可轉讓、不可兌換現金及不設找贖。',
   },
   {
     id: 'cp-4',
@@ -1661,6 +1705,21 @@ export const HOME_COUPONS: Coupon[] = [
     brandLabel: 'Grant Burge',
     brandIcon: ASSETS.wineBottleClean,
     claimed: false,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 26',
+    validPeriodTc: '2026年11月6日 – 12月31日',
+    daysLeft: 5,
+    channels: ['online', 'instore'],
+    combinable: false,
+    description:
+      'E-Coupon for use in a single order over HK$300 featuring Wine & Spirits items.',
+    descriptionTc:
+      '選購美酒佳釀及單一訂單買滿 HK$300 即可使用此電子優惠券。',
+    detail:
+      '1. Net order subtotal must reach HK$300 or above.\n2. Under Hong Kong law, intoxicating liquor must not be sold or supplied to a minor under 18.',
+    detailTc:
+      '1. 訂單折實貨品小計須滿 HK$300 或以上。\n2. 根據香港法律，不得在業務過程中，向未成年人（18歲以下）售賣或供應令人醺醉的酒類。',
   },
   {
     id: 'cp-5',
@@ -1670,6 +1729,21 @@ export const HOME_COUPONS: Coupon[] = [
     brandLabel: 'Fuji',
     brandIcon: ASSETS.fujiApple,
     claimed: false,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 26',
+    validPeriodTc: '2026年11月6日 – 12月31日',
+    daysLeft: 6,
+    channels: ['online', 'instore'],
+    combinable: true,
+    description:
+      'E-Coupon for use in a single order over HK$150. Stackable with other coupons.',
+    descriptionTc:
+      '單一訂單買滿 HK$150 即可使用此電子優惠券，可與其他優惠券同時使用。',
+    detail:
+      '1. Net order subtotal must reach HK$150 or above.\n2. Can be combined with other eligible coupons in the same transaction.',
+    detailTc:
+      '1. 訂單折實貨品小計須滿 HK$150 或以上。\n2. 可於同一交易內與其他合資格優惠券同時使用。',
   },
   {
     id: 'cp-6',
@@ -1679,6 +1753,21 @@ export const HOME_COUPONS: Coupon[] = [
     brandLabel: 'Nissin',
     brandIcon: ASSETS.nissinBowl,
     claimed: false,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 26',
+    validPeriodTc: '2026年11月6日 – 12月31日',
+    daysLeft: 7,
+    channels: ['online'],
+    combinable: false,
+    description:
+      'E-Coupon for use in a single online order over HK$350 across pantry & grocery items.',
+    descriptionTc:
+      '單一網購訂單買滿 HK$350 即可使用此糧油雜貨電子優惠券。',
+    detail:
+      '1. Net online order subtotal must reach HK$350 or above.\n2. Valid for Home Delivery and Click & Collect orders.',
+    detailTc:
+      '1. 網購訂單折實貨品小計須滿 HK$350 或以上。\n2. 適用於送貨上門及網購店取訂單。',
   },
   {
     id: 'cp-7',
@@ -1687,6 +1776,90 @@ export const HOME_COUPONS: Coupon[] = [
     condition: 'Weekend mega deal',
     brandLabel: 'Wellcome',
     claimed: false,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 26',
+    validPeriodTc: '2026年11月6日 – 12月31日',
+    daysLeft: 4,
+    channels: ['online', 'instore'],
+    combinable: false,
+    description:
+      'E-Coupon for use in a single mega order over HK$800.',
+    descriptionTc:
+      '單一訂單買滿 HK$800 即可使用此週末狂賞電子優惠券。',
+    detail:
+      '1. Valid on net spend of HK$800 or above.\n2. Enjoy extra savings on top of free delivery threshold.',
+    detailTc:
+      '1. 單一折實消費滿 HK$800 或以上方可使用。\n2. 達免運費門檻同時尊享額外立減獎賞。',
+  },
+];
+
+export const EXPIRED_COUPONS: Coupon[] = [
+  {
+    id: 'exp-1',
+    amount: 100,
+    minSpend: 500,
+    condition: 'Online orders over $500',
+    claimed: true,
+    expired: true,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 23',
+    validPeriodTc: '2023年11月6日 – 12月31日',
+    channels: ['online'],
+    combinable: false,
+    description:
+      'E-Coupon for use in a single order over HK$500. Applicable to online home delivery and Click & Collect orders.',
+    descriptionTc:
+      '單一訂單買滿 HK$500 即可使用此電子優惠券，適用於網購送貨上門及網購店取。',
+    detail:
+      '1. Expired on 31 Dec 2023 23:59.\n2. Expired coupons cannot be reissued, extended, or exchanged for cash.',
+    detailTc:
+      '1. 此優惠券已於 2023年12月31日 23:59 屆滿。\n2. 逾期未用之優惠券恕不補發、延期或兌換現金。',
+  },
+  {
+    id: 'exp-2',
+    amount: 100,
+    minSpend: 500,
+    condition: 'Online orders over $500',
+    claimed: true,
+    expired: true,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 23',
+    validPeriodTc: '2023年11月6日 – 12月31日',
+    channels: ['online'],
+    combinable: false,
+    description:
+      'E-Coupon for use in a single order over HK$500. Selected seasonal & fresh food items eligible.',
+    descriptionTc:
+      '單一訂單買滿 HK$500 即可使用此電子優惠券，適用於指定時令及生鮮貨品。',
+    detail:
+      '1. Expired on 31 Dec 2023 23:59.\n2. Expired coupons cannot be reissued, extended, or exchanged for cash.',
+    detailTc:
+      '1. 此優惠券已於 2023年12月31日 23:59 屆滿。\n2. 逾期未用之優惠券恕不補發、延期或兌換現金。',
+  },
+  {
+    id: 'exp-3',
+    amount: 100,
+    minSpend: 500,
+    condition: 'Online orders over $500',
+    claimed: true,
+    expired: true,
+    title: 'eCoupon',
+    titleTc: '電子優惠券',
+    validPeriod: '6 Nov – 31 Dec 23',
+    validPeriodTc: '2023年11月6日 – 12月31日',
+    channels: ['online'],
+    combinable: true,
+    description:
+      'E-Coupon for use in a single order over HK$500. Stackable seasonal bonus eCoupon.',
+    descriptionTc:
+      '單一訂單買滿 HK$500 即可使用此電子優惠券，屬可與其他優惠券疊加之獎賞券。',
+    detail:
+      '1. Expired on 31 Dec 2023 23:59.\n2. Expired coupons cannot be reissued, extended, or exchanged for cash.',
+    detailTc:
+      '1. 此優惠券已於 2023年12月31日 23:59 屆滿。\n2. 逾期未用之優惠券恕不補發、延期或兌換現金。',
   },
 ];
 

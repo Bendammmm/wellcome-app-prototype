@@ -75,6 +75,7 @@ const QUICK_JUMP_GROUPS: readonly QuickJumpGroup[] = [
     items: [
       { id: 'cart', label: '购物车', subLabel: 'Cart' },
       { id: 'smart-tips', label: '凑单推荐', subLabel: 'Smart Tips' },
+      { id: 'coupon-select', label: '选择优惠券', subLabel: 'Checkbox' },
       { id: 'checkout', label: '结算确认', subLabel: 'Checkout' },
       { id: 'payment-success', label: '支付结果', subLabel: 'Success' },
     ],
@@ -84,6 +85,8 @@ const QUICK_JUMP_GROUPS: readonly QuickJumpGroup[] = [
     title: '个人中心与售后',
     items: [
       { id: 'me', label: '个人中心', subLabel: 'Me' },
+      { id: 'coupons', label: '我的优惠券', subLabel: 'My Account' },
+      { id: 'coupon-expired', label: '已过期优惠券', subLabel: 'Expired' },
       { id: 'yuu-id', label: '会员码', subLabel: 'yuu ID' },
       { id: 'my-card', label: '我的银行卡', subLabel: 'My Card' },
       { id: 'help-center', label: '帮助中心', subLabel: 'Help Center' },
@@ -606,11 +609,11 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
           </div>
         </section>
 
-        {/* Module C: Global Quick Jump (4 Collapsible Groups, 24 Pages) & Fulfillment */}
+        {/* Module C: Global Quick Jump (4 Collapsible Groups, 29 Pages) & Fulfillment */}
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              C · 全局页面速跳 (26)
+              C · 全局页面速跳 (29)
             </span>
             <span className="text-[10px] text-white/45 font-mono truncate max-w-[100px]">
               {activePage}

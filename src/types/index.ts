@@ -23,6 +23,9 @@ export type RoutePage =
   | 'payment-success'
   | 'categories'
   | 'me'
+  | 'coupons'
+  | 'coupon-select'
+  | 'coupon-expired'
   | 'yuu-id'
   | 'my-card'
   | 'help-center'
@@ -180,6 +183,8 @@ export interface PickupStore {
   shortNavLabel: string;
 }
 
+export type CouponChannel = 'online' | 'instore';
+
 export interface Coupon {
   id: string;
   amount: number;
@@ -188,6 +193,20 @@ export interface Coupon {
   brandLabel?: string;
   brandIcon?: string;
   claimed: boolean;
+  title?: string;
+  titleTc?: string;
+  validPeriod?: string;
+  validPeriodTc?: string;
+  daysLeft?: number;
+  channels?: CouponChannel[];
+  combinable?: boolean;
+  fulfillmentRestriction?: FulfillmentMode;
+  description?: string;
+  descriptionTc?: string;
+  detail?: string;
+  detailTc?: string;
+  expired?: boolean;
+  code?: string;
 }
 
 export type OrderStatus = 'To Pay' | 'To Ship' | 'Ready to pick up' | 'Completed';

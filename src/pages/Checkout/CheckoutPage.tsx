@@ -6,11 +6,14 @@ import {
   getEffectiveItemMeta,
 } from '../../data/catalog';
 import { useI18n } from '../../i18n/mpTc';
-import { computePricingSummary, useAppStore } from '../../store/useAppStore';
+import {
+  computePricingSummary,
+  evaluateCouponUsability,
+  useAppStore,
+} from '../../store/useAppStore';
 import {
   CHECKOUT_ASSETS,
   CHECKOUT_CASH_VOUCHERS,
-  CHECKOUT_COUPONS,
   CHECKOUT_VOUCHERS,
   OUT_OF_STOCK_OPTIONS,
   PAYMENT_METHODS,
@@ -39,6 +42,8 @@ export const CheckoutPage: React.FC = () => {
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
   const setFulfillment = useAppStore((s) => s.setFulfillment);
   const cartItems = useAppStore((s) => s.cartItems);
+  const coupons = useAppStore((s) => s.coupons);
+  const selectedCouponIds = useAppStore((s) => s.selectedCouponIds);
   const promoCodeDiscount = useAppStore((s) => s.promoCodeDiscount);
   const applyPromoCode = useAppStore((s) => s.applyPromoCode);
   const submitMockOrder = useAppStore((s) => s.submitMockOrder);
@@ -57,7 +62,30 @@ export const CheckoutPage: React.FC = () => {
     [cartItems]
   );
 
-  const pricing = computePricingSummary(cartItems, fulfillmentMode, promoCodeDiscount);
+  const pricing = useMemo(
+    () =>
+      computePricingSummary(
+        cartItems,
+        fulfillmentMode,
+        promoCodeDiscount,
+        coupons,
+        selectedCouponIds
+      ),
+    [cartItems, fulfillmentMode, promoCodeDiscount, coupons, selectedCouponIds]
+  );
+
+  const usableCouponsCount = useMemo(
+    () =>
+      coupons.filter(
+        (c) =>
+          evaluateCouponUsability(
+            c,
+            pricing.subtotalAfterPromo,
+            fulfillmentMode
+          ).usable
+      ).length,
+    [coupons, pricing.subtotalAfterPromo, fulfillmentMode]
+  );
 
   // Delivery/Pick-up time slot state
   const [slotMode, setSlotMode] = useState<'recommended' | 'custom'>('recommended');
@@ -69,8 +97,7 @@ export const CheckoutPage: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodOption>(PAYMENT_METHODS[0]);
   const [paymentPromoInput, setPaymentPromoInput] = useState('');
 
-  // Discount rows state (matching Figma Coupon -$10, Voucher -$10, Cash Voucher choose, Payment discount -$40)
-  const [selectedCoupon, setSelectedCoupon] = useState<DiscountChoice>(CHECKOUT_COUPONS[0]);
+  // Discount rows state (Coupon synced globally with `coupon-select`; Voucher -$10, Cash Voucher choose, Payment discount -$40)
   const [selectedVoucher, setSelectedVoucher] = useState<DiscountChoice>(CHECKOUT_VOUCHERS[0]);
   const [selectedCashVoucher, setSelectedCashVoucher] = useState<DiscountChoice>(
     CHECKOUT_CASH_VOUCHERS[0]
@@ -90,21 +117,19 @@ export const CheckoutPage: React.FC = () => {
   const [remarksDrawerOpen, setRemarksDrawerOpen] = useState(false);
   const [outOfStockDrawerOpen, setOutOfStockDrawerOpen] = useState(false);
   const [discountDrawerKind, setDiscountDrawerKind] = useState<
-    null | 'coupon' | 'voucher' | 'cash'
+    null | 'voucher' | 'cash'
   >(null);
 
   const recommendedLabel = 'Today 18:00-21:00';
   const activeDeliverySlot =
     slotMode === 'custom' && customSlotLabel ? customSlotLabel : recommendedLabel;
 
-  const couponAmount =
-    pricing.couponDiscount > 0 ? pricing.couponDiscount : selectedCoupon.amount;
+  const couponAmount = pricing.couponDiscount;
   const voucherAmount = selectedVoucher.amount;
   const cashVoucherAmount = selectedCashVoucher.amount;
   const paymentDiscountAmount = paymentMethod.discountAmount;
 
   const extraCheckoutDiscount =
-    (pricing.couponDiscount > 0 ? 0 : couponAmount) +
     voucherAmount +
     cashVoucherAmount +
     paymentDiscountAmount;
@@ -508,8 +533,8 @@ export const CheckoutPage: React.FC = () => {
             {/* Dark-gray linear discount icons from CHECKOUT_ASSETS */}
             <button
               type="button"
-              onClick={() => setDiscountDrawerKind('coupon')}
-              className="w-full flex items-center justify-between text-[14px] leading-[20px]"
+              onClick={() => navigate('coupon-select')}
+              className="w-full flex items-center justify-between text-[14px] leading-[20px] active:opacity-75"
             >
               <span className="inline-flex items-center gap-[8px] text-[#3D3D3D]">
                 <img
@@ -521,7 +546,15 @@ export const CheckoutPage: React.FC = () => {
               </span>
               <span className="inline-flex items-center gap-[4px]">
                 {couponAmount > 0 ? (
-                  <span className="text-brand">-&#36;{couponAmount.toFixed(2)}</span>
+                  <span className="text-brand font-medium tabular-nums">
+                    -&#36;{couponAmount.toFixed(2)}
+                  </span>
+                ) : usableCouponsCount > 0 ? (
+                  <span className="text-brand font-medium">
+                    {isTc
+                      ? `${usableCouponsCount} 張可用`
+                      : `${usableCouponsCount} available`}
+                  </span>
                 ) : (
                   <span className="text-[#858585]">{i18n('choose')}</span>
                 )}
@@ -808,15 +841,6 @@ export const CheckoutPage: React.FC = () => {
         onClose={() => setOutOfStockDrawerOpen(false)}
         selectedId={outOfStockId}
         onSelect={(id) => setOutOfStockId(id)}
-      />
-
-      <DiscountPickerDrawer
-        open={discountDrawerKind === 'coupon'}
-        onClose={() => setDiscountDrawerKind(null)}
-        title={i18n('Select Coupon')}
-        choices={CHECKOUT_COUPONS}
-        selectedId={selectedCoupon.id}
-        onSelect={(c) => setSelectedCoupon(c)}
       />
 
       <DiscountPickerDrawer

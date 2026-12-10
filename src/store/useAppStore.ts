@@ -220,6 +220,7 @@ interface AppState {
   // Cart & Commerce
   cartItems: CartItem[];
   coupons: Coupon[];
+  selectedCouponIds: string[];
   appliedPromoCode: string | null;
   promoCodeDiscount: number;
   wishlistIds: string[];
@@ -272,6 +273,8 @@ interface AppState {
 
   // Promos & Wishlist
   claimCoupon: (couponId: string) => void;
+  toggleSelectCoupon: (couponId: string) => void;
+  redeemPromoCouponCode: (rawCode: string, autoSelectIfEligible?: boolean) => boolean;
   applyPromoCode: (code: string) => boolean;
   removePromoCode: () => void;
   toggleWishlist: (productId: string) => void;
@@ -308,10 +311,79 @@ interface AppState {
   signOut: () => void;
 }
 
+export interface CouponUsabilityResult {
+  usable: boolean;
+  reasonEn?: string;
+  reasonTc?: string;
+}
+
+export function evaluateCouponUsability(
+  coupon: Coupon,
+  subtotalAfterPromo: number,
+  fulfillmentMode: FulfillmentMode
+): CouponUsabilityResult {
+  if (coupon.expired) {
+    return {
+      usable: false,
+      reasonEn: 'This coupon has expired',
+      reasonTc: '此優惠券已過期',
+    };
+  }
+  if (!coupon.claimed) {
+    return {
+      usable: false,
+      reasonEn: 'Claim this coupon before use',
+      reasonTc: '請先領取此優惠券',
+    };
+  }
+  const channels =
+    coupon.channels && coupon.channels.length > 0 ? coupon.channels : ['online'];
+  if (!channels.includes('online')) {
+    return {
+      usable: false,
+      reasonEn: 'Valid for in-store purchases only',
+      reasonTc: '只適用於門市消費',
+    };
+  }
+  if (
+    coupon.fulfillmentRestriction &&
+    coupon.fulfillmentRestriction !== fulfillmentMode
+  ) {
+    const isDeliveryOnly = coupon.fulfillmentRestriction === 'delivery';
+    return {
+      usable: false,
+      reasonEn: isDeliveryOnly
+        ? 'Valid for Home Delivery orders only'
+        : 'Valid for Click & Collect orders only',
+      reasonTc: isDeliveryOnly
+        ? '只適用於送貨上門訂單'
+        : '只適用於網購店取訂單',
+    };
+  }
+  if (subtotalAfterPromo <= 0) {
+    return {
+      usable: false,
+      reasonEn: `Select items totaling $${coupon.minSpend.toFixed(2)} or more to use this coupon`,
+      reasonTc: `請選擇滿 $${coupon.minSpend.toFixed(2)} 之貨品以使用此優惠券`,
+    };
+  }
+  if (subtotalAfterPromo + 1e-6 < coupon.minSpend) {
+    const shortfall = Math.max(0, coupon.minSpend - subtotalAfterPromo).toFixed(2);
+    return {
+      usable: false,
+      reasonEn: `Spend $${shortfall} more to use this coupon`,
+      reasonTc: `再買 $${shortfall} 即可使用此優惠券`,
+    };
+  }
+  return { usable: true };
+}
+
 export function computePricingSummary(
   cartItems: CartItem[],
   fulfillmentMode: FulfillmentMode,
-  promoCodeDiscount: number
+  promoCodeDiscount: number,
+  coupons: Coupon[] = [],
+  selectedCouponIds: string[] = []
 ): PricingSummary {
   const config = THRESHOLD_CONFIG[fulfillmentMode];
   const selectedItems = cartItems.filter((item) => item.selected && item.qty > 0);
@@ -341,7 +413,23 @@ export function computePricingSummary(
   const hasMaxReward = subtotalAfterPromo >= config.bonusRewardAt;
 
   const tier12Discount = hasMaxReward ? Number((subtotalAfterPromo * 0.12).toFixed(2)) : 0;
-  const couponDiscount = subtotalAfterPromo > 0 ? Math.min(promoCodeDiscount, subtotalAfterPromo) : 0;
+
+  let selectedTicketsDiscount = 0;
+  if (subtotalAfterPromo > 0 && selectedCouponIds.length > 0 && coupons.length > 0) {
+    for (const couponId of selectedCouponIds) {
+      const matched = coupons.find((c) => c.id === couponId);
+      if (
+        matched &&
+        evaluateCouponUsability(matched, subtotalAfterPromo, fulfillmentMode).usable
+      ) {
+        selectedTicketsDiscount += matched.amount;
+      }
+    }
+  }
+
+  const rawCouponTotal = promoCodeDiscount + selectedTicketsDiscount;
+  const couponDiscount =
+    subtotalAfterPromo > 0 ? Math.min(rawCouponTotal, subtotalAfterPromo) : 0;
 
   const deliveryFee =
     subtotalAfterPromo === 0 || hasFreeDelivery ? 0 : config.baseFee;
@@ -556,6 +644,7 @@ export const useAppStore = create<AppState>()(
           selectedStoreId: snap.selectedStoreId,
           cartItems: snap.cartItems,
           coupons: snap.coupons,
+          selectedCouponIds: [],
           appliedPromoCode: snap.appliedPromoCode,
           promoCodeDiscount: snap.promoCodeDiscount,
           wishlistIds: snap.wishlistIds,
@@ -607,6 +696,7 @@ export const useAppStore = create<AppState>()(
 
       cartItems: INITIAL_SEED.cartItems,
       coupons: INITIAL_SEED.coupons,
+      selectedCouponIds: [],
       appliedPromoCode: INITIAL_SEED.appliedPromoCode,
       promoCodeDiscount: INITIAL_SEED.promoCodeDiscount,
       wishlistIds: INITIAL_SEED.wishlistIds,
@@ -883,6 +973,7 @@ export const useAppStore = create<AppState>()(
         const seedCart = cloneSeedSnapshot(get().activeSeedId).cartItems;
         set({
           cartItems: seedCart.length > 0 ? seedCart : cloneSeedSnapshot('demo-cart').cartItems,
+          selectedCouponIds: [],
           appliedPromoCode: null,
           promoCodeDiscount: 0,
         });
@@ -897,7 +988,177 @@ export const useAppStore = create<AppState>()(
             c.id === couponId ? { ...c, claimed: true } : c
           ),
         }));
-        get().showToast('Coupon saved to your wallet');
+        get().showToast(
+          get().lang === 'tc' ? '優惠券已存入你的帳戶' : 'Coupon saved to your wallet'
+        );
+      },
+
+      toggleSelectCoupon: (couponId) => {
+        const state = get();
+        const target = state.coupons.find((c) => c.id === couponId);
+        if (!target) return;
+
+        if (state.selectedCouponIds.includes(couponId)) {
+          set({
+            selectedCouponIds: state.selectedCouponIds.filter(
+              (id) => id !== couponId
+            ),
+          });
+          return;
+        }
+
+        const mainItems = state.cartItems.filter((i) => i.section === 'main');
+        const mainPricing = computePricingSummary(
+          mainItems,
+          state.fulfillmentMode,
+          state.promoCodeDiscount
+        );
+        const check = evaluateCouponUsability(
+          target,
+          mainPricing.subtotalAfterPromo,
+          state.fulfillmentMode
+        );
+
+        if (!check.usable) {
+          const isTc = state.lang === 'tc';
+          get().showToast(
+            (isTc ? check.reasonTc : check.reasonEn) ??
+              (isTc ? '此優惠券暫不適用' : 'This coupon cannot be used on this order')
+          );
+          return;
+        }
+
+        const nextSelected = target.combinable
+          ? [...state.selectedCouponIds, couponId]
+          : [
+              ...state.selectedCouponIds.filter((id) => {
+                const existing = state.coupons.find((c) => c.id === id);
+                return existing?.combinable === true;
+              }),
+              couponId,
+            ];
+
+        set({ selectedCouponIds: nextSelected });
+      },
+
+      redeemPromoCouponCode: (rawCode, autoSelectIfEligible = false) => {
+        const state = get();
+        const cleaned = rawCode.trim().toUpperCase();
+        if (!cleaned) return false;
+        const isTc = state.lang === 'tc';
+
+        const duplicate = state.coupons.find(
+          (c) => c.code?.toUpperCase() === cleaned
+        );
+        if (duplicate) {
+          get().showToast(
+            isTc
+              ? '此優惠碼已兌換至你的優惠券帳戶'
+              : 'This promo code is already in your coupon wallet'
+          );
+          return false;
+        }
+
+        const presetMap: Record<
+          string,
+          {
+            amount: number;
+            minSpend: number;
+            combinable: boolean;
+            channels: ('online' | 'instore')[];
+            daysLeft: number;
+          }
+        > = {
+          SAVE40: {
+            amount: 40,
+            minSpend: 300,
+            combinable: false,
+            channels: ['online', 'instore'],
+            daysLeft: 7,
+          },
+          WELLCOME30: {
+            amount: 30,
+            minSpend: 200,
+            combinable: true,
+            channels: ['online', 'instore'],
+            daysLeft: 14,
+          },
+          VIP100: {
+            amount: 100,
+            minSpend: 600,
+            combinable: true,
+            channels: ['online'],
+            daysLeft: 10,
+          },
+        };
+
+        const preset = presetMap[cleaned] ?? {
+          amount: 25,
+          minSpend: 200,
+          combinable: true,
+          channels: ['online', 'instore'] as ('online' | 'instore')[],
+          daysLeft: 7,
+        };
+
+        const newCoupon: Coupon = {
+          id: `cp-code-${cleaned.toLowerCase()}`,
+          code: cleaned,
+          amount: preset.amount,
+          minSpend: preset.minSpend,
+          condition: `Orders over $${preset.minSpend}`,
+          claimed: true,
+          title: `eCoupon (${cleaned})`,
+          titleTc: `電子優惠券 (${cleaned})`,
+          validPeriod: '6 Nov – 31 Dec 26',
+          validPeriodTc: '2026年11月6日 – 12月31日',
+          daysLeft: preset.daysLeft,
+          channels: preset.channels,
+          combinable: preset.combinable,
+          description: `Promo code ${cleaned}: HK$${preset.amount} off single order over HK$${preset.minSpend}.`,
+          descriptionTc: `優惠碼 ${cleaned}：單一訂單買滿 HK$${preset.minSpend} 即減 HK$${preset.amount}。`,
+          detail: `1. Redeemed via promo code ${cleaned}.\n2. Valid on net merchandise subtotal of HK$${preset.minSpend} or above.`,
+          detailTc: `1. 透過優惠碼 ${cleaned} 兌換。\n2. 折實貨品小計滿 HK$${preset.minSpend} 或以上方可使用。`,
+        };
+
+        const nextCoupons = [newCoupon, ...state.coupons];
+        let nextSelected = state.selectedCouponIds;
+
+        if (autoSelectIfEligible) {
+          const mainItems = state.cartItems.filter((i) => i.section === 'main');
+          const mainPricing = computePricingSummary(
+            mainItems,
+            state.fulfillmentMode,
+            state.promoCodeDiscount
+          );
+          const check = evaluateCouponUsability(
+            newCoupon,
+            mainPricing.subtotalAfterPromo,
+            state.fulfillmentMode
+          );
+          if (check.usable) {
+            nextSelected = newCoupon.combinable
+              ? [...state.selectedCouponIds, newCoupon.id]
+              : [
+                  ...state.selectedCouponIds.filter((id) => {
+                    const existing = nextCoupons.find((c) => c.id === id);
+                    return existing?.combinable === true;
+                  }),
+                  newCoupon.id,
+                ];
+          }
+        }
+
+        set({
+          coupons: nextCoupons,
+          selectedCouponIds: nextSelected,
+        });
+
+        get().showToast(
+          isTc
+            ? `已兌換優惠碼 ${cleaned}（滿 $${newCoupon.minSpend} 減 $${newCoupon.amount}）`
+            : `Promo code ${cleaned} redeemed (-$${newCoupon.amount} on $${newCoupon.minSpend}+)`
+        );
+        return true;
       },
 
       applyPromoCode: (code) => {
@@ -932,7 +1193,9 @@ export const useAppStore = create<AppState>()(
         const pricing = computePricingSummary(
           state.cartItems,
           state.fulfillmentMode,
-          state.promoCodeDiscount
+          state.promoCodeDiscount,
+          state.coupons,
+          state.selectedCouponIds
         );
         const dest =
           state.fulfillmentMode === 'delivery'
@@ -1005,6 +1268,7 @@ export const useAppStore = create<AppState>()(
           activeOrderId: order.id,
           activeOrderContext: toActiveOrderContext(order),
           cartItems: s.cartItems.filter((i) => !i.selected),
+          selectedCouponIds: [],
           appliedPromoCode: null,
           promoCodeDiscount: 0,
           userProfile: {
@@ -1289,6 +1553,7 @@ export const useAppStore = create<AppState>()(
         selectedStoreId: state.selectedStoreId,
         cartItems: state.cartItems,
         coupons: state.coupons,
+        selectedCouponIds: state.selectedCouponIds,
         wishlistIds: state.wishlistIds,
         redeemVisible: state.redeemVisible,
         userProfile: state.userProfile,
