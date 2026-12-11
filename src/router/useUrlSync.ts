@@ -2,6 +2,7 @@ import React, { useEffect, useSyncExternalStore } from 'react';
 import type {
   AppLang,
   BrandId,
+  CollectionLandingId,
   DesignVariant,
   RoutePage,
   SeedPresetId,
@@ -22,6 +23,8 @@ export interface ParsedUrlState {
   page?: RoutePage;
   productId?: string;
   recipeId?: string;
+  collectionId?: CollectionLandingId;
+  couponId?: string;
   seed?: SeedPresetId;
   stepIndex?: number;
   compare?: boolean;
@@ -37,6 +40,8 @@ export interface ShareUrlOverrides {
   page?: RoutePage;
   productId?: string;
   recipeId?: string;
+  collectionId?: CollectionLandingId;
+  couponId?: string;
   seed?: SeedPresetId;
   compare?: boolean;
   clean?: boolean;
@@ -49,6 +54,8 @@ interface UrlHistoryState {
   page: RoutePage;
   productId: string;
   recipeId: string;
+  collectionId?: CollectionLandingId;
+  couponId?: string;
   flowId: string | null;
 }
 
@@ -220,6 +227,22 @@ function parseRoutePageParam(raw: string | null): RoutePage | undefined {
   return VALID_ROUTE_PAGES.has(v) ? v : undefined;
 }
 
+const VALID_COLLECTIONS = new Set<CollectionLandingId>([
+  'recommended',
+  'flash-deals',
+  'todays-deal',
+  'new',
+  'signature',
+  'buy-again',
+  'top-sales',
+]);
+
+function parseCollectionParam(raw: string | null): CollectionLandingId | undefined {
+  if (!raw) return undefined;
+  const normalized = raw.trim().toLowerCase() as CollectionLandingId;
+  return VALID_COLLECTIONS.has(normalized) ? normalized : undefined;
+}
+
 function parseSeedParam(raw: string | null): SeedPresetId | undefined {
   if (!raw) return undefined;
   const normalized = raw.trim().toLowerCase();
@@ -326,6 +349,9 @@ export function parseLocationToUrlState(locationLike?: {
   const explicitProduct = rawProduct ? rawProduct : undefined;
   const rawRecipe = params.get('recipe')?.trim();
   const explicitRecipe = rawRecipe ? rawRecipe : undefined;
+  const explicitCollection = parseCollectionParam(params.get('collection'));
+  const rawCoupon = params.get('coupon')?.trim();
+  const explicitCoupon = rawCoupon ? rawCoupon : undefined;
   const explicitSeed = parseSeedParam(params.get('seed'));
   const explicitStepIndex = parseStepIndexParam(params.get('step'));
   const explicitCompare = parseBoolParam(params.get('compare'));
@@ -339,6 +365,8 @@ export function parseLocationToUrlState(locationLike?: {
     page: explicitPage,
     productId: explicitProduct,
     recipeId: explicitRecipe,
+    collectionId: explicitCollection,
+    couponId: explicitCoupon,
     seed: explicitSeed,
     stepIndex: explicitStepIndex,
     compare: explicitCompare,
@@ -461,6 +489,8 @@ interface CanonicalUrlInput {
   page: RoutePage;
   productId?: string;
   recipeId?: string;
+  collectionId?: CollectionLandingId;
+  couponId?: string;
   seed: SeedPresetId;
   compare: boolean;
   clean: boolean;
@@ -482,6 +512,12 @@ function buildCanonicalPathAndSearch(input: CanonicalUrlInput): string {
   }
   if (input.page === 'recipes-detail' && input.recipeId) {
     params.set('recipe', input.recipeId);
+  }
+  if (input.page === 'collection' && input.collectionId) {
+    params.set('collection', input.collectionId);
+  }
+  if (input.page === 'coupon-landing' && input.couponId) {
+    params.set('coupon', input.couponId);
   }
   if (input.seed !== 'default') {
     params.set('seed', input.seed);
@@ -538,6 +574,12 @@ export function buildShareUrl(overrides: ShareUrlOverrides = {}): string {
         ? flow.entryRecipeId
         : state.activeRecipeId
       : undefined);
+  const collectionId =
+    overrides.collectionId ??
+    (page === 'collection' ? state.activeCollectionId : undefined);
+  const couponId =
+    overrides.couponId ??
+    (page === 'coupon-landing' ? state.activeLandingCouponId : undefined);
   const seed =
     overrides.seed ??
     (isSwitchingFlow && flow ? flow.seedPresetId : state.activeSeedId);
@@ -552,6 +594,8 @@ export function buildShareUrl(overrides: ShareUrlOverrides = {}): string {
     page,
     productId,
     recipeId,
+    collectionId,
+    couponId,
     seed,
     compare,
     clean,
@@ -576,6 +620,8 @@ interface SyncedSnapshot {
   activePage: RoutePage;
   activeProductId: string;
   activeRecipeId: string;
+  activeCollectionId: CollectionLandingId;
+  activeLandingCouponId: string;
   activeFlowId: string | null;
   activeSeedId: SeedPresetId;
 }
@@ -595,6 +641,8 @@ function readStoreSnapshot(): SyncedSnapshot {
     activePage: s.activePage,
     activeProductId: s.activeProductId,
     activeRecipeId: s.activeRecipeId,
+    activeCollectionId: s.activeCollectionId,
+    activeLandingCouponId: s.activeLandingCouponId,
     activeFlowId: s.activeFlowId,
     activeSeedId: s.activeSeedId,
   };
@@ -613,6 +661,8 @@ function syncBrowserUrl(mode: 'push' | 'replace'): void {
     page: snap.activePage,
     productId: snap.activeProductId,
     recipeId: snap.activeRecipeId,
+    collectionId: snap.activeCollectionId,
+    couponId: snap.activeLandingCouponId,
     seed: snap.activeSeedId,
     compare: flags.compare,
     clean: flags.clean,
@@ -629,6 +679,8 @@ function syncBrowserUrl(mode: 'push' | 'replace'): void {
       page: snap.activePage,
       productId: snap.activeProductId,
       recipeId: snap.activeRecipeId,
+      collectionId: snap.activeCollectionId,
+      couponId: snap.activeLandingCouponId,
       flowId: snap.activeFlowId,
     };
     window.history.pushState(nextHistoryState, '', relativeTarget);
@@ -642,6 +694,8 @@ function syncBrowserUrl(mode: 'push' | 'replace'): void {
       page: snap.activePage,
       productId: snap.activeProductId,
       recipeId: snap.activeRecipeId,
+      collectionId: snap.activeCollectionId,
+      couponId: snap.activeLandingCouponId,
       flowId: snap.activeFlowId,
     };
     window.history.replaceState(nextHistoryState, '', relativeTarget);
@@ -734,6 +788,10 @@ export function hydrateStoreFromUrl(): void {
     matchedStep?.recipeId ??
     flow?.entryRecipeId ??
     current.activeRecipeId;
+  const resolvedCollectionId: CollectionLandingId =
+    parsed.collectionId ?? current.activeCollectionId;
+  const resolvedCouponId: string =
+    parsed.couponId ?? current.activeLandingCouponId;
 
   useAppStore.setState({
     brand: resolvedBrand,
@@ -744,6 +802,8 @@ export function hydrateStoreFromUrl(): void {
     activePage: resolvedPage,
     activeProductId: resolvedProductId,
     activeRecipeId: resolvedRecipeId,
+    activeCollectionId: resolvedCollectionId,
+    activeLandingCouponId: resolvedCouponId,
     history: [],
     navTransition: 'none',
     prevRouteSnapshot: null,
@@ -828,6 +888,14 @@ function handlePopState(event: PopStateEvent): void {
       matchedStep?.recipeId ??
       flow?.entryRecipeId ??
       latest.activeRecipeId;
+    const targetCollectionId: CollectionLandingId =
+      parsed.collectionId ??
+      poppedState?.collectionId ??
+      latest.activeCollectionId;
+    const targetCouponId: string =
+      parsed.couponId ??
+      poppedState?.couponId ??
+      latest.activeLandingCouponId;
     const targetFlowId = flow ? flow.id : null;
 
     // Apply theme/flow updates silently without invoking legacy syncBrowserThemeMeta
@@ -838,12 +906,16 @@ function handlePopState(event: PopStateEvent): void {
       appTheme: resolvedAppTheme,
       activeFlowId: targetFlowId,
       activeRecipeId: targetRecipeId,
+      activeCollectionId: targetCollectionId,
+      activeLandingCouponId: targetCouponId,
     });
 
     const pageChanged =
       targetPage !== latest.activePage ||
       (targetPage === 'pdp' && targetProductId !== latest.activeProductId) ||
-      (targetPage === 'recipes-detail' && targetRecipeId !== latest.activeRecipeId);
+      (targetPage === 'recipes-detail' && targetRecipeId !== latest.activeRecipeId) ||
+      (targetPage === 'collection' && targetCollectionId !== latest.activeCollectionId) ||
+      (targetPage === 'coupon-landing' && targetCouponId !== latest.activeLandingCouponId);
 
     if (pageChanged) {
       const topHistory = latest.history[latest.history.length - 1];
@@ -945,6 +1017,10 @@ export function useUrlSync(): void {
             state.activeProductId !== prev.activeProductId) ||
           (state.activePage === 'recipes-detail' &&
             state.activeRecipeId !== prev.activeRecipeId) ||
+          (state.activePage === 'collection' &&
+            state.activeCollectionId !== prev.activeCollectionId) ||
+          (state.activePage === 'coupon-landing' &&
+            state.activeLandingCouponId !== prev.activeLandingCouponId) ||
           state.activeFlowId !== prev.activeFlowId);
 
       // Always schedule a microtask check so even theme actions that trigger legacy

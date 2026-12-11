@@ -62,8 +62,8 @@ function resolveBrandLock(brand: BrandId): BrandId {
 export const DESIGN_FLOWS: readonly DesignFlowDefinition[] = [
   {
     id: 'core-commerce',
-    title: 'Core Commerce End-to-End',
-    titleTc: '核心導購至結算全流程',
+    title: 'Core End to End Customer Journey',
+    titleTc: 'Core End to End Customer Journey',
     summary:
       'Complete discovery-to-order journey from Home through Categories, PDP, Cart, Checkout, Payment Result, and Order Detail.',
     defaultBrand: 'we',
@@ -129,7 +129,7 @@ export const DESIGN_FLOWS: readonly DesignFlowDefinition[] = [
   {
     id: 'smart-tips-addon',
     title: 'Cart Threshold & Smart Tips Add-on',
-    titleTc: '購物車階梯滿減與湊單改版',
+    titleTc: 'Cart Threshold & Smart Tips Add-on',
     summary:
       'Home Delivery cart pre-loaded at $464 ($36 short of $500 free delivery), guiding users to Smart Tips add-on picks, unlocking free delivery back in Cart, and proceeding to Checkout.',
     defaultBrand: 'we',
@@ -171,8 +171,8 @@ export const DESIGN_FLOWS: readonly DesignFlowDefinition[] = [
   },
   {
     id: 'mp-heritage-rebrand',
-    title: 'Market Place Heritage Rebrand',
-    titleTc: 'Market Place 品牌升級視覺方案匯報',
+    title: 'Market Place Brand Upgrade Showcase',
+    titleTc: 'Market Place Brand Upgrade Showcase',
     summary:
       'End-to-end showcase of Market Place visual upgrade (forest green #28443C, warm canvas #F7F5F0, Lora serif, 0px sharp geometry), recommended with Baseline vs Proposal split compare.',
     defaultBrand: 'mp',
@@ -231,7 +231,7 @@ export const DESIGN_FLOWS: readonly DesignFlowDefinition[] = [
   {
     id: 'mp-shoppable-recipes',
     title: 'MP Shoppable Recipes & One-Tap Add All',
-    titleTc: 'MP 食譜內容導購與一鍵加購',
+    titleTc: 'MP Shoppable Recipes & One-Tap Add All',
     summary:
       'Market Place exclusive editorial recipe discovery from Search Trending Recipes to categorized Recipes List, shoppable ingredient & seasoning rows on Recipe Detail, one-tap Add All Items, and Cart verification.',
     defaultBrand: 'mp',
@@ -275,8 +275,8 @@ export const DESIGN_FLOWS: readonly DesignFlowDefinition[] = [
   },
   {
     id: 'aftersales-refund-loop',
-    title: 'After-sales Refund & Review Loop',
-    titleTc: '訂單售後申請與退款詳情閉環',
+    title: 'After-Sales Refund & Review Journey',
+    titleTc: 'After-Sales Refund & Review Journey',
     summary:
       'Pre-loaded with a completed mixed order ready to request item refunds, track refund case status, and submit post-order feedback.',
     defaultBrand: 'we',
@@ -325,8 +325,8 @@ export const DESIGN_FLOWS: readonly DesignFlowDefinition[] = [
   },
   {
     id: 'onboarding-and-instore',
-    title: 'Guest Onboarding & In-Store List',
-    titleTc: '新客登入引導與線下門市掃碼清單',
+    title: 'Guest Onboarding & In-Store Shopping List',
+    titleTc: 'Guest Onboarding & In-Store Shopping List',
     summary:
       'Fresh guest state starting from Splash and Sign-in, moving into In-Store mode, managing a Shopping List, and converting items into the online Cart.',
     defaultBrand: 'we',

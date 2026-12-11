@@ -293,7 +293,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
   const applyLocalFile = useCallback(
     (file: File) => {
       if (!file.type.startsWith('image/')) {
-        showToast('请选择 PNG / JPG / WebP 格式的设计截图');
+        showToast('Please select a PNG, JPG, or WebP design screenshot');
         return;
       }
       if (objectUrlRef.current) {
@@ -305,7 +305,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
       setOverlayName(file.name);
       setOverlayVisible(true);
       setOffsetY(0);
-      showToast(`已叠加设计稿：${file.name}`);
+      showToast(`Overlay loaded: ${file.name}`);
     },
     [showToast]
   );
@@ -338,7 +338,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
     setOverlayName(trimmed.split('/').pop() || trimmed);
     setOverlayVisible(true);
     setOffsetY(0);
-    showToast('已载入叠图路径');
+    showToast('Overlay path loaded');
   };
 
   const handleClearOverlay = () => {
@@ -356,7 +356,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
   const handleRunAudit = () => {
     const shell = findPrimaryPhoneShell();
     if (!shell) {
-      showToast('未找到 393px 手机视口容器');
+      showToast('393px phone viewport container not found');
       return;
     }
     setShellElement(shell);
@@ -370,8 +370,8 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
       report.mpRedLeakViolations.length;
     showToast(
       totalIssues === 0
-        ? `体检通过：${activePage} 0 项异常`
-        : `体检完成：发现 ${totalIssues} 项需关注`
+        ? `Audit passed: 0 issues on ${activePage}`
+        : `Audit complete: ${totalIssues} issue(s) found`
     );
   };
 
@@ -403,7 +403,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
           <div className="flex items-center gap-1.5 min-w-0">
             <Layers className="w-3.5 h-3.5 text-violet-300 shrink-0" />
             <span className="text-[10px] font-semibold uppercase tracking-wider text-violet-200 truncate">
-              E · Visual QA 验收工具
+              E · Visual QA Inspector
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -431,30 +431,30 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-semibold text-white/75">
-                  Figma 叠图比对 (Onion-Skin)
+                  Figma Overlay (Onion-Skin)
                 </span>
                 {overlayUrl && (
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => setOverlayVisible((v) => !v)}
-                      title={overlayVisible ? '隐藏叠图' : '显示叠图'}
+                      title={overlayVisible ? 'Hide overlay' : 'Show overlay'}
                       className="h-5 px-1.5 rounded bg-white/10 hover:bg-white/20 text-white/80 inline-flex items-center gap-1 text-[9.5px] cursor-pointer"
                     >
                       {overlayVisible ? (
                         <>
-                          <Eye className="w-2.5 h-2.5" /> 显
+                          <Eye className="w-2.5 h-2.5" /> Show
                         </>
                       ) : (
                         <>
-                          <EyeOff className="w-2.5 h-2.5" /> 隐
+                          <EyeOff className="w-2.5 h-2.5" /> Hide
                         </>
                       )}
                     </button>
                     <button
                       type="button"
                       onClick={handleClearOverlay}
-                      title="清除叠图"
+                      title="Clear overlay"
                       className="h-5 w-5 rounded bg-white/10 hover:bg-red-500/30 text-white/75 hover:text-red-200 inline-flex items-center justify-center cursor-pointer"
                     >
                       <Trash2 className="w-2.5 h-2.5" />
@@ -496,11 +496,11 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                 <div className="flex items-center justify-center gap-1.5 text-[10.5px] font-medium">
                   <ImagePlus className="w-3.5 h-3.5 text-violet-300 shrink-0" />
                   <span className="truncate">
-                    {overlayName || '拖拽或点击选择 Figma PNG 截图'}
+                    {overlayName || 'Drop or select Figma PNG screenshot'}
                   </span>
                 </div>
                 <p className="text-[9.5px] text-white/40 mt-0.5">
-                  纯本地预览 · 精准覆盖 393px 手机壳
+                  Local preview · 1:1 over 393px viewport
                 </p>
               </div>
 
@@ -513,8 +513,8 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleApplyPath();
                   }}
-                  placeholder="或粘贴本地/公共图片路径 (/assets/...)"
-                  aria-label="设计稿图片路径"
+                  placeholder="Or paste image path (/assets/...)"
+                  aria-label="Design overlay image path"
                   className="flex-1 min-w-0 h-7 px-2 rounded-[7px] bg-[#0B0D11]/80 border border-white/12 text-[10.5px] text-white placeholder:text-white/35 focus:outline-none focus:border-violet-400/60"
                 />
                 <button
@@ -523,7 +523,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                   disabled={!pathInput.trim()}
                   className="h-7 px-2 rounded-[7px] bg-violet-400/25 hover:bg-violet-400/40 disabled:opacity-35 text-[10px] font-semibold text-violet-100 shrink-0 cursor-pointer"
                 >
-                  载入
+                  Load
                 </button>
               </div>
 
@@ -532,7 +532,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                 {/* Opacity slider */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-white/60">叠图透明度</span>
+                    <span className="text-white/60">Overlay Opacity</span>
                     <span className="font-mono text-violet-200 tabular-nums">{opacity}%</span>
                   </div>
                   <input
@@ -542,14 +542,14 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                     step={1}
                     value={opacity}
                     onChange={(e) => setOpacity(Number(e.target.value))}
-                    aria-label="叠图透明度"
+                    aria-label="Overlay opacity"
                     className="w-full h-1.5 accent-violet-400 cursor-pointer"
                   />
                 </div>
 
                 {/* Difference blend mode switch */}
                 <label className="flex items-center justify-between gap-2 text-[10.5px] text-white/80 cursor-pointer">
-                  <span>Difference 差值反相高亮</span>
+                  <span>Difference Blend Highlight</span>
                   <input
                     type="checkbox"
                     checked={differenceMode}
@@ -561,12 +561,12 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                 {/* Y-Axis offset */}
                 <div className="space-y-1 pt-1 border-t border-white/[0.06]">
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-white/60">Y 轴偏移微调</span>
+                    <span className="text-white/60">Y-Axis Offset</span>
                     <div className="inline-flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => setOffsetY((y) => Math.max(-200, y - 1))}
-                        aria-label="向上微调 1px"
+                        aria-label="Nudge up 1px"
                         className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 inline-flex items-center justify-center text-white/80 cursor-pointer"
                       >
                         <Minus className="w-2.5 h-2.5" />
@@ -577,7 +577,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                       <button
                         type="button"
                         onClick={() => setOffsetY((y) => Math.min(200, y + 1))}
-                        aria-label="向下微调 1px"
+                        aria-label="Nudge down 1px"
                         className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 inline-flex items-center justify-center text-white/80 cursor-pointer"
                       >
                         <Plus className="w-2.5 h-2.5" />
@@ -586,7 +586,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                         <button
                           type="button"
                           onClick={() => setOffsetY(0)}
-                          title="归零"
+                          title="Reset offset"
                           className="w-4 h-4 rounded bg-white/10 hover:bg-white/20 inline-flex items-center justify-center text-white/70 cursor-pointer"
                         >
                           <RotateCcw className="w-2.5 h-2.5" />
@@ -601,7 +601,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                     step={1}
                     value={offsetY}
                     onChange={(e) => setOffsetY(Number(e.target.value))}
-                    aria-label="Y 轴偏移微调"
+                    aria-label="Y-axis offset"
                     className="w-full h-1.5 accent-violet-400 cursor-pointer"
                   />
                 </div>
@@ -611,7 +611,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
             {/* 2. Token & Layout Linter */}
             <div className="pt-2 border-t border-violet-400/15 space-y-2">
               <span className="block text-[10px] font-semibold text-white/75">
-                规范合规一键体检 (Linter)
+                Compliance Audit (Linter)
               </span>
 
               {/* Safe Margin & Grid toggle */}
@@ -626,7 +626,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Grid2x2 className="w-3 h-3 shrink-0" />
-                  安全边距与栅格线 ({isEffectiveMp ? 'MP 0px' : 'WE 12px'})
+                  Safe Margin &amp; Grid ({isEffectiveMp ? 'MP 0px' : 'WE 12px'})
                 </span>
                 <span className="text-[9.5px] font-bold">{showGuides ? 'ON' : 'OFF'}</span>
               </button>
@@ -638,7 +638,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                 className="w-full h-7.5 px-2.5 rounded-[8px] bg-violet-500/25 hover:bg-violet-500/35 border border-violet-400/35 text-violet-100 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ScanSearch className="w-3.5 h-3.5 shrink-0" />
-                一键扫描当前页异常
+                Scan Current Page
               </button>
 
               {/* Audit Result Card */}
@@ -663,7 +663,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
 
                   {/* Metric 1: Broken Images */}
                   <div className="flex items-center justify-between">
-                    <span className="text-white/75">① 破损图片 (naturalWidth=0)</span>
+                    <span className="text-white/75">1. Broken Images (naturalWidth=0)</span>
                     <span
                       className={`font-mono font-bold tabular-nums ${
                         auditReport.brokenImages.length === 0
@@ -677,7 +677,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
 
                   {/* Metric 2: Horizontal Overflow */}
                   <div className="flex items-center justify-between">
-                    <span className="text-white/75">② 横向溢出节点</span>
+                    <span className="text-white/75">2. Horizontal Overflow Nodes</span>
                     <span
                       className={`font-mono font-bold tabular-nums ${
                         auditReport.overflowNodes.length === 0
@@ -693,7 +693,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                   {auditReport.brand === 'mp' ? (
                     <>
                       <div className="flex items-center justify-between">
-                        <span className="text-white/75">③a MP 非 0px 违规圆角</span>
+                        <span className="text-white/75">3a. MP Non-0px Radius</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
                             auditReport.mpRadiusViolations.length === 0
@@ -705,7 +705,7 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-white/75">③b MP #E40032 漏网色值</span>
+                        <span className="text-white/75">3b. MP #E40032 Red Leak</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
                             auditReport.mpRedLeakViolations.length === 0
@@ -719,8 +719,8 @@ export const UatQaInspector: React.FC<UatQaInspectorProps> = ({
                     </>
                   ) : (
                     <div className="flex items-center justify-between text-white/45">
-                      <span>③ MP 0px / #E40032 校验</span>
-                      <span className="font-mono">WE 跳过</span>
+                      <span>3. MP 0px / #E40032 Check</span>
+                      <span className="font-mono">N/A (WE)</span>
                     </div>
                   )}
 

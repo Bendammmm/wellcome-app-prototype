@@ -126,27 +126,27 @@ const INITIAL_QA_QUERY_ENABLED =
 
 const ENV_BADGE_MAP: Record<AppEnvironment, EnvBadgeMeta> = {
   dev: {
-    label: 'TEST · 本地开发',
+    label: 'DEV · Local',
     shortLabel: 'DEV',
-    description: '本地开发环境，开放全部调试与视觉验收能力',
+    description: 'Local development environment with full debug and Visual QA tools',
     tone: 'cyan',
   },
   test: {
-    label: 'TEST · 改稿预览',
+    label: 'TEST · Preview',
     shortLabel: 'TEST',
-    description: '特性分支预览环境，开放全部调试与实验特性',
+    description: 'Feature branch preview environment with full debug tools',
     tone: 'amber',
   },
   uat: {
-    label: 'UAT · 验收环境',
+    label: 'UAT · Review',
     shortLabel: 'UAT',
-    description: '设计师像素级自测验收台，默认开启 Visual QA 工具箱',
+    description: 'Visual QA and stakeholder review environment with QA Inspector enabled by default',
     tone: 'violet',
   },
   prod: {
-    label: 'PROD · 正式汇报',
+    label: 'PROD · Live',
     shortLabel: 'PROD',
-    description: '管理层冻结汇报环境，默认隐藏内部 QA 标尺工具',
+    description: 'Frozen presentation environment with internal QA tools hidden by default',
     tone: 'slate',
   },
 };

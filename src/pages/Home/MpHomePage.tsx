@@ -1381,7 +1381,7 @@ export const MpHomePage: React.FC = () => {
                   background: `linear-gradient(90deg, transparent 0%, ${activeBrand.bg} 100%)`,
                 }}
               />
-              <div className="absolute top-0 left-0 rounded-br-[16px] bg-white px-2.5 py-1.5 shadow-xs">
+              <div className="absolute top-0 left-0 bg-white px-2.5 py-1.5 shadow-xs">
                 {activeBrand.id === 'benecol' ? (
                   <span className="text-[12px] font-extrabold text-[#007C7B]">Benecol</span>
                 ) : (

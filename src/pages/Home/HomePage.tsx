@@ -1377,15 +1377,7 @@ export const HomePage: React.FC = () => {
                                   alt={product.name}
                                   className="w-full h-full object-contain"
                                 />
-                                <span
-                                  className={`absolute -top-1 -left-1 w-[16px] h-[16px] rounded-[4px] text-[#1A1A1A] text-[10px] font-bold flex items-center justify-center ${
-                                    rank === 1
-                                      ? 'bg-[#FFCF00]'
-                                      : rank === 2
-                                        ? 'bg-[#D6E4F0]'
-                                        : 'bg-[#F4D08A]'
-                                  }`}
-                                >
+                                <span className="absolute -top-1 -left-1 w-[16px] h-[16px] rounded-[4px] bg-[#FFCF00] text-[#1A1A1A] text-[10px] font-bold flex items-center justify-center">
                                   {rank}
                                 </span>
                               </div>

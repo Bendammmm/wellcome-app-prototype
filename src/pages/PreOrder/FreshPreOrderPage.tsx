@@ -27,7 +27,7 @@ const FRESH_CATEGORIES: {
   image: string;
   bg: string;
 }[] = [
-  { id: 'seafood', label: 'Seafood', labelTc: '鮮活海產', image: getProductById('hairy-crab-pack').image, bg: '#EBF6EE' },
+  { id: 'seafood', label: 'Seafood', labelTc: '鮮活海產', image: '/assets/figma/mp/cat-seafood.png', bg: '#EBF6EE' },
   { id: 'fruit', label: 'Orchard Fruit', labelTc: '時令鮮果', image: ASSETS.fujiApple, bg: '#EEF7E8' },
   { id: 'wagyu', label: 'A5 Wagyu', labelTc: '和牛精肉', image: ASSETS.wagyuRibeye, bg: '#F1F7E9' },
   { id: 'dairy', label: 'Chilled Dairy', labelTc: '鮮奶芝士', image: ASSETS.eminaCheese, bg: '#F2F8EB' },
@@ -149,7 +149,7 @@ export const FreshPreOrderPage: React.FC = () => {
 
   const seafoodFruitShelf = useMemo(
     () =>
-      ['hairy-crab-pack', 'tasmania-cherry-2kg', 'amaou-strawberries']
+      ['atlantic-salmon', 'tasmania-cherry-2kg', 'amaou-strawberries']
         .map((id) => PRODUCTS.find((p) => p.id === id))
         .filter((p): p is (typeof PRODUCTS)[number] => Boolean(p)),
     []
@@ -173,18 +173,18 @@ export const FreshPreOrderPage: React.FC = () => {
 
   const youMayLikeBase = useMemo(() => {
     const curatedIds = [
-      'hairy-crab-pack',
       'tasmania-cherry-2kg',
       'wagyu-ribeye-200g',
       'amaou-strawberries',
-      'shine-muscat-grapes',
       'atlantic-salmon',
+      'shine-muscat-grapes',
       'zespri-kiwi',
       'jumbo-blueberry',
       'ruinart-rose-champagne',
       'whispering-angel-rose',
       'emina-cheese',
       'ferrarini-ham',
+      'aus-hass-avocado',
     ];
     const base = curatedIds
       .map((id) => PRODUCTS.find((p) => p.id === id))
@@ -377,10 +377,10 @@ export const FreshPreOrderPage: React.FC = () => {
                 'linear-gradient(95deg, #CDE067 0%, #E7F0B2 55%, #BED54A 100%)',
             }}
           >
-            <h2 className="text-[18px] leading-[24px] font-semibold text-[#2B3D08] tracking-[-0.3px] z-10">
+            <h2 className="text-[18px] leading-[24px] font-semibold text-[#2B3D08] tracking-[-0.3px]">
               {isTc ? '空運時令鮮貨' : 'Air-Flown Seasonal'}
             </h2>
-            <div className="flex items-center gap-[4px] z-10">
+            <div className="flex items-center gap-[4px]">
               <img
                 src={ASSETS.fujiApple}
                 alt=""
@@ -457,10 +457,10 @@ export const FreshPreOrderPage: React.FC = () => {
                 'linear-gradient(95deg, #CBE5D2 0%, #E6F4EA 56%, #B4D9BF 100%)',
             }}
           >
-            <h2 className="text-[18px] leading-[24px] font-semibold text-[#17422A] tracking-[-0.3px] z-10">
+            <h2 className="text-[18px] leading-[24px] font-semibold text-[#17422A] tracking-[-0.3px]">
               {isTc ? '冰鮮和牛與海產' : 'Chilled Wagyu & Seafood'}
             </h2>
-            <div className="flex items-center gap-[4px] z-10">
+            <div className="flex items-center gap-[4px]">
               <img
                 src={ASSETS.beef}
                 alt=""
@@ -494,10 +494,10 @@ export const FreshPreOrderPage: React.FC = () => {
                 'linear-gradient(95deg, #DCEAD1 0%, #EFF6E9 56%, #C8DFB6 100%)',
             }}
           >
-            <h2 className="text-[18px] leading-[24px] font-semibold text-[#28441E] tracking-[-0.3px] z-10">
+            <h2 className="text-[18px] leading-[24px] font-semibold text-[#28441E] tracking-[-0.3px]">
               {isTc ? '節慶預訂精選' : 'Curated Pre-Order Picks'}
             </h2>
-            <div className="flex items-center gap-[4px] z-10">
+            <div className="flex items-center gap-[4px]">
               <img
                 src={ASSETS.blueberry}
                 alt=""

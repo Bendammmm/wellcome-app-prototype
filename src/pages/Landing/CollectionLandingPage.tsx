@@ -64,7 +64,7 @@ const COLLECTION_META: Record<
   },
   'todays-deal': {
     en: "Today's deal",
-    tc: '今日精選優惠',
+    tc: '今日激筍',
     productIds: [
       'ryusei-junmai-sake',
       'atlantic-salmon',
@@ -87,7 +87,7 @@ const COLLECTION_META: Record<
       'bin-180-wine',
       'amaou-strawberries',
       'shine-muscat-grapes',
-      'nagano-shine-muscat-600g',
+      'aus-hass-avocado',
       'ryusei-junmai-sake',
       'mizkan-yuzu-vinegar',
       'arataki-manuka-honey',
@@ -302,7 +302,7 @@ export const CollectionLandingPage: React.FC = () => {
                 key={`col-l-${activeCollectionId}-${p.id}-${idx}`}
                 product={p}
                 variant="waterfall"
-                showNewBadge={activeCollectionId === 'new' && idx < 2}
+                showNewBadge={activeCollectionId === 'new' && idx === 0 && !p.badge}
               />
             ))}
           </div>
@@ -312,7 +312,7 @@ export const CollectionLandingPage: React.FC = () => {
                 key={`col-r-${activeCollectionId}-${p.id}-${idx}`}
                 product={p}
                 variant="waterfall"
-                showNewBadge={activeCollectionId === 'new' && idx < 2}
+                showNewBadge={activeCollectionId === 'new' && idx === 0 && !p.badge}
               />
             ))}
           </div>

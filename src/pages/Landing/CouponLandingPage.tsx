@@ -19,9 +19,12 @@ export const CouponLandingPage: React.FC = () => {
   const cartCount = getTotalCartCount(cartItems);
 
   const coupon = useMemo(() => {
-    const fromStore = coupons.find((c) => c.id === activeLandingCouponId);
-    if (fromStore) return fromStore;
     const fromHome = HOME_COUPONS.find((c) => c.id === activeLandingCouponId);
+    const fromStore = coupons.find((c) => c.id === activeLandingCouponId);
+    if (fromHome && fromStore) {
+      return { ...fromStore, brandLabel: fromHome.brandLabel ?? fromStore.brandLabel };
+    }
+    if (fromStore) return fromStore;
     if (fromHome) return fromHome;
     return HOME_COUPONS[0];
   }, [activeLandingCouponId, coupons]);
@@ -49,9 +52,18 @@ export const CouponLandingPage: React.FC = () => {
   const leftItems = eligibleProducts.filter((_, idx) => idx % 2 === 0);
   const rightItems = eligibleProducts.filter((_, idx) => idx % 2 === 1);
 
+  const isGenericTitle =
+    !coupon.title || coupon.title.trim().toLowerCase() === 'ecoupon';
+  const hasSpecificBrand =
+    Boolean(coupon.brandLabel) && coupon.brandLabel !== 'Wellcome';
+
   const couponTitle = isTc
-    ? coupon.titleTc ?? (coupon.brandLabel ? `${coupon.brandLabel} 專屬優惠券` : '專屬優惠券')
-    : coupon.title ?? (coupon.brandLabel ? `${coupon.brandLabel} coupon` : 'Exclusive coupon');
+    ? hasSpecificBrand && isGenericTitle
+      ? `${coupon.brandLabel} 專屬優惠券`
+      : coupon.titleTc ?? (coupon.brandLabel ? `${coupon.brandLabel} 專屬優惠券` : '專屬優惠券')
+    : hasSpecificBrand && isGenericTitle
+      ? `${coupon.brandLabel} Coupon`
+      : coupon.title ?? (coupon.brandLabel ? `${coupon.brandLabel} Coupon` : 'Exclusive Coupon');
 
   const couponConditionText = isTc
     ? `滿 $${coupon.minSpend} 適用`
@@ -91,29 +103,50 @@ export const CouponLandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Top Horizontal Notched Coupon Ticket (Styled after PaymentSuccessPage.tsx) */}
+      {/* Top Horizontal Notched Coupon Ticket (WE: PaymentSuccess SVG; MP: strict 0px sharp notched card) */}
       <section className="px-[16px] pt-[12px] pb-[8px]">
-        <div className="relative w-full h-[106px] flex items-center">
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="-rotate-90 w-[106px] h-[361px] relative shrink-0">
-              <div className="absolute inset-[-2.32%_-11.29%_-4.64%_-11.29%]">
-                <img
-                  src={CHECKOUT_ASSETS.couponTicketBg}
-                  alt=""
-                  className="block w-full h-full max-w-none"
-                />
+        <div
+          className="relative w-full h-[106px] flex items-center"
+          style={
+            isMp
+              ? {
+                  filter:
+                    'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.07)) drop-shadow(0 0 0.75px rgba(0, 0, 0, 0.08))',
+                }
+              : undefined
+          }
+        >
+          {isMp ? (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-white pointer-events-none"
+              style={{
+                WebkitMaskImage:
+                  'radial-gradient(circle 6px at 115px 0px, transparent 5.6px, #000 6px), radial-gradient(circle 6px at 115px 100%, transparent 5.6px, #000 6px)',
+                WebkitMaskComposite: 'source-in',
+                maskImage:
+                  'radial-gradient(circle 6px at 115px 0px, transparent 5.6px, #000 6px), radial-gradient(circle 6px at 115px 100%, transparent 5.6px, #000 6px)',
+                maskComposite: 'intersect',
+              }}
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="-rotate-90 w-[106px] h-[361px] relative shrink-0">
+                <div className="absolute inset-[-2.32%_-11.29%_-4.64%_-11.29%]">
+                  <img
+                    src={CHECKOUT_ASSETS.couponTicketBg}
+                    alt=""
+                    className="block w-full h-full max-w-none"
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           <div className="relative z-10 w-[115px] shrink-0 flex flex-col items-center justify-center text-center px-2">
             <span
               className="text-[28px] leading-[36px] font-bold font-price tabular-nums"
-              style={{
-                color: isMp
-                  ? 'var(--color-brand-primary)'
-                  : 'var(--color-price-current)',
-              }}
+              style={{ color: 'var(--color-price-current)' }}
             >
               &#36;{coupon.amount}
             </span>

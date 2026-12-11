@@ -57,54 +57,57 @@ interface QuickJumpGroup {
 const QUICK_JUMP_GROUPS: readonly QuickJumpGroup[] = [
   {
     id: 'discovery',
-    title: '导购与搜索',
+    title: 'Discovery & Search',
     items: [
-      { id: 'home', label: '首页', subLabel: 'Home' },
-      { id: 'categories', label: '商品分类', subLabel: 'Categories' },
-      { id: 'search', label: '搜索入口', subLabel: 'Search' },
-      { id: 'search-results', label: '搜索结果', subLabel: 'Milk' },
-      { id: 'pdp', label: '商品详情', subLabel: 'Wine PDP', productId: 'belena-shiraz' },
-      { id: 'pre-order', label: '新鲜预订', subLabel: 'Pre-Order' },
-      { id: 'recipes-list', label: '精选食谱', subLabel: 'MP Only', mpOnly: true },
-      { id: 'recipes-detail', label: '食谱详情', subLabel: 'MP Only', mpOnly: true },
+      { id: 'home', label: 'Home', subLabel: 'Home' },
+      { id: 'categories', label: 'Categories', subLabel: 'Categories' },
+      { id: 'search', label: 'Search', subLabel: 'Search' },
+      { id: 'search-results', label: 'Search Results', subLabel: 'Milk' },
+      { id: 'pdp', label: 'Product Detail', subLabel: 'Wine PDP', productId: 'belena-shiraz' },
+      { id: 'pre-order', label: 'Pre-Order', subLabel: 'Pre-Order' },
+      { id: 'fresh-preorder', label: 'Fresh Pre-Order', subLabel: 'Fresh' },
+      { id: 'collection', label: 'Collection', subLabel: 'Deals' },
+      { id: 'coupon-landing', label: 'Coupon Landing', subLabel: 'Offer' },
+      { id: 'recipes-list', label: 'Recipes List', subLabel: 'MP Only', mpOnly: true },
+      { id: 'recipes-detail', label: 'Recipe Detail', subLabel: 'MP Only', mpOnly: true },
     ],
   },
   {
     id: 'cart-checkout',
-    title: '购物车与结算',
+    title: 'Cart & Checkout',
     items: [
-      { id: 'cart', label: '购物车', subLabel: 'Cart' },
-      { id: 'smart-tips', label: '凑单推荐', subLabel: 'Smart Tips' },
-      { id: 'coupon-select', label: '选择优惠券', subLabel: 'Checkbox' },
-      { id: 'checkout', label: '结算确认', subLabel: 'Checkout' },
-      { id: 'payment-success', label: '支付结果', subLabel: 'Success' },
+      { id: 'cart', label: 'Cart', subLabel: 'Cart' },
+      { id: 'smart-tips', label: 'Smart Tips', subLabel: 'Smart Tips' },
+      { id: 'coupon-select', label: 'Select Coupon', subLabel: 'Checkbox' },
+      { id: 'checkout', label: 'Checkout', subLabel: 'Checkout' },
+      { id: 'payment-success', label: 'Payment Success', subLabel: 'Success' },
     ],
   },
   {
     id: 'me-aftersales',
-    title: '个人中心与售后',
+    title: 'Account & After-Sales',
     items: [
-      { id: 'me', label: '个人中心', subLabel: 'Me' },
-      { id: 'coupons', label: '我的优惠券', subLabel: 'My Account' },
-      { id: 'coupon-expired', label: '已过期优惠券', subLabel: 'Expired' },
-      { id: 'yuu-id', label: '会员码', subLabel: 'yuu ID' },
-      { id: 'my-card', label: '我的银行卡', subLabel: 'My Card' },
-      { id: 'help-center', label: '帮助中心', subLabel: 'Help Center' },
-      { id: 'order-list', label: '订单列表', subLabel: 'Orders' },
-      { id: 'order-detail', label: '订单详情', subLabel: 'Detail' },
-      { id: 'refund', label: '申请退款', subLabel: 'Refund' },
-      { id: 'refund-success', label: '退款详情', subLabel: 'Case' },
-      { id: 'feedback', label: '订单评价', subLabel: 'Feedback' },
+      { id: 'me', label: 'My Account', subLabel: 'Me' },
+      { id: 'coupons', label: 'My Coupons', subLabel: 'My Account' },
+      { id: 'coupon-expired', label: 'Expired Coupons', subLabel: 'Expired' },
+      { id: 'yuu-id', label: 'yuu ID', subLabel: 'yuu ID' },
+      { id: 'my-card', label: 'My Cards', subLabel: 'My Card' },
+      { id: 'help-center', label: 'Help Center', subLabel: 'Help Center' },
+      { id: 'order-list', label: 'Order List', subLabel: 'Orders' },
+      { id: 'order-detail', label: 'Order Detail', subLabel: 'Detail' },
+      { id: 'refund', label: 'Request Refund', subLabel: 'Refund' },
+      { id: 'refund-success', label: 'Refund Detail', subLabel: 'Case' },
+      { id: 'feedback', label: 'Order Feedback', subLabel: 'Feedback' },
     ],
   },
   {
     id: 'auth-instore',
-    title: '启动与门店',
+    title: 'Onboarding & In-Store',
     items: [
-      { id: 'splash', label: '启动欢迎页', subLabel: 'Splash' },
-      { id: 'login', label: '登录 / 注册', subLabel: 'Login' },
-      { id: 'in-store', label: '线下门店', subLabel: 'In-Store' },
-      { id: 'shopping-list', label: '购物清单', subLabel: 'List' },
+      { id: 'splash', label: 'Splash', subLabel: 'Splash' },
+      { id: 'login', label: 'Login / Sign Up', subLabel: 'Login' },
+      { id: 'in-store', label: 'In-Store Mode', subLabel: 'In-Store' },
+      { id: 'shopping-list', label: 'Shopping List', subLabel: 'List' },
     ],
   },
 ] as const;
@@ -234,12 +237,12 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
   const handleFlowSelect = (nextValue: string) => {
     if (!nextValue) {
       deactivateFlow();
-      showToast('已切换至完整 App 自由探索');
+      showToast('Switched to Full App Free Explore');
       return;
     }
     const flow = activateFlow(nextValue, { silent: true });
     if (flow) {
-      showToast(`已载入流程：${flow.titleTc}`);
+      showToast(`Loaded flow: ${flow.title}`);
     }
   };
 
@@ -252,11 +255,11 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
     if (ok) {
       setCopiedRecently(true);
       showToast(
-        shareClean ? '已复制纯净汇报链接（含 clean=1）' : '已复制当前演示链接'
+        shareClean ? 'Copied clean share link (clean=1)' : 'Copied current demo link'
       );
       window.setTimeout(() => setCopiedRecently(false), 2000);
     } else {
-      showToast('复制失败，请手动复制地址栏链接');
+      showToast('Copy failed — please copy the URL from the address bar');
     }
   };
 
@@ -280,13 +283,13 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
         <button
           type="button"
           onClick={() => onSetDockOpen(true)}
-          title="展开演示导演台 (快捷键 H)"
-          aria-label="展开演示导演台"
+          title="Expand Demo Panel (Shortcut H)"
+          aria-label="Expand Demo Panel"
           className="group h-9 px-2.5 rounded-full bg-[#12141A]/75 hover:bg-[#12141A]/95 backdrop-blur-xl text-white/75 hover:text-white border border-white/12 shadow-[0_8px_24px_rgba(0,0,0,0.22)] opacity-35 hover:opacity-100 transition-all duration-200 inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Command className="w-3.5 h-3.5 shrink-0" />
-          <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-medium group-hover:max-w-[112px] transition-all duration-200">
-            导演台 · H
+          <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-medium group-hover:max-w-[118px] transition-all duration-200">
+            Demo Panel · H
           </span>
         </button>
       </div>
@@ -297,7 +300,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
 
   return (
     <aside
-      aria-label="演示导演台"
+      aria-label="App Revamp UI/UX Demo"
       className="hidden lg:flex fixed left-4 top-4 bottom-4 z-40 w-[268px] flex-col rounded-[18px] bg-[#12141A]/94 backdrop-blur-xl text-white border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.28)] overflow-hidden select-none"
     >
       {/* Top Bar */}
@@ -316,15 +319,12 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="text-[13px] font-semibold tracking-tight text-white truncate">
-                  演示导演台
+                <h2 className="text-[12.5px] font-semibold tracking-tight text-white truncate">
+                  App Revamp UI/UX Demo
                 </h2>
-                <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-white/75 shrink-0">
-                  {compareMode ? '2×393' : '393px'}
-                </span>
               </div>
               <p className="text-[10px] text-white/45 truncate">
-                Director Dock · {brand === 'we' ? 'Wellcome' : 'Market Place'}
+                {brand === 'we' ? 'Wellcome' : 'Market Place'} · {compareMode ? '2×393px' : '393px'}
               </p>
             </div>
           </div>
@@ -332,8 +332,8 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
           <button
             type="button"
             onClick={() => onSetDockOpen(false)}
-            title="收起导演台 (快捷键 H)"
-            aria-label="收起导演台"
+            title="Collapse Demo Panel (Shortcut H)"
+            aria-label="Collapse Demo Panel"
             className="h-7 px-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-white/70 hover:text-white transition-colors inline-flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <kbd className="text-[10px] font-mono text-white/60 leading-none">H</kbd>
@@ -367,7 +367,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              A · 模式与子流程
+              A · Mode &amp; Customer Journeys
             </span>
             {activeFlow?.figmaUrl && (
               <a
@@ -376,7 +376,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                 rel="noreferrer"
                 className="text-[10px] font-medium text-[#DDB97D] hover:underline inline-flex items-center gap-0.5"
               >
-                Figma 原稿
+                Figma Spec
                 <ExternalLink className="w-2.5 h-2.5" />
               </a>
             )}
@@ -384,15 +384,15 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
 
           <div className="relative">
             <select
-              aria-label="选择演示模式或设计任务子流程"
+              aria-label="Select demo mode or customer journey"
               value={activeFlowId ?? ''}
               onChange={(e) => handleFlowSelect(e.target.value)}
               className="w-full appearance-none rounded-[9px] bg-[#1C2029] hover:bg-[#232834] border border-white/12 pl-2.5 pr-7 py-2 text-[11.5px] font-medium text-white focus:outline-none focus:border-white/35 transition-colors cursor-pointer"
             >
-              <option value="">🌐 完整 App 自由探索</option>
+              <option value="">🌐 Full App Free Explore</option>
               {DESIGN_FLOWS.map((flow) => (
                 <option key={flow.id} value={flow.id}>
-                  ✦ {flow.titleTc}
+                  ✦ {flow.title}
                 </option>
               ))}
             </select>
@@ -415,7 +415,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                   className="w-full px-2.5 py-1.5 rounded-[8px] bg-[#DDB97D]/15 hover:bg-[#DDB97D]/25 border border-[#DDB97D]/30 text-[#F1D5A5] text-[10.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3 h-3 shrink-0" />
-                  <span>推荐：开启双品牌同屏对比 (WE vs MP)</span>
+                  <span>Recommended: Dual-Brand Split View (WE vs MP)</span>
                 </button>
               )}
 
@@ -444,7 +444,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                         {idx + 1}
                       </span>
                       <span className="text-[11px] font-medium truncate flex-1">
-                        {lang === 'tc' ? step.labelTc : step.label}
+                        {step.label}
                       </span>
                     </button>
                   );
@@ -462,7 +462,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                   className="h-7 rounded-[7px] bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-35 disabled:pointer-events-none text-[10.5px] font-medium text-white/85 inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-3 h-3" />
-                  上一步
+                  Prev
                 </button>
                 <button
                   type="button"
@@ -478,7 +478,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                   }
                   className="h-7 rounded-[7px] bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-35 disabled:pointer-events-none text-[10.5px] font-medium text-white/85 inline-flex items-center justify-center gap-1 transition-colors cursor-pointer"
                 >
-                  下一步
+                  Next
                   <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
@@ -490,7 +490,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              B · 品牌 × 语言
+              B · Brand × Language
             </span>
             <span className="text-[10px] text-white/40 font-mono">
               {brand.toUpperCase()} · {lang.toUpperCase()}
@@ -499,7 +499,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
 
           {/* Brand Segmented */}
           <div className="space-y-1">
-            <span className="text-[10px] text-white/50">品牌 Brand</span>
+            <span className="text-[10px] text-white/50">Brand</span>
             <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[9px] bg-[#0B0D11]/80 border border-white/[0.06]">
               <button
                 type="button"
@@ -532,7 +532,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
 
           {/* Language Segmented */}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-white/50">语言 Language</span>
+            <span className="text-[10px] text-white/50">Language</span>
             <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[8px] bg-[#0B0D11]/80 border border-white/[0.06] w-[112px]">
               <button
                 type="button"
@@ -554,7 +554,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                     : 'text-white/60 hover:text-white'
                 }`}
               >
-                繁
+                TC
               </button>
             </div>
           </div>
@@ -576,7 +576,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
             >
               <span className="inline-flex items-center gap-1.5">
                 <Columns2 className="w-3.5 h-3.5 shrink-0" />
-                {compareMode ? '关闭双品牌同屏对比' : '开启双品牌同屏对比'}
+                {compareMode ? 'Exit Split Compare' : 'Dual-Brand Split View'}
               </span>
               <span
                 className={`text-[9.5px] px-1.5 py-0.5 rounded font-bold ${
@@ -596,7 +596,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                 </div>
 
                 <label className="flex items-center justify-between px-2 py-1 rounded-[7px] bg-white/[0.03] text-[10.5px] text-white/75 cursor-pointer">
-                  <span>左右双机同步滚动</span>
+                  <span>Sync Dual Scroll</span>
                   <input
                     type="checkbox"
                     checked={syncScroll}
@@ -609,11 +609,11 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
           </div>
         </section>
 
-        {/* Module C: Global Quick Jump (4 Collapsible Groups, 29 Pages) & Fulfillment */}
+        {/* Module C: Global Quick Jump (4 Collapsible Groups, 32 Pages) & Fulfillment */}
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-white/50">
-              C · 全局页面速跳 (29)
+              C · Quick Jump (32)
             </span>
             <span className="text-[10px] text-white/45 font-mono truncate max-w-[100px]">
               {activePage}
@@ -629,7 +629,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                 : 'bg-[#DDB97D]/12 hover:bg-[#DDB97D]/22 text-[#F1D5A5] border-[#DDB97D]/30'
             }`}
           >
-            <span>❖ 组件库总览 (UI Kit)</span>
+            <span>❖ Component Library (UI Kit)</span>
             <span
               className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
                 activePage === 'ui-kit'
@@ -685,13 +685,13 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                             type="button"
                             title={
                               item.mpOnly && brand === 'we'
-                                ? `${item.label} (MP Only — 点击自动切换至 Market Place)`
+                                ? `${item.label} (MP Only — switches to Market Place)`
                                 : undefined
                             }
                             onClick={() => {
                               if (item.mpOnly && brand === 'we' && !isBrandLocked) {
                                 setBrand('mp');
-                                showToast('食谱为 MP 专属，已自动切换至 Market Place');
+                                showToast('Recipes are MP-only — switched to Market Place');
                               }
                               navigate(item.id, item.productId);
                             }}
@@ -739,14 +739,14 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
           {/* Fulfillment Quick Switch */}
           <div className="pt-1.5 border-t border-white/[0.08] space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-white/50">履约模式 Fulfillment</span>
+              <span className="text-[10px] text-white/50">Fulfillment</span>
               <button
                 type="button"
                 onClick={openFulfillmentSheet}
                 className="text-[10px] text-white/60 hover:text-white inline-flex items-center gap-0.5 cursor-pointer"
               >
                 <MapPin className="w-2.5 h-2.5" />
-                地址/门店
+                Address / Store
               </button>
             </div>
             <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[9px] bg-[#0B0D11]/80 border border-white/[0.06]">
@@ -779,13 +779,13 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
         {/* Module D: Scenario Seeds & One-Click Share */}
         <section className="rounded-[12px] bg-white/[0.04] border border-white/[0.07] p-2.5 space-y-2.5">
           <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/50">
-            D · 剧本种子与分享
+            D · Scenario Seeds &amp; Share
           </span>
 
           <div className="space-y-1.5">
             <div className="relative">
               <select
-                aria-label="选择演示数据种子"
+                aria-label="Select scenario data seed"
                 value={activeSeedId}
                 onChange={(e) => loadSeedPreset(e.target.value as SeedPresetId)}
                 className="w-full appearance-none rounded-[9px] bg-[#1C2029] hover:bg-[#232834] border border-white/12 pl-2.5 pr-7 py-1.5 text-[11px] font-medium text-white focus:outline-none focus:border-white/35 transition-colors cursor-pointer"
@@ -809,7 +809,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
               className="w-full h-7 rounded-[8px] bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.07] text-[11px] font-medium text-white/80 hover:text-white inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
-              重置当前演示数据
+              Reset Current Demo Data
             </button>
           </div>
 
@@ -821,7 +821,7 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
                 onChange={(e) => setShareClean(e.target.checked)}
                 className="accent-[#DDB97D] w-3.5 h-3.5 rounded cursor-pointer shrink-0"
               />
-              <span>发给他人时默认隐藏导演台 (clean=1)</span>
+              <span>Hide panel when sharing (clean=1)</span>
             </label>
 
             <button
@@ -832,12 +832,12 @@ export const DirectorDock: React.FC<DirectorDockProps> = ({
               {copiedRecently ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-[#155D2D]" />
-                  已复制汇报链接
+                  Share Link Copied
                 </>
               ) : (
                 <>
                   <Link2 className="w-3.5 h-3.5" />
-                  复制汇报链接
+                  Copy Share Link
                 </>
               )}
             </button>
