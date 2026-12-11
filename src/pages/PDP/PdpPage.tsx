@@ -374,9 +374,16 @@ export const PdpPage: React.FC = () => {
                       : 'border border-transparent bg-subtle'
                   }`}
                 >
-                  <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D] whitespace-nowrap">
-                    {tc(v.label, isTc)}
-                  </p>
+                  <div className="flex items-center gap-[4px] whitespace-nowrap">
+                    <p className="text-[12px] leading-[16px] font-normal text-[#3D3D3D]">
+                      {tc(v.label, isTc)}
+                    </p>
+                    {v.isCaseDeal && (
+                      <span className="px-[4px] py-[1px] rounded-[2px] bg-[#EFEFEF] text-[#555555] text-[9px] leading-[12px] font-semibold">
+                        {tc('Case deal', isTc)}
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-end gap-[4px] whitespace-nowrap">
                     <span className="inline-flex items-start font-bold text-[#1A1A1A] font-price">
                       <span className="text-[10px] leading-[16px]">&#36;</span>
@@ -481,7 +488,7 @@ export const PdpPage: React.FC = () => {
           )}
 
           <div className={`${padX} pb-[12px] pt-[4px] space-y-[12px]`}>
-            {product.promoTags && product.promoTags.length > 0 && (
+            {!activeVariant?.isCaseDeal && product.promoTags && product.promoTags.length > 0 && (
               <button
                 type="button"
                 onClick={() => handleScrollTo('pdp-offers')}
@@ -565,18 +572,36 @@ export const PdpPage: React.FC = () => {
 
         {/* 4. Delivery & Click & Collect Info Card */}
         <section className={`bg-card rounded-lg-token ${padAll} space-y-[12px]`}>
-          <div className="rounded-card p-[12px] text-[12px] leading-[16px] text-[#1A1A1A] bg-brand-50">
-            {isTc ? (
-              <>
-                現時落單，預計於 <strong className="font-semibold">11月19日 18:00-21:00</strong> 送達
-              </>
-            ) : (
-              <>
-                Place an order now to get delivery between{' '}
-                <strong className="font-semibold">18:00-21:00 on 19 Nov</strong>
-              </>
-            )}
-          </div>
+          {(activeVariant?.extraLeadTime || (!activeVariant && product.isExtraLeadTime)) ? (
+            <div className="rounded-card p-[12px] text-[12px] leading-[16px] text-[#7A4A00] bg-[#FFF8E6] flex items-start gap-[8px]">
+              <BrandIcon name="time-outline" size={16} color="#B4690E" className="shrink-0 mt-[1px]" />
+              <span>
+                {isTc ? (
+                  <>
+                    原箱優惠貨品需較長備貨期，最早預計於 <strong className="font-semibold">6月15日 18:00</strong> 送達
+                  </>
+                ) : (
+                  <>
+                    Case deal item requires extra lead time. Earliest delivery{' '}
+                    <strong className="font-semibold">15 Jun 18:00</strong>
+                  </>
+                )}
+              </span>
+            </div>
+          ) : (
+            <div className="rounded-card p-[12px] text-[12px] leading-[16px] text-[#1A1A1A] bg-brand-50">
+              {isTc ? (
+                <>
+                  現時落單，預計於 <strong className="font-semibold">11月19日 18:00-21:00</strong> 送達
+                </>
+              ) : (
+                <>
+                  Place an order now to get delivery between{' '}
+                  <strong className="font-semibold">18:00-21:00 on 19 Nov</strong>
+                </>
+              )}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setDeliveryDrawerOpen(true)}

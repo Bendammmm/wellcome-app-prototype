@@ -37,6 +37,7 @@ export type RoutePage =
   | 'refund-success'
   | 'feedback'
   | 'pre-order'
+  | 'olivers'
   | 'fresh-preorder'
   | 'collection'
   | 'coupon-landing'

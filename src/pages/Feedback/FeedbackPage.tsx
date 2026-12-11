@@ -336,13 +336,13 @@ export const FeedbackPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Yuu Points Reward Banner (`100 yuu points` + `--color-brand-50` token fix) */}
+      {/* Yuu Points Reward Banner (`500 yuu points` + `--color-brand-50` token fix) */}
       <div className="p-[8px]">
         <button
           type="button"
           onClick={() =>
             showToast(
-              t('Complete your order & product feedback to earn 100 yuu points!')
+              t('Complete your order & product feedback to earn 500 yuu points!')
             )
           }
           className="w-full h-[52px] rounded-card border-2 border-white bg-gradient-to-r from-white to-[var(--color-brand-50)] relative overflow-hidden flex items-center pl-[104px] pr-[8px] text-left active:opacity-90"
@@ -359,7 +359,7 @@ export const FeedbackPage: React.FC = () => {
               {t('Share your feedback and earn')}
             </span>
             <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
-              {t('100 yuu points')}
+              {t('500 yuu points')}
             </span>
           </div>
           <BrandIcon
@@ -409,6 +409,50 @@ export const FeedbackPage: React.FC = () => {
               t={t}
             />
           </div>
+
+          {/* Unified Store Manager Emily Low-Rating Card (Figma 6036:44125) */}
+          {[overallRating, deliveryRating, packagingRating].some(
+            (r) => r === 1 || r === 2
+          ) && (
+            <div className="relative min-h-[168px] rounded-card bg-[#FFF6F5] overflow-hidden p-[14px] flex items-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-[24px] -bottom-[28px] w-[191px] h-[191px] rounded-full"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(255,245,204,1) 0%, rgba(255,255,255,1) 100%)',
+                }}
+              />
+              <img
+                src="/assets/figma/feedback/emily-manager.png"
+                alt="Store Manager Emily"
+                className="pointer-events-none absolute right-[4px] bottom-0 w-[143px] h-[156px] object-contain object-bottom z-10"
+              />
+              <div className="relative z-20 max-w-[58%] flex flex-col items-start gap-[8px]">
+                <p className="text-[15px] leading-[20px] font-bold text-[#1A1A1A]">
+                  {t("Hello, I'm Emily!")}
+                </p>
+                <p className="text-[12px] leading-[17px] text-[#3D3D3D]">
+                  {t(
+                    "I'm your store manager. Was something not quite right? I'd love to hear from you."
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    showToast(
+                      t(
+                        "Message sent to Store Manager Emily. We'll follow up shortly!"
+                      )
+                    )
+                  }
+                  className="mt-[4px] h-[32px] px-[12px] rounded-btn bg-brand text-on-brand text-[12px] leading-[16px] font-semibold inline-flex items-center justify-center active:opacity-90"
+                >
+                  {t('Share with me')}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -574,7 +618,7 @@ export const FeedbackPage: React.FC = () => {
           </div>
           <div className="flex flex-col gap-[4px]">
             <p className="text-[16px] font-bold font-heading text-heading">
-              {t('+100 yuu points credited!')}
+              {t('+500 yuu points credited!')}
             </p>
             <p className="text-[13px] text-[#666666]">
               {isTc
@@ -587,21 +631,21 @@ export const FeedbackPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setSubmittedModalOpen(false);
-                openOrderDetail(targetOrder.id);
+                navigate('home');
               }}
               className="w-full h-[44px] rounded-btn bg-brand text-on-brand text-[15px] font-bold"
             >
-              {t('Back to Order Details')}
+              {t('Continue Shopping')}
             </button>
             <button
               type="button"
               onClick={() => {
                 setSubmittedModalOpen(false);
-                navigate('me');
+                openOrderDetail(targetOrder.id);
               }}
               className="w-full h-[42px] rounded-btn border border-[#E0E0E0] bg-card text-[#1A1A1A] text-[14px] font-semibold"
             >
-              {t('View My yuu Points')}
+              {t('View Order Details')}
             </button>
           </div>
         </div>

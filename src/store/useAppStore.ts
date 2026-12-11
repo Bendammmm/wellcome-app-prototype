@@ -1354,7 +1354,7 @@ export const useAppStore = create<AppState>()(
       },
 
       submitOrderFeedback: (orderId, payload) => {
-        const rewardPoints = 50;
+        const rewardPoints = 500;
         const record: FeedbackRecord = {
           id: `FB${Date.now().toString().slice(-8)}`,
           orderId,

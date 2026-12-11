@@ -55,12 +55,36 @@ const MP_ASSETS = {
   brandOliversProd: '/assets/figma/mp/brand-olivers-prod.png',
   featuredZespriBg: '/assets/figma/mp/featured-zespri-bg.png',
   featuredZespriLogo: '/assets/figma/mp/featured-zespri-logo.png',
+  bibigoBg: '/assets/figma/mp/bibigo-bg.png',
+  bibigoDumpling1: '/assets/figma/mp/bibigo-dumpling-1.png',
+  bibigoDumpling2: '/assets/figma/mp/bibigo-dumpling-2.png',
   brandTab2: '/assets/figma/mp/brand-tab-2.png',
   brandTab3: '/assets/figma/mp/brand-tab-3.png',
   brandTab4: '/assets/figma/mp/brand-tab-4.png',
   zespri5pc: '/assets/figma/mp/zespri-5pc.png',
   waterfallCellarBanner: '/assets/figma/mp/waterfall-cellar-banner.png',
 };
+
+const WoolworthsLogo: React.FC<{ className?: string }> = ({ className = 'h-[18px] w-auto' }) => (
+  <svg viewBox="0 0 112 22" className={className} aria-label="Woolworths">
+    <path
+      d="M11 4.2c1.2-1.8 3.2-2.4 4.8-1.5 1.8 1 2.2 3.3 1.4 5.7-.9 2.6-2.9 6.2-5.4 6.2-1 0-1.6-.6-2.1-.6s-1.1.6-2.1.6c-2.5 0-4.5-3.6-5.4-6.2-.8-2.4-.4-4.7 1.4-5.7 1.6-.9 3.6-.3 4.8 1.5.5.8 1.1 1.6 1.3 2.1.2-.5.8-1.3 1.3-2.1Z"
+      fill="#178841"
+    />
+    <path d="M11.1 1.2c.6-.9 1.8-1.3 2.7-1-.1 1-.7 2-1.7 2.4-.8.3-1.5.2-1.7-.1-.1-.4.2-.8.7-1.3Z" fill="#67B346" />
+    <text
+      x="21"
+      y="15.5"
+      fill="#178841"
+      fontFamily="Noto Sans, sans-serif"
+      fontWeight="800"
+      fontSize="13.5"
+      letterSpacing="-0.3"
+    >
+      Woolworths
+    </text>
+  </svg>
+);
 
 const QUALITY_CATS = ['All', 'Seasonal Pick', 'Healthy Choice', 'Winter Warmers'] as const;
 
@@ -336,6 +360,7 @@ export const MpHomePage: React.FC = () => {
       name: 'Zespri',
       logo: MP_ASSETS.featuredZespriLogo,
       bg: '#BAD6EB',
+      fadeStart: 'transparent',
       heroImg: MP_ASSETS.featuredZespriBg,
       products: [
         {
@@ -359,33 +384,36 @@ export const MpHomePage: React.FC = () => {
       id: 'brand2',
       name: 'Bibigo',
       logo: MP_ASSETS.brandTab2,
-      bg: '#583721',
-      heroImg: MP_ASSETS.preorderChampagneBg,
+      bg: '#45B432',
+      fadeStart: 'rgba(3,183,14,0)',
+      heroImg: MP_ASSETS.bibigoBg,
       products: [
-        { ...PRODUCTS.find((p) => p.id === 'belena-shiraz')!, promoTags: [] },
-        { ...PRODUCTS.find((p) => p.id === 'bin-180-wine')!, promoTags: [] },
+        { ...getProductById('bibigo-pork-king-dumplings'), promoTags: [] },
+        { ...getProductById('bibigo-cabbage-pork-dumplings'), promoTags: [] },
       ],
     },
     {
       id: 'brand3',
       name: 'Woolworths',
       logo: MP_ASSETS.brandTab3,
-      bg: '#633223',
-      heroImg: MP_ASSETS.preorderWagyuBg,
+      bg: '#2D6A3E',
+      fadeStart: 'rgba(45,106,62,0)',
+      heroImg: MP_ASSETS.catMeat,
       products: [
-        { ...PRODUCTS.find((p) => p.id === 'us-beef-blade')!, promoTags: [] },
-        { ...PRODUCTS.find((p) => p.id === 'ferrarini-ham')!, promoTags: [] },
+        { ...getProductById('aus-ribeye-200g'), promoTags: [] },
+        { ...getProductById('peppercorn-beef-burgers'), promoTags: [] },
       ],
     },
     {
       id: 'benecol',
       name: 'Benecol',
       logo: MP_ASSETS.brandTab4,
-      bg: '#E97B20',
-      heroImg: MP_ASSETS.brand360Bg,
+      bg: '#007C7B',
+      fadeStart: 'rgba(0,124,123,0)',
+      heroImg: MP_ASSETS.catDairy,
       products: [
-        { ...PRODUCTS.find((p) => p.id === 'fuji-apple')!, promoTags: [] },
-        { ...PRODUCTS.find((p) => p.id === 'jumbo-blueberry')!, promoTags: [] },
+        { ...getProductById('silk-blueberry-yogurt'), promoTags: [] },
+        { ...getProductById('pakfook-soya-milk'), promoTags: [] },
       ],
     },
   ];
@@ -899,12 +927,13 @@ export const MpHomePage: React.FC = () => {
             })}
           </div>
 
-          {/* Horizontal Swipeable Ranked Groups: 1-3, 4-6, 7-9 */}
-          <div className="relative z-10 flex gap-[8px] overflow-x-auto snap-x snap-mandatory scroll-px-4 no-scrollbar px-4">
+          {/* Horizontal Swipeable Ranked Groups: 1-3, 4-6, 7-9 (strict single-card pagination snap) */}
+          <div className="relative z-10 flex gap-[8px] overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-px-4 no-scrollbar px-4">
             {qualityGroups.map((group, groupIdx) => (
               <div
                 key={`qgroup-${groupIdx}`}
-                className="w-[334px] shrink-0 snap-start bg-white divide-y divide-[#F2F0EB] shadow-[0_1px_4px_rgba(0,0,0,0.04)]"
+                style={{ scrollSnapStop: 'always' }}
+                className="w-[334px] shrink-0 snap-start snap-always bg-white divide-y divide-[#F2F0EB] shadow-[0_1px_4px_rgba(0,0,0,0.04)]"
               >
                 {group.map((p) => (
                   <div
@@ -1161,124 +1190,7 @@ export const MpHomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* 6. Our Brands — "See all >" & 3hreesixty navigates directly to 3hreesixty Immersion (`pre-order`) */}
-        <section className="px-4 space-y-3">
-          <ModuleTitle
-            title="Our Brands"
-            onSeeAll={() => navigate('pre-order')}
-          />
-
-          <div className="space-y-2.5">
-            {[
-              {
-                id: '3hreesixty',
-                name: '3hreesixty',
-                tagline: tc('Healthy Food & Lifestyle', isTc),
-                bgImg: MP_ASSETS.brand360Bg,
-                logoSvg: MP_ASSETS.brand360Logo,
-                deck: [
-                  { img: MP_ASSETS.brand360Prod, price: 688.0, productId: 'us-beef-blade' },
-                  { img: MP_ASSETS.qualitySalmon, price: 168.0, productId: 'atlantic-salmon' },
-                  { img: MP_ASSETS.qualityOrange, price: 78.0, productId: 'flash-orange' },
-                ],
-              },
-              {
-                id: 'olivers',
-                name: "OLIVER'S",
-                tagline: tc("This week's new arrivals", isTc),
-                bgImg: MP_ASSETS.brandOliversBg,
-                logoSvg: MP_ASSETS.brandOliversLogo,
-                deck: [
-                  { img: MP_ASSETS.brandOliversProd, price: 1288.0, productId: 'belena-shiraz' },
-                  { img: MP_ASSETS.preorderChampagne1, price: 730.0, productId: 'ruinart-rose-champagne' },
-                  { img: MP_ASSETS.qualityRose, price: 178.0, productId: 'whispering-angel-rose' },
-                ],
-              },
-            ].map((b, bIdx) => {
-              const activeIdx = (brandDeckTick + bIdx) % b.deck.length;
-              const frontCard = b.deck[activeIdx];
-              const midCard = b.deck[(activeIdx + 1) % b.deck.length];
-              const backCard = b.deck[(activeIdx + 2) % b.deck.length];
-              const is360 = b.id === '3hreesixty';
-
-              return (
-                <div
-                  key={b.name}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() =>
-                    is360 ? navigate('pre-order') : navigate('pdp', frontCard.productId)
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      if (is360) navigate('pre-order');
-                      else navigate('pdp', frontCard.productId);
-                    }
-                  }}
-                  className="relative h-[152px] overflow-hidden p-3.5 flex items-center justify-between gap-3 text-white cursor-pointer active:opacity-95"
-                >
-                  <img
-                    src={b.bgImg}
-                    alt={b.name}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/45" />
-
-                  <div className="relative z-10 flex-1 min-w-0">
-                    <img
-                      src={b.logoSvg}
-                      alt={b.name}
-                      className="h-[22px] w-auto object-contain brightness-0 invert"
-                    />
-                    <p className="text-[12px] text-white/90 mt-1.5">{b.tagline}</p>
-                    <span className="inline-flex items-center justify-center w-7 h-5 mt-3 border border-white/70">
-                      <BrandIcon name="arrow-right" size={12} color="#FFFFFF" />
-                    </span>
-                  </div>
-
-                  {/* 3-card stacked product carousel deck */}
-                  <div
-                    className="relative z-10 w-[124px] h-[132px] shrink-0"
-                    onClick={(e) => {
-                      if (!is360) {
-                        e.stopPropagation();
-                        setBrandDeckTick((prev) => prev + 1);
-                      }
-                    }}
-                  >
-                    <div className="absolute right-0 top-2 bottom-2 w-[108px] bg-white/80 shadow-xs overflow-hidden transition-all duration-700 ease-out">
-                      <img
-                        src={backCard.img}
-                        alt=""
-                        className="w-full h-[88px] object-cover opacity-55 transition-opacity duration-700"
-                      />
-                    </div>
-                    <div className="absolute right-[7px] top-1 bottom-1 w-[108px] bg-white/95 shadow-sm overflow-hidden transition-all duration-700 ease-out">
-                      <img
-                        src={midCard.img}
-                        alt=""
-                        className="w-full h-[94px] object-cover opacity-80 transition-opacity duration-700"
-                      />
-                    </div>
-                    <div
-                      key={`${b.name}-${activeIdx}`}
-                      className="mp-deck-enter relative w-[110px] h-full bg-white flex flex-col items-center justify-between shadow-md overflow-hidden pb-1.5"
-                    >
-                      <img
-                        src={frontCard.img}
-                        alt={b.name}
-                        className="w-full h-[102px] object-cover"
-                      />
-                      <PriceBlock price={frontCard.price} size="sm" />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 7. Today's deal — "See all >" & gap-[4px] <ModuleShelf /> */}
+        {/* 6. Today's deal — "See all >" & gap-[4px] <ModuleShelf /> */}
         <section className="space-y-3">
           <div className="px-4">
             <ModuleTitle
@@ -1299,7 +1211,7 @@ export const MpHomePage: React.FC = () => {
           </ModuleShelf>
         </section>
 
-        {/* 8. Featured Brands — "See all >" & gap-[4px] 2-product shelf */}
+        {/* 7. Featured Brands — "See all >" & gap-[4px] 2-product shelf */}
         <section className="space-y-2.5">
           <div className="px-4">
             <ModuleTitle
@@ -1346,6 +1258,8 @@ export const MpHomePage: React.FC = () => {
                         l
                       </text>
                     </svg>
+                  ) : brand.id === 'brand3' ? (
+                    <WoolworthsLogo className="h-[16px] w-auto" />
                   ) : (
                     <img
                       src={brand.logo}
@@ -1378,12 +1292,14 @@ export const MpHomePage: React.FC = () => {
               <div
                 className="absolute inset-y-0 right-0 w-[56px]"
                 style={{
-                  background: `linear-gradient(90deg, transparent 0%, ${activeBrand.bg} 100%)`,
+                  background: `linear-gradient(90deg, ${activeBrand.fadeStart} 0%, ${activeBrand.bg} 100%)`,
                 }}
               />
               <div className="absolute top-0 left-0 bg-white px-2.5 py-1.5 shadow-xs">
                 {activeBrand.id === 'benecol' ? (
                   <span className="text-[12px] font-extrabold text-[#007C7B]">Benecol</span>
+                ) : activeBrand.id === 'brand3' ? (
+                  <WoolworthsLogo className="h-[16px] w-auto" />
                 ) : (
                   <img
                     src={activeBrand.logo}
@@ -1404,6 +1320,112 @@ export const MpHomePage: React.FC = () => {
                 />
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* 8. Our Brands — positioned right above Feed Tabs & Waterfall; 3hreesixty -> pre-order, OLIVER'S -> olivers */}
+        <section className="px-4 space-y-3">
+          <ModuleTitle
+            title="Our Brands"
+            onSeeAll={() => navigate('pre-order')}
+          />
+
+          <div className="space-y-2.5">
+            {[
+              {
+                id: '3hreesixty',
+                name: '3hreesixty',
+                tagline: tc('Healthy Food & Lifestyle', isTc),
+                bgImg: MP_ASSETS.brand360Bg,
+                logoSvg: MP_ASSETS.brand360Logo,
+                deck: [
+                  { img: MP_ASSETS.brand360Prod, price: 688.0, productId: 'us-beef-blade' },
+                  { img: MP_ASSETS.qualitySalmon, price: 168.0, productId: 'atlantic-salmon' },
+                  { img: MP_ASSETS.qualityOrange, price: 78.0, productId: 'flash-orange' },
+                ],
+              },
+              {
+                id: 'olivers',
+                name: "OLIVER'S",
+                tagline: tc("This week's new arrivals", isTc),
+                bgImg: MP_ASSETS.brandOliversBg,
+                logoSvg: MP_ASSETS.brandOliversLogo,
+                deck: [
+                  { img: MP_ASSETS.brandOliversProd, price: 1288.0, productId: 'belena-shiraz' },
+                  { img: MP_ASSETS.preorderChampagne1, price: 730.0, productId: 'ruinart-rose-champagne' },
+                  { img: MP_ASSETS.qualityRose, price: 178.0, productId: 'whispering-angel-rose' },
+                ],
+              },
+            ].map((b, bIdx) => {
+              const activeIdx = (brandDeckTick + bIdx) % b.deck.length;
+              const frontCard = b.deck[activeIdx];
+              const midCard = b.deck[(activeIdx + 1) % b.deck.length];
+              const backCard = b.deck[(activeIdx + 2) % b.deck.length];
+              const is360 = b.id === '3hreesixty';
+
+              return (
+                <div
+                  key={b.name}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigate(is360 ? 'pre-order' : 'olivers')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      navigate(is360 ? 'pre-order' : 'olivers');
+                    }
+                  }}
+                  className="relative h-[152px] overflow-hidden p-3.5 flex items-center justify-between gap-3 text-white cursor-pointer active:opacity-95"
+                >
+                  <img
+                    src={b.bgImg}
+                    alt={b.name}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/45" />
+
+                  <div className="relative z-10 flex-1 min-w-0">
+                    <img
+                      src={b.logoSvg}
+                      alt={b.name}
+                      className="h-[22px] w-auto object-contain brightness-0 invert"
+                    />
+                    <p className="text-[12px] text-white/90 mt-1.5">{b.tagline}</p>
+                    <span className="inline-flex items-center justify-center w-7 h-5 mt-3 border border-white/70">
+                      <BrandIcon name="arrow-right" size={12} color="#FFFFFF" />
+                    </span>
+                  </div>
+
+                  {/* 3-card stacked product carousel deck */}
+                  <div className="relative z-10 w-[124px] h-[132px] shrink-0">
+                    <div className="absolute right-0 top-2 bottom-2 w-[108px] bg-white/80 shadow-xs overflow-hidden transition-all duration-700 ease-out">
+                      <img
+                        src={backCard.img}
+                        alt=""
+                        className="w-full h-[88px] object-cover opacity-55 transition-opacity duration-700"
+                      />
+                    </div>
+                    <div className="absolute right-[7px] top-1 bottom-1 w-[108px] bg-white/95 shadow-sm overflow-hidden transition-all duration-700 ease-out">
+                      <img
+                        src={midCard.img}
+                        alt=""
+                        className="w-full h-[94px] object-cover opacity-80 transition-opacity duration-700"
+                      />
+                    </div>
+                    <div
+                      key={`${b.name}-${activeIdx}`}
+                      className="mp-deck-enter relative w-[110px] h-full bg-white flex flex-col items-center justify-between shadow-md overflow-hidden pb-1.5"
+                    >
+                      <img
+                        src={frontCard.img}
+                        alt={b.name}
+                        className="w-full h-[102px] object-cover"
+                      />
+                      <PriceBlock price={frontCard.price} size="sm" />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 

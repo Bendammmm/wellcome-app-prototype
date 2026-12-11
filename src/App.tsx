@@ -23,6 +23,7 @@ import { RefundRequestPage } from './pages/Refund/RefundRequestPage';
 import { RefundSuccessPage } from './pages/Refund/RefundSuccessPage';
 import { FeedbackPage } from './pages/Feedback/FeedbackPage';
 import { PreOrderPage } from './pages/PreOrder/PreOrderPage';
+import { OliversPage } from './pages/PreOrder/OliversPage';
 import { FreshPreOrderPage } from './pages/PreOrder/FreshPreOrderPage';
 import { CollectionLandingPage } from './pages/Landing/CollectionLandingPage';
 import { CouponLandingPage } from './pages/Landing/CouponLandingPage';
@@ -100,6 +101,8 @@ function renderPage(page: RoutePage, isMp: boolean): React.ReactNode {
       return <FeedbackPage />;
     case 'pre-order':
       return <PreOrderPage />;
+    case 'olivers':
+      return <OliversPage />;
     case 'fresh-preorder':
       return <FreshPreOrderPage />;
     case 'collection':

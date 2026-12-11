@@ -281,4 +281,23 @@ export const COMMON_TC: Record<string, string> = {
   'Case Deal': '原箱優惠',
   'Hong Kong': '香港',
   Pantry: '糧油雜貨',
+
+  // Wave 21 Feedback, Case Deal, Oliver's & Bibigo TC strings
+  '500 yuu points': '500 yuu 積分',
+  '+500 yuu points credited!': '+500 yuu 積分已入帳！',
+  'Complete your order & product feedback to earn 500 yuu points!':
+    '完成訂單及貨品評價即可賺取 500 yuu 積分！',
+  'View Order Details': '查看訂單詳情',
+  "Hello, I'm Emily!": '你好，我是 Emily！',
+  "I'm your store manager. Was something not quite right? I'd love to hear from you.":
+    '我是你的分店經理。今次購物體驗是否有欠理想？我很樂意聆聽你的意見。',
+  'Share with me': '立即向我反映',
+  "Message sent to Store Manager Emily. We'll follow up shortly!":
+    '已轉達給分店經理 Emily，我們將盡快跟進！',
+  'CJ Bibigo Pork King Dumplings 390GM (Packaging may vary)':
+    'CJ Bibigo 韓式王餃子 豬肉味 390克（包裝隨機）',
+  'CJ Bibigo Chinese Cabbage Pork Dumplings 280GM':
+    'CJ Bibigo 韓式白菜豬肉餃子 280克',
+  'E-Receipt': '電子收據',
+  'E-invoice': '電子收據',
 };

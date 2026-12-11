@@ -9,6 +9,7 @@ import { useI18n } from '../../i18n';
 import { useAppStore } from '../../store/useAppStore';
 import type { OrderRecord } from '../../types';
 import { BuyAgainDrawer } from './BuyAgainDrawer';
+import { EReceiptLightbox } from './EReceiptLightbox';
 import { getOrdersWithOfflineFallback } from './orderDemoFallback';
 
 const STATUS_TABS = ['All', 'To Pay', 'To Ship', 'To Receive', 'To Review'] as const;
@@ -38,6 +39,7 @@ export const OrderListPage: React.FC = () => {
   }, [orderListInitialTab]);
   const [query, setQuery] = useState('');
   const [buyAgainOrder, setBuyAgainOrder] = useState<OrderRecord | null>(null);
+  const [receiptOrderId, setReceiptOrderId] = useState<string | null>(null);
 
   const orders = useMemo(
     () => getOrdersWithOfflineFallback(storeOrders),
@@ -279,11 +281,7 @@ export const OrderListPage: React.FC = () => {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      showToast(
-                        isTc
-                          ? `正在查看電子發票 #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
-                          : `Viewing E-invoice #${isMp ? order.id.replace(/^WE/, 'MP') : order.id}`
-                      );
+                      setReceiptOrderId(order.id);
                     }}
                     className={`h-[32px] px-[12px] ${smallBtnRadius} border border-[#D6D6D6] bg-card text-[12px] text-[#1A1A1A] font-semibold active:bg-subtle`}
                   >
@@ -387,6 +385,13 @@ export const OrderListPage: React.FC = () => {
         open={Boolean(buyAgainOrder)}
         order={buyAgainOrder}
         onClose={() => setBuyAgainOrder(null)}
+      />
+
+      {/* Fullscreen E-Receipt Lightbox */}
+      <EReceiptLightbox
+        open={Boolean(receiptOrderId)}
+        orderId={receiptOrderId ?? undefined}
+        onClose={() => setReceiptOrderId(null)}
       />
     </div>
   );

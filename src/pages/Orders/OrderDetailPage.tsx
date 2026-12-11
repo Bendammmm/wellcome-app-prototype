@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BottomSheetDrawer } from '../../components/shared/BottomSheetDrawer';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { ProductCard } from '../../components/shared/ProductCard';
 import {
@@ -14,6 +13,7 @@ import type { OrderRecord } from '../../types';
 import { CHECKOUT_ASSETS } from '../Checkout/checkoutAssets';
 import { INSTORE_ASSETS } from '../InStore/inStoreAssets';
 import { BuyAgainDrawer } from './BuyAgainDrawer';
+import { EReceiptLightbox } from './EReceiptLightbox';
 import { getOrdersWithOfflineFallback } from './orderDemoFallback';
 
 export interface TimelineMilestone {
@@ -1024,92 +1024,12 @@ export const OrderDetailPage: React.FC = () => {
         onClose={() => setBuyAgainOpen(false)}
       />
 
-      {/* E-invoice / Digital Receipt Preview Sheet */}
-      <BottomSheetDrawer
+      {/* Fullscreen E-Receipt Lightbox */}
+      <EReceiptLightbox
         open={einvoiceOpen}
+        orderId={order.id}
         onClose={() => setEinvoiceOpen(false)}
-        title={t('E-invoice')}
-        footer={
-          <button
-            type="button"
-            onClick={() => {
-              setEinvoiceOpen(false);
-              showToast(
-                isTc
-                  ? `已下載電子發票 #INV-${displayOrderId}`
-                  : `E-invoice #INV-${displayOrderId} saved`
-              );
-            }}
-            className="w-full h-[48px] rounded-btn bg-brand text-on-brand text-[16px] leading-[24px] font-bold active:opacity-90"
-          >
-            {t('Download E-invoice (PDF)')}
-          </button>
-        }
-      >
-        <div className="p-[16px] space-y-[12px] text-[12px]">
-          <div className="rounded-card border border-[var(--color-border-default)] bg-subtle p-[14px] space-y-[8px]">
-            <div className="flex items-center justify-between border-b border-dashed border-[#D6D6D6] pb-[8px]">
-              <div>
-                <p className="text-[14px] font-bold font-heading text-heading">
-                  {brandName}
-                </p>
-                <p className="text-[11px] text-[#666666]">{destinationLabel}</p>
-              </div>
-              <span className="px-[8px] py-[2px] rounded-xs-token bg-brand-50 text-brand text-[11px] font-semibold">
-                {t('Official E-invoice')}
-              </span>
-            </div>
-
-            <div className="space-y-[4px] text-[#666666]">
-              <div className="flex justify-between">
-                <span>{t('Invoice No.')}</span>
-                <span className="text-[#1A1A1A] font-medium tabular-nums">
-                  INV-{displayOrderId}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>{t('Order Time')}</span>
-                <span className="text-[#1A1A1A] tabular-nums">{order.createdAt}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>{t('Payment Method')}</span>
-                <span className="text-[#1A1A1A]">
-                  {t(order.paymentMethod ?? 'Octopus · yuu ID Linked')}
-                </span>
-              </div>
-              {isInStore && (
-                <div className="flex justify-between">
-                  <span>{t('POS Terminal')}</span>
-                  <span className="text-[#1A1A1A] tabular-nums">POS-04 · #8829</span>
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-dashed border-[#D6D6D6] pt-[8px] space-y-[6px]">
-              {order.lineItems.map((li) => (
-                <div
-                  key={li.key}
-                  className="flex items-start justify-between gap-[8px]"
-                >
-                  <span className="text-[#1A1A1A] flex-1 line-clamp-1">
-                    {t(li.name)} ×{li.qty}
-                  </span>
-                  <span className="text-[#1A1A1A] font-medium tabular-nums shrink-0">
-                    &#36;{(li.unitPrice * li.qty).toFixed(2)}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t border-dashed border-[#D6D6D6] pt-[8px] flex items-center justify-between text-[14px] font-bold text-[#1A1A1A]">
-              <span>{t('Total Paid')}</span>
-              <span className="font-price text-price tabular-nums">
-                &#36;{order.total.toFixed(2)}
-              </span>
-            </div>
-          </div>
-        </div>
-      </BottomSheetDrawer>
+      />
     </div>
   );
 };

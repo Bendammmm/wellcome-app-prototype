@@ -663,29 +663,27 @@ export const CartPage: React.FC = () => {
              ACTIVE CART EXPERIENCE (`cartItems.length > 0`)
              ================================================================ */
           <>
-            {/* Hang Seng Promo Notice Strip (MP Proposal: #28443C circle + #DDB97D gold icon + 16px horizontal padding) */}
-            <div
-              className={`flex items-center gap-[8px] ${
-                t.isMp
-                  ? 'px-[16px] py-[12px] rounded-none border-b border-[#EFECE6]'
-                  : 'p-[12px] rounded-lg-token border-2 border-white'
-              }`}
-              style={{
-                background:
-                  'linear-gradient(180deg, var(--color-brand-tint) 0%, #FFFFFF 100%)',
-              }}
-            >
-              <span className="w-[24px] h-[24px] rounded-full bg-brand flex items-center justify-center shrink-0">
-                <BrandIcon
-                  name="promo-outline"
-                  size={14}
-                  color={t.isMpOpt1 ? '#DDB97D' : '#FFFFFF'}
-                />
-              </span>
-              <p className="text-[12px] leading-[16px] text-[#3D3D3D] font-normal truncate">
-                {tc('Hang Seng enJoy Card Day, Spend over $600 get 8% off', isTc)}
-              </p>
-            </div>
+            {/* Hang Seng Promo Notice Strip (WE only — hidden on Market Place) */}
+            {!t.isMp && (
+              <div
+                className="flex items-center gap-[8px] p-[12px] rounded-lg-token border-2 border-white"
+                style={{
+                  background:
+                    'linear-gradient(180deg, var(--color-brand-tint) 0%, #FFFFFF 100%)',
+                }}
+              >
+                <span className="w-[24px] h-[24px] rounded-full bg-brand flex items-center justify-center shrink-0">
+                  <BrandIcon
+                    name="promo-outline"
+                    size={14}
+                    color="#FFFFFF"
+                  />
+                </span>
+                <p className="text-[12px] leading-[16px] text-[#3D3D3D] font-normal truncate">
+                  {tc('Hang Seng enJoy Card Day, Spend over $600 get 8% off', isTc)}
+                </p>
+              </div>
+            )}
             {/* Main Fulfillment Cart Section */}
             {mainItems.length > 0 && (
               <section ref={mainBasketRef}>
