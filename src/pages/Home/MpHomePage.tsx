@@ -13,6 +13,7 @@ import { BrandIcon } from '../../components/shared/BrandIcon';
 import { FilterPill } from '../../components/shared/FilterPill';
 import { HeroSnowfall } from '../../components/shared/HeroSnowfall';
 import { ModuleShelf, ModuleTitle } from '../../components/shared/Module';
+import { PickupProductsDrawer } from '../../components/shared/PickupProductsDrawer';
 import { PriceBlock } from '../../components/shared/PriceBlock';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductBadge } from '../../components/shared/ProductBadge';
@@ -76,6 +77,8 @@ const QUICK_CATEGORIES = [
 
 export const MpHomePage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
+  const openCollection = useAppStore((s) => s.openCollection);
+  const openOrderListTab = useAppStore((s) => s.openOrderListTab);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const selectedAddressId = useAppStore((s) => s.selectedAddressId);
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
@@ -87,6 +90,7 @@ export const MpHomePage: React.FC = () => {
 
   const [scrolled, setScrolled] = useState(false);
   const [heroSlide, setHeroSlide] = useState(0);
+  const [pickupDrawerMode, setPickupDrawerMode] = useState<'buy-again' | 'recently-viewed' | null>(null);
   const [heroPaused, setHeroPaused] = useState(false);
   const [catScrollRatio, setCatScrollRatio] = useState(0);
   const [qualityCat, setQualityCat] = useState<(typeof QUALITY_CATS)[number]>('All');
@@ -733,7 +737,7 @@ export const MpHomePage: React.FC = () => {
 
       {/* Main Content Floors */}
       <div className="pt-4 space-y-5">
-        {/* 3. Pick up where you left off (<BrandIcon name="arrow-right" />) */}
+        {/* 3. Pick up where you left off (<BrandIcon name="arrow-right" />) — whole card navigates, thumbnails non-clickable */}
         <section className="space-y-2.5">
           <div className="px-4">
             <ModuleTitle title="Pick up where you left off" />
@@ -773,34 +777,42 @@ export const MpHomePage: React.FC = () => {
                   { id: 'us-beef-blade', img: MP_ASSETS.preorderWagyu1 },
                 ],
               },
-            ].map((group) => (
-              <div
-                key={group.title}
-                className="w-[276px] shrink-0 bg-white p-2.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)]"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span
-                    className="text-[14px] leading-[20px] font-medium transition-colors"
-                    style={subTitleStyle}
-                  >
-                    {tc(group.title, t.isTc)}
-                  </span>
-                  <BrandIcon name="arrow-right" size={14} color="#666666" />
-                </div>
-                <div className="grid grid-cols-3 gap-[4px]">
-                  {group.items.map((item, idx) => (
-                    <button
-                      key={`${group.title}-${idx}`}
-                      type="button"
-                      onClick={() => navigate('pdp', item.id)}
-                      className="aspect-square bg-white overflow-hidden"
+            ].map((group) => {
+              const handleGroupClick = () => {
+                if (group.title === 'Buy it again') setPickupDrawerMode('buy-again');
+                else if (group.title === 'Recently Viewed') setPickupDrawerMode('recently-viewed');
+                else if (group.title === 'My lists') navigate('shopping-list');
+                else if (group.title === 'Not yet rated') openOrderListTab('To Review');
+              };
+              return (
+                <button
+                  key={group.title}
+                  type="button"
+                  onClick={handleGroupClick}
+                  className="w-[276px] shrink-0 bg-white p-2.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)] text-left active:opacity-90"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span
+                      className="text-[14px] leading-[20px] font-medium transition-colors"
+                      style={subTitleStyle}
                     >
-                      <img src={item.img} alt="" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
+                      {tc(group.title, t.isTc)}
+                    </span>
+                    <BrandIcon name="arrow-right" size={14} color="#666666" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-[4px] pointer-events-none">
+                    {group.items.map((item, idx) => (
+                      <div
+                        key={`${group.title}-${idx}`}
+                        className="aspect-square bg-white overflow-hidden"
+                      >
+                        <img src={item.img} alt="" className="w-full h-full object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -809,7 +821,7 @@ export const MpHomePage: React.FC = () => {
           <div className="px-4">
             <ModuleTitle
               title="Recommended for you"
-              onSeeAll={() => navigate('categories')}
+              onSeeAll={() => openCollection('recommended')}
             />
           </div>
 
@@ -993,7 +1005,7 @@ export const MpHomePage: React.FC = () => {
 
               <div className="relative z-10 p-4 flex flex-col gap-4">
                 <div
-                  onClick={() => navigate('pre-order')}
+                  onClick={() => navigate('fresh-preorder')}
                   className="h-[168px] flex flex-col justify-between cursor-pointer"
                 >
                   <div>
@@ -1074,7 +1086,7 @@ export const MpHomePage: React.FC = () => {
 
               <div className="relative z-10 p-4 flex flex-col gap-4">
                 <div
-                  onClick={() => navigate('pre-order')}
+                  onClick={() => navigate('fresh-preorder')}
                   className="h-[168px] flex flex-col justify-end space-y-2.5 cursor-pointer"
                 >
                   <h2
@@ -1271,7 +1283,7 @@ export const MpHomePage: React.FC = () => {
           <div className="px-4">
             <ModuleTitle
               title="Today's deal"
-              onSeeAll={() => navigate('smart-tips')}
+              onSeeAll={() => openCollection('todays-deal')}
             />
           </div>
 
@@ -1549,6 +1561,13 @@ export const MpHomePage: React.FC = () => {
           })()}
         </section>
       </div>
+
+      {/* Pick up where you left off Drawer (Buy it again / Recently Viewed) */}
+      <PickupProductsDrawer
+        open={pickupDrawerMode !== null}
+        mode={pickupDrawerMode ?? 'buy-again'}
+        onClose={() => setPickupDrawerMode(null)}
+      />
 
       {/* Fixed Bottom Shell */}
       <div className="app-fixed-bar bottom-0 z-30 shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">

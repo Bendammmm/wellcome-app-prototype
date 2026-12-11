@@ -23,6 +23,9 @@ import { RefundRequestPage } from './pages/Refund/RefundRequestPage';
 import { RefundSuccessPage } from './pages/Refund/RefundSuccessPage';
 import { FeedbackPage } from './pages/Feedback/FeedbackPage';
 import { PreOrderPage } from './pages/PreOrder/PreOrderPage';
+import { FreshPreOrderPage } from './pages/PreOrder/FreshPreOrderPage';
+import { CollectionLandingPage } from './pages/Landing/CollectionLandingPage';
+import { CouponLandingPage } from './pages/Landing/CouponLandingPage';
 import { RecipesListPage } from './pages/Recipes/RecipesListPage';
 import { RecipesDetailPage } from './pages/Recipes/RecipesDetailPage';
 import { UIKitPage } from './pages/UIKit/UIKitPage';
@@ -97,6 +100,12 @@ function renderPage(page: RoutePage, isMp: boolean): React.ReactNode {
       return <FeedbackPage />;
     case 'pre-order':
       return <PreOrderPage />;
+    case 'fresh-preorder':
+      return <FreshPreOrderPage />;
+    case 'collection':
+      return <CollectionLandingPage />;
+    case 'coupon-landing':
+      return <CouponLandingPage />;
     case 'recipes-list':
       return isMp ? <RecipesListPage /> : <SearchPage />;
     case 'recipes-detail':

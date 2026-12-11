@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { CurvedFolderTabs } from '../../components/shared/CurvedFolderTabs';
 import { ProductCard } from '../../components/shared/ProductCard';
@@ -28,9 +28,14 @@ export const OrderListPage: React.FC = () => {
   const openFeedbackForOrder = useAppStore((s) => s.openFeedbackForOrder);
   const showToast = useAppStore((s) => s.showToast);
   const storeOrders = useAppStore((s) => s.orders);
+  const orderListInitialTab = useAppStore((s) => s.orderListInitialTab);
 
   const [channel, setChannel] = useState<'online' | 'instore'>('online');
-  const [statusTab, setStatusTab] = useState<(typeof STATUS_TABS)[number]>('All');
+  const [statusTab, setStatusTab] = useState<(typeof STATUS_TABS)[number]>(orderListInitialTab);
+
+  useEffect(() => {
+    setStatusTab(orderListInitialTab);
+  }, [orderListInitialTab]);
   const [query, setQuery] = useState('');
   const [buyAgainOrder, setBuyAgainOrder] = useState<OrderRecord | null>(null);
 

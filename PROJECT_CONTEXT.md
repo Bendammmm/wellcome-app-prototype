@@ -1,7 +1,7 @@
 # Wellcome & Market Place App Prototype — Architecture & Maintenance Handbook (v3.0)
 
 > **Single Source of Truth for Every Future AI Conversation & Designer (Updated 2026-12-10):**
-> Read this file together with **[../docs/we-mp-design-system-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-design-system-spec.md)** and **[../docs/we-mp-icon-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-icon-spec.md)** before writing any code. All **29 pages**, both active brands (`Wellcome` & `Market Place` [`MP New` Filled]), both languages (`EN` & `HK TC`), the relational state engine, URL deep-linking, Director Dock, Split Compare Stage, and Hardened 5-Gate Visual QA workflow follow the exact contracts documented below.
+> Read this file together with **[../docs/we-mp-design-system-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-design-system-spec.md)** and **[../docs/we-mp-icon-spec.md](file:///Users/user/Documents/Antigravity/testDesignUpdate/docs/we-mp-icon-spec.md)** before writing any code. All **32 pages**, both active brands (`Wellcome` & `Market Place` [`MP New` Filled]), both languages (`EN` & `HK TC`), the relational state engine, URL deep-linking, Director Dock, Split Compare Stage, and Hardened 5-Gate Visual QA workflow follow the exact contracts documented below.
 
 ---
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. Complete 29-Page Architecture Map & Directory Index
+## 2. Complete 32-Page Architecture Map & Directory Index
 
 ### 2.1 Directory Structure
 
@@ -67,16 +67,19 @@ wellcome-app/
     └── pages/                       # 26 full-featured dual-brand bilingual pages (see table below)
 ```
 
-### 2.2 Full 29-Page Route Index (`RoutePage`)
+### 2.2 Full 32-Page Route Index (`RoutePage`)
 
 | Group | `RoutePage` ID | Component File | Key Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **Discovery & Search** | `home` | `pages/Home/HomePage.tsx` (WE) / `MpHomePage.tsx` (MP) | WE Winter Solstice v2 / MP Season to Savour v2 floors, 3hreesixty, Featured Brands, 4-slide waterfall |
+| **Discovery & Search** | `home` | `pages/Home/HomePage.tsx` (WE) / `MpHomePage.tsx` (MP) | WE 2-slide Winter Solstice v2 / MP Season to Savour v2 floors, Pick-up Drawer, 3hreesixty, Featured Brands, 4-slide waterfall |
 | | `categories` | `pages/Categories/CategoriesPage.tsx` | Top category strip (MP `#28443C` header + `#F7F5F0` strip), clean bold-only left rail, 2-type promo products |
 | | `search` | `pages/Search/SearchPage.tsx` | `SearchBar` (`activate`), search history, trending keywords, hot picks |
 | | `search-results` | `pages/Search/SearchResultsPage.tsx` | `SearchBar` (`filled` — no clear/scan/search button), sort tabs, quick filters, filter drawer |
 | | `pdp` | `pages/PDP/PdpPage.tsx` | Gallery, promo-bar anchor jump to `#pdp-offers`, read-only fulfillment drawer, coming-soon reviews toast |
-| | `pre-order` | `pages/PreOrder/PreOrderPage.tsx` | Fresh & seasonal pre-order catalog with dedicated cart section |
+| | `pre-order` | `pages/PreOrder/PreOrderPage.tsx` | 3hreesixty brand immersion & seasonal pre-order catalog |
+| | `fresh-preorder` | `pages/PreOrder/FreshPreOrderPage.tsx` | Fresh Pre-Order landing (3hreesixty layout with green-to-white header gradient & fresh pre-order catalog) |
+| | `collection` | `pages/Landing/CollectionLandingPage.tsx` | 2-column waterfall landing for 7 collections (`recommended`, `flash-deals`, `todays-deal`, `new`, `signature`, `buy-again`, `top-sales` with 5 `FilterPill`s) |
+| | `coupon-landing` | `pages/Landing/CouponLandingPage.tsx` | Horizontal notched coupon ticket header (styled after `PaymentSuccessPage`) + eligible products 2-column waterfall |
 | | `recipes-list` | `pages/Recipes/RecipesListPage.tsx` | **MP-only** curated culinary recipes hub (WE uses Rankings instead of Recipes) |
 | | `recipes-detail` | `pages/Recipes/RecipesDetailPage.tsx` | **MP-only** recipe step guide & one-tap ingredient bundle add-to-cart |
 | **Cart & Checkout** | `cart` | `pages/Cart/CartPage.tsx` | **Secondary page (no bottom TabBar)**, default empty state (`11332:32420`), multi-buy promo groups, 1:1 horizontal `Unavailable items` (`8938:225156`), 2-tab horizontal recommendations |

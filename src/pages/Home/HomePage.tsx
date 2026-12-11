@@ -17,6 +17,7 @@ import { DeliveryTickerButton } from '../../components/shared/DeliveryTickerButt
 import { FilterPill } from '../../components/shared/FilterPill';
 import { FlashDealsMarquee } from '../../components/shared/FlashDealsMarquee';
 import { Module, ModuleShelf, ModuleTitle } from '../../components/shared/Module';
+import { PickupProductsDrawer } from '../../components/shared/PickupProductsDrawer';
 import { ProductAddControl } from '../../components/shared/ProductAddControl';
 import { ProductCard } from '../../components/shared/ProductCard';
 import { ThresholdProgressBar } from '../../components/shared/ThresholdProgressBar';
@@ -241,9 +242,25 @@ const OFFER_DECKS: OfferDeckConfig[] = [
   },
 ];
 
+const WE_HERO_SLIDES = [
+  {
+    id: 'winter-solstice-1',
+    src: ASSETS.winterSolsticeHeader,
+    alt: 'Winter Solstice Sweet moments. Closer hearts.',
+  },
+  {
+    id: 'winter-solstice-2',
+    src: '/assets/figma/home-v2/winter-solstice-slide-2.png',
+    alt: 'Winter Solstice Festive Feast & Tangyuan Specials',
+  },
+] as const;
+
 export const HomePage: React.FC = () => {
   const navigate = useAppStore((s) => s.navigate);
   const openSmartTipsForPromo = useAppStore((s) => s.openSmartTipsForPromo);
+  const openCollection = useAppStore((s) => s.openCollection);
+  const openCouponLanding = useAppStore((s) => s.openCouponLanding);
+  const openOrderListTab = useAppStore((s) => s.openOrderListTab);
   const fulfillmentMode = useAppStore((s) => s.fulfillmentMode);
   const selectedAddressId = useAppStore((s) => s.selectedAddressId);
   const selectedStoreId = useAppStore((s) => s.selectedStoreId);
@@ -256,6 +273,9 @@ export const HomePage: React.FC = () => {
   const { isTc, t: i18n } = useI18n();
 
   const [scrolled, setScrolled] = useState(false);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [pickupDrawerMode, setPickupDrawerMode] = useState<'buy-again' | 'recently-viewed' | null>(null);
   const [topSalesCat, setTopSalesCat] = useState<TopSalesCat>('All');
   const [feedTab, setFeedTab] = useState<FeedTabId>('seasonal');
   const [feedPages, setFeedPages] = useState(2);
@@ -264,6 +284,7 @@ export const HomePage: React.FC = () => {
   const [tick3s, setTick3s] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const heroTrackRef = useRef<HTMLDivElement>(null);
   const posterTrackRef = useRef<HTMLDivElement>(null);
   const feedSentinelRef = useRef<HTMLDivElement>(null);
 
@@ -298,6 +319,27 @@ export const HomePage: React.FC = () => {
       scrollParent?.removeEventListener('scroll', onScroll);
     };
   }, []);
+
+  // Hero 2-slide auto-carousel (6s, matching MP Home)
+  useEffect(() => {
+    if (heroPaused) return;
+    const timer = window.setInterval(() => {
+      const next = (heroSlide + 1) % WE_HERO_SLIDES.length;
+      setHeroSlide(next);
+      const el = heroTrackRef.current;
+      if (el && el.clientWidth > 0) {
+        el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+      }
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [heroSlide, heroPaused]);
+
+  const handleHeroScroll = () => {
+    const el = heroTrackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    setHeroSlide(Math.min(WE_HERO_SLIDES.length - 1, Math.max(0, idx)));
+  };
 
   // 3-second rotation timer for Pre-Order/New/Signature & Offers carousels
   useEffect(() => {
@@ -578,22 +620,36 @@ export const HomePage: React.FC = () => {
         </header>
       )}
 
-      {/* Immersive Winter Solstice Header (291px, Figma 2329:171344) */}
-      <section className="relative w-full h-[291px] overflow-hidden rounded-b-[16px] bg-[#DEC4A7]">
-        <img
-          src={ASSETS.winterSolsticeHeader}
-          alt="Winter Solstice Sweet moments. Closer hearts."
-          className="absolute inset-0 w-full h-full object-cover object-bottom"
-        />
-        <button
-          type="button"
-          aria-label="Winter Solstice Specials"
-          onClick={() => navigate('smart-tips')}
-          className="absolute inset-x-0 bottom-0 h-[136px] z-10 cursor-pointer"
-        />
+      {/* Immersive Winter Solstice 2-Slide Hero Carousel (291px, Figma 2329:171344 & 11435:103877) */}
+      <section
+        className="relative w-full h-[291px] overflow-hidden rounded-b-[16px] bg-[#DEC4A7]"
+        onTouchStart={() => setHeroPaused(true)}
+        onTouchEnd={() => setHeroPaused(false)}
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+      >
+        <div
+          ref={heroTrackRef}
+          onScroll={handleHeroScroll}
+          className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+        >
+          {WE_HERO_SLIDES.map((slide) => (
+            <div
+              key={slide.id}
+              onClick={() => navigate('smart-tips')}
+              className="relative w-full h-full shrink-0 snap-center cursor-pointer"
+            >
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                className="w-full h-full object-cover object-bottom"
+              />
+            </div>
+          ))}
+        </div>
 
-        <div className="relative z-20 px-3 pt-[max(14px,env(safe-area-inset-top))] space-y-2">
-          <div className="flex items-start justify-between">
+        <div className="relative z-20 px-3 pt-[max(14px,env(safe-area-inset-top))] space-y-2 pointer-events-none">
+          <div className="flex items-start justify-between pointer-events-auto">
             <div className="space-y-1 min-w-0 flex-1 pr-2">
               <button
                 type="button"
@@ -648,7 +704,7 @@ export const HomePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('search')}
-            className="w-full h-[40px] bg-white rounded-[8px] pl-3 pr-1 flex items-center gap-2 shadow-sm"
+            className="w-full h-[40px] bg-white rounded-[8px] pl-3 pr-1 flex items-center gap-2 shadow-sm pointer-events-auto"
           >
             <BrandIcon name="search" size={16} color="#858585" />
             <span className="text-[14px] leading-[20px] text-[#858585]">{i18n('Coca-Cola')}</span>
@@ -662,38 +718,51 @@ export const HomePage: React.FC = () => {
             </span>
           </button>
         </div>
+
+        {/* Bottom-right 1/2 Capsule Indicator (matching MP Hero) */}
+        <span className="pointer-events-none absolute bottom-[10px] right-[12px] z-20 h-[20px] px-[8px] rounded-full bg-black/45 text-white text-[10px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
+          {heroSlide + 1}/{WE_HERO_SLIDES.length}
+        </span>
       </section>
 
       {/* Main Content Floors — Wave 8 Tokens: 8px inset (377px width) & 8px section gap */}
       <div className="px-page-inset pt-[8px] space-y-[8px]">
-        {/* 1. Pick up where you left off — 4 modules (Figma 6634:49944) */}
+        {/* 1. Pick up where you left off — 4 modules (Figma 6634:49944); whole card navigates, thumbnails non-clickable */}
         <Module title="Pick up where you left off" noInset>
           <div className="flex gap-[8px] overflow-x-auto no-scrollbar">
-            {pickupGroups.map((group) => (
-              <div
-                key={group.title}
-                className="w-[268px] shrink-0 bg-[#F7F7F7] rounded-[8px] p-[8px]"
-              >
-                <div className="flex items-center justify-between mb-2 px-0.5">
-                  <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">
-                    {i18n(group.title)}
-                  </span>
-                  <BrandIcon name="chevron-right" size={14} color="#666666" />
-                </div>
-                <div className="grid grid-cols-3 gap-[4px]">
-                  {group.items.map((item, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => navigate('pdp', item.id)}
-                      className="w-[80px] h-[80px] bg-white rounded-[6px] p-1.5 flex items-center justify-center active:opacity-85"
-                    >
-                      <img src={item.img} alt="" className="w-full h-full object-contain" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
+            {pickupGroups.map((group) => {
+              const handleGroupClick = () => {
+                if (group.title === 'Buy it again') setPickupDrawerMode('buy-again');
+                else if (group.title === 'Recently Viewed') setPickupDrawerMode('recently-viewed');
+                else if (group.title === 'My lists') navigate('shopping-list');
+                else if (group.title === 'Not yet rated') openOrderListTab('To Review');
+              };
+              return (
+                <button
+                  key={group.title}
+                  type="button"
+                  onClick={handleGroupClick}
+                  className="w-[268px] shrink-0 bg-[#F7F7F7] rounded-[8px] p-[8px] text-left active:opacity-90"
+                >
+                  <div className="flex items-center justify-between mb-2 px-0.5">
+                    <span className="text-[14px] leading-[20px] font-normal text-[#1A1A1A]">
+                      {i18n(group.title)}
+                    </span>
+                    <BrandIcon name="chevron-right" size={14} color="#666666" />
+                  </div>
+                  <div className="grid grid-cols-3 gap-[4px] pointer-events-none">
+                    {group.items.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="w-[80px] h-[80px] bg-white rounded-[6px] p-1.5 flex items-center justify-center"
+                      >
+                        <img src={item.img} alt="" className="w-full h-full object-contain" />
+                      </div>
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </Module>
 
@@ -723,7 +792,7 @@ export const HomePage: React.FC = () => {
         {/* 3. Recommended for you — Horizontal Product Shelf (Figma 11354:157688) */}
         <Module
           title="Recommended for you"
-          onSeeAll={() => navigate('categories')}
+          onSeeAll={() => openCollection('recommended')}
           shelf
           noInset
         >
@@ -748,7 +817,7 @@ export const HomePage: React.FC = () => {
           <div className="flex items-center justify-between mb-2 px-0.5">
             <button
               type="button"
-              onClick={() => navigate('smart-tips')}
+              onClick={() => openCollection('flash-deals')}
               className="inline-flex items-center gap-1 text-[16px] leading-[22px] font-bold text-black"
             >
               <span aria-hidden="true">🔥</span>
@@ -770,9 +839,9 @@ export const HomePage: React.FC = () => {
           <div
             role="button"
             tabIndex={0}
-            onClick={() => navigate('pre-order')}
+            onClick={() => navigate('fresh-preorder')}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') navigate('pre-order');
+              if (e.key === 'Enter' || e.key === ' ') navigate('fresh-preorder');
             }}
             className="flex-[2] min-w-0 rounded-[12px] flex flex-col overflow-hidden cursor-pointer active:opacity-95"
             style={{
@@ -782,7 +851,7 @@ export const HomePage: React.FC = () => {
             <div className="h-[38px] px-[8px] flex items-center">
               <span className="text-[14px] font-bold text-black">{i18n('Pre-Order')}</span>
             </div>
-            <div className="grid grid-cols-2 gap-[4px] px-[4px] pb-[4px] flex-1">
+            <div className="grid grid-cols-2 gap-[4px] px-[4px] pb-[4px] flex-1 pointer-events-none">
               <div className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center overflow-hidden">
                 <div className="relative w-full aspect-square p-1 overflow-hidden">
                   {tick3s > 0 && (
@@ -845,9 +914,15 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* New */}
+          {/* New — whole card opens New waterfall landing */}
           <div
-            className="flex-1 min-w-0 rounded-[12px] flex flex-col overflow-hidden"
+            role="button"
+            tabIndex={0}
+            onClick={() => openCollection('new')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') openCollection('new');
+            }}
+            className="flex-1 min-w-0 rounded-[12px] flex flex-col overflow-hidden cursor-pointer active:opacity-95"
             style={{
               background: 'linear-gradient(180deg, #FFAE49 0%, #FFE2BD 55%, #FFFFFF 100%)',
             }}
@@ -855,12 +930,8 @@ export const HomePage: React.FC = () => {
             <div className="h-[38px] px-[8px] flex items-center">
               <span className="text-[14px] font-bold text-black">{i18n('New')}</span>
             </div>
-            <div className="px-[4px] pb-[4px] flex-1 flex">
-              <button
-                type="button"
-                onClick={() => navigate('pdp', newItem.id)}
-                className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center w-full overflow-hidden"
-              >
+            <div className="px-[4px] pb-[4px] flex-1 flex pointer-events-none">
+              <div className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center w-full overflow-hidden">
                 <div className="relative w-full aspect-square p-1 overflow-hidden">
                   {tick3s > 0 && (
                     <div
@@ -887,13 +958,19 @@ export const HomePage: React.FC = () => {
                   <span className="text-[14px]">&#36;{newItem.priceInt}</span>
                   <span className="text-[10px]">{newItem.priceDec}</span>
                 </div>
-              </button>
+              </div>
             </div>
           </div>
 
-          {/* Signature */}
+          {/* Signature — whole card opens Signature waterfall landing */}
           <div
-            className="flex-1 min-w-0 rounded-[12px] flex flex-col overflow-hidden"
+            role="button"
+            tabIndex={0}
+            onClick={() => openCollection('signature')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') openCollection('signature');
+            }}
+            className="flex-1 min-w-0 rounded-[12px] flex flex-col overflow-hidden cursor-pointer active:opacity-95"
             style={{
               background: 'linear-gradient(180deg, #FF8A71 0%, #FFD5CC 55%, #FFFFFF 100%)',
             }}
@@ -901,12 +978,8 @@ export const HomePage: React.FC = () => {
             <div className="h-[38px] px-[8px] flex items-center">
               <span className="text-[14px] font-bold text-black">{i18n('Signature')}</span>
             </div>
-            <div className="px-[4px] pb-[4px] flex-1 flex">
-              <button
-                type="button"
-                onClick={() => navigate('pdp', sigItem.id)}
-                className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center w-full overflow-hidden"
-              >
+            <div className="px-[4px] pb-[4px] flex-1 flex pointer-events-none">
+              <div className="bg-white rounded-[8px] pb-[4px] flex flex-col items-center w-full overflow-hidden">
                 <div className="relative w-full aspect-square p-1 overflow-hidden">
                   {tick3s > 0 && (
                     <div
@@ -933,7 +1006,7 @@ export const HomePage: React.FC = () => {
                   <span className="text-[14px]">&#36;{sigItem.priceInt}</span>
                   <span className="text-[10px]">{sigItem.priceDec}</span>
                 </div>
-              </button>
+              </div>
             </div>
           </div>
         </section>
@@ -941,7 +1014,7 @@ export const HomePage: React.FC = () => {
         {/* 4.5. Buy Again — Horizontal 3-Card Floor between Entrance & Top Sales (Figma 2329:171344) */}
         <Module
           title="Buy Again"
-          onSeeAll={() => navigate('order-list')}
+          onSeeAll={() => openCollection('buy-again')}
           shelf
           noInset
         >
@@ -958,7 +1031,7 @@ export const HomePage: React.FC = () => {
         {/* 5. Top Sales — 5 <FilterPill /> options & gap-[4px] <ModuleShelf /> */}
         <Module
           title="Top Sales"
-          onSeeAll={() => navigate('smart-tips')}
+          onSeeAll={() => openCollection('top-sales')}
           noInset
         >
           <div className="flex gap-[8px] overflow-x-auto no-scrollbar">
@@ -1061,7 +1134,7 @@ export const HomePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        if (cp.claimed) navigate('cart');
+                        if (cp.claimed) openCouponLanding(cp.id);
                         else claimCoupon(cp.id);
                       }}
                       className={`w-full h-[32px] rounded-[4px] text-[12px] leading-[16px] font-semibold transition-colors ${
@@ -1352,6 +1425,13 @@ export const HomePage: React.FC = () => {
           })()}
         </section>
       </div>
+
+      {/* Pick up where you left off Drawer (Buy it again / Recently Viewed) */}
+      <PickupProductsDrawer
+        open={pickupDrawerMode !== null}
+        mode={pickupDrawerMode ?? 'buy-again'}
+        onClose={() => setPickupDrawerMode(null)}
+      />
 
       {/* Fixed Bottom Shell */}
       <div className="app-fixed-bar bottom-0 z-30 shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">
