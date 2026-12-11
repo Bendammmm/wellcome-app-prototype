@@ -18,11 +18,11 @@ export interface CouponTicketCardProps {
 
 /**
  * 1:1 Figma `Wellcome Component library -> ▤ Coupon & Voucher -> Coupon (1421:33593)`:
- * - Top Content: 106px Left `Discount` box + `flex-1 -ml-[1px]` `Right Content` box
+ * - Top Content: 106px Left `Discount` box (`padding: 8px 16px, gap: 4px`) + `flex-1 -ml-[1px]` `Right Content` box
  *   (WE `8px` radius creates natural ticket seam notches; MP `0px` sharp corners).
- * - Bottom `_Description`: tucked `-mt-[8px] pt-[16px]` beneath Top Content with
- *   collapsible T&C details and optional `#F7F7F7` `Unusable:` reason bar (`1421:33376`).
- * - Top-right clipped `EXPIRED` watermark stamp on `mode === 'expired'` (`1421:33613`).
+ * - Bottom `_Description`: tucked `-mt-[8px] pt-[16px]` beneath Top Content with vertically centered
+ *   `16x16` `chevron-down-circle` (`EL-b295475a`), collapsible T&C details, and `#F7F7F7` `Unusable:` reason bar (`1421:33376`).
+ * - Top-right clipped `EXPIRED` watermark stamp on `mode === 'expired'` (`EL-220716de`: `w=84, h=76, items-end, opacity=0.3` clipping `113.5x113.5` `Coupon Badge` `1908:549`).
  */
 export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
   coupon,
@@ -38,7 +38,8 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
 
   const isGrey = status === 'unusable' || status === 'expired';
   const isInteractiveSelect = mode === 'select' && status !== 'unusable';
-  const channels = coupon.channels && coupon.channels.length > 0 ? coupon.channels : ['online'];
+  const channels =
+    coupon.channels && coupon.channels.length > 0 ? coupon.channels : ['online'];
   const isInstoreOnly = channels.length === 1 && channels[0] === 'instore';
 
   const priceColor = isGrey ? '#A8A8A8' : 'var(--color-price-current)';
@@ -87,15 +88,15 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
           isInteractiveSelect ? 'cursor-pointer active:opacity-95' : ''
         }`}
       >
-        {/* Left Stub: Discount Amount & Minimum Spend */}
+        {/* Left Stub: Discount Amount & Minimum Spend (`EL-b903a563`: w=106, padding=8px 16px, gap=4px) */}
         <div
-          className={`w-[106px] shrink-0 px-[12px] py-[8px] flex flex-col items-center justify-center gap-[4px] bg-card border border-[#E0E0E0] ${stubRadius}`}
+          className={`w-[106px] shrink-0 px-[16px] py-[8px] flex flex-col items-center justify-center gap-[4px] bg-card border border-[#E0E0E0] ${stubRadius}`}
         >
           <div
             className="flex items-baseline justify-center font-price tabular-nums"
             style={{ color: priceColor }}
           >
-            <span className="text-[16px] leading-[20px] font-bold -translate-y-[3px] mr-[1px]">
+            <span className="text-[16px] leading-[20px] font-bold -translate-y-[3px]">
               &#36;
             </span>
             <span className="text-[28px] leading-[36px] font-bold">
@@ -110,10 +111,10 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
           </span>
         </div>
 
-        {/* Right Stub: Remaining Days, Title, Validity, Channels, Combined Pill, Action/Checkbox */}
+        {/* Right Stub: Remaining Days, Title, Validity, Channels, Combined Pill, Action/Checkbox (`EL-c5a5494c` / `EL-6a592ceb`) */}
         <div
           className={`flex-1 min-w-0 -ml-[1px] p-[12px] flex flex-col gap-[4px] bg-card border border-[#E0E0E0] ${stubRadius} ${
-            mode === 'expired' ? 'justify-end pt-[16px]' : ''
+            mode === 'expired' ? 'justify-end' : ''
           }`}
         >
           {mode !== 'expired' && coupon.daysLeft !== undefined && (
@@ -124,7 +125,7 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
             </div>
           )}
 
-          <div className="flex items-center gap-[8px]">
+          <div className="flex items-center gap-[4px]">
             <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
               <h3
                 className="text-[14px] leading-[20px] font-bold truncate"
@@ -140,13 +141,10 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
                 {validText}
               </p>
 
-              {/* Channel Eligibility Ticks (Online / In-store) */}
+              {/* Channel Eligibility Ticks (`EL-235879b0`: row gap=8px; item `layout_0c6427dc` row gap=0px) */}
               <div className="flex items-center gap-[8px] flex-wrap">
                 {channels.map((ch) => (
-                  <span
-                    key={ch}
-                    className="inline-flex items-center gap-[2px]"
-                  >
+                  <span key={ch} className="inline-flex items-center">
                     <BrandIcon
                       name="check"
                       size={16}
@@ -168,10 +166,10 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
                 ))}
               </div>
 
-              {/* Stackable Coupon Pill (`_Tag combined` 1421:33588) */}
+              {/* Stackable Coupon Pill (`_Tag combined` 1421:33588: padding 2px 8px, 1px #E0E0E0, 999px) */}
               {coupon.combinable && (
                 <span
-                  className="mt-[2px] self-start inline-flex items-center px-[8px] py-[2px] rounded-full border border-[#E0E0E0] text-[10px] leading-[14px] font-normal"
+                  className="self-start inline-flex items-center px-[8px] py-[2px] rounded-full border border-[#E0E0E0] text-[10px] leading-[14px] font-normal"
                   style={{
                     color: isGrey ? '#A8A8A8' : 'var(--color-brand-primary)',
                   }}
@@ -211,9 +209,9 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
             )}
           </div>
 
-          {/* Bottom-Right Primary XS Solid `Use` Button (`Coupon-My account` 11413:176366) */}
+          {/* Bottom-Right Primary XS Solid `Use` Button (`Coupon-My account` 11413:176366: 88x24) */}
           {mode === 'account' && (
-            <div className="flex justify-end pt-[2px]">
+            <div className="flex justify-end">
               <button
                 type="button"
                 onClick={(e) => {
@@ -235,15 +233,17 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
         </div>
       </div>
 
-      {/* Bottom `_Description` Collapsible Strip tucked -8px beneath Top Content */}
+      {/* Bottom `_Description` Collapsible Strip tucked -8px beneath Top Content (`11412:172766` / `11412:172767`) */}
       <div
-        className={`relative z-0 -mt-[8px] pt-[16px] bg-card border border-[#E0E0E0] ${descBottomRadius}`}
+        className={`relative z-0 -mt-[8px] pt-[16px] bg-card border border-[#E0E0E0] overflow-hidden ${descBottomRadius}`}
       >
         <button
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
-          className="w-full px-[12px] pb-[8px] flex items-start justify-between gap-[8px] text-left active:opacity-80"
+          className={`w-full px-[12px] pb-[8px] flex justify-between gap-[8px] text-left active:opacity-80 ${
+            expanded ? 'items-start' : 'items-center'
+          }`}
         >
           <div
             className="flex-1 min-w-0 text-[12px] leading-[16px]"
@@ -265,7 +265,7 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
-            className="w-[16px] h-[16px] shrink-0 mt-[1px]"
+            className={`w-[16px] h-[16px] shrink-0 ${expanded ? 'mt-[1px]' : ''}`}
           >
             <circle
               cx="8"
@@ -294,10 +294,10 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
           </svg>
         </button>
 
-        {/* Unusable Reason Sub-Bar (`1421:33376`) */}
+        {/* Unusable Reason Sub-Bar (`1421:33376`: #F7F7F7 fill, padding 8px 12px, gap 2px, no top stroke) */}
         {mode === 'select' && status === 'unusable' && unusableReason && (
           <div
-            className={`px-[12px] py-[8px] bg-[#F7F7F7] border-t border-[#E0E0E0] flex items-center gap-[4px] ${unusableBottomRadius}`}
+            className={`px-[12px] py-[8px] bg-[#F7F7F7] flex items-center gap-[2px] ${unusableBottomRadius}`}
           >
             <BrandIcon
               name="info"
@@ -305,8 +305,8 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
               color="#666666"
               className="shrink-0"
             />
-            <p className="flex-1 min-w-0 text-[10px] leading-[14px] text-[#666666] truncate">
-              <span className="text-[#CC2B1E] font-medium">
+            <p className="flex-1 min-w-0 text-[10px] leading-[14px] font-normal text-[#666666] truncate">
+              <span className="text-[#CC2B1E]">
                 {isTc ? '不可用：' : 'Unusable:'}
               </span>{' '}
               {unusableReason}
@@ -315,57 +315,59 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
         )}
       </div>
 
-      {/* Top-Right Clipped `EXPIRED` Watermark Stamp (`1421:33613`) */}
+      {/* Top-Right Clipped `EXPIRED` Watermark Stamp (`EL-220716de`: right=1px, top=0, w=84, h=76, items-end, opacity=0.3 clipping 113.5x113.5 badge) */}
       {mode === 'expired' && (
         <div
           aria-hidden="true"
-          className="absolute right-[1px] top-[1px] w-[84px] h-[76px] overflow-hidden pointer-events-none z-20 opacity-30"
+          className={`absolute right-[1px] top-0 w-[84px] h-[76px] flex items-end overflow-hidden pointer-events-none z-20 opacity-30 ${
+            t.isMp ? 'rounded-none' : 'rounded-tr-[8px]'
+          }`}
         >
           <svg
-            width="104"
-            height="104"
-            viewBox="0 0 104 104"
+            width="113.5"
+            height="113.5"
+            viewBox="0 0 114 114"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="-mt-[10px] ml-[4px] -rotate-[18deg]"
+            className="w-[113.5px] h-[113.5px] shrink-0 -rotate-[18deg]"
           >
             <circle
-              cx="52"
-              cy="52"
-              r="45"
+              cx="57"
+              cy="57"
+              r="50"
               stroke="#858585"
               strokeWidth="3"
             />
             <circle
-              cx="52"
-              cy="52"
-              r="38"
+              cx="57"
+              cy="57"
+              r="42.5"
               stroke="#858585"
               strokeWidth="1.4"
               strokeDasharray="3.5 2.5"
             />
             <line
               x1="16"
-              y1="40"
-              x2="88"
-              y2="40"
+              y1="44"
+              x2="98"
+              y2="44"
               stroke="#858585"
               strokeWidth="1.4"
             />
             <line
               x1="16"
-              y1="64"
-              x2="88"
-              y2="64"
+              y1="70"
+              x2="98"
+              y2="70"
               stroke="#858585"
               strokeWidth="1.4"
             />
             <text
-              x="52"
-              y="56"
+              x="57"
+              y="61.5"
               textAnchor="middle"
               fill="#858585"
-              fontSize="13"
+              fontSize="13.5"
               fontWeight="800"
               letterSpacing="1.6"
               fontFamily="'Noto Sans', sans-serif"

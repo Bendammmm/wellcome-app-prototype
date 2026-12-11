@@ -237,12 +237,8 @@ export const CouponPage: React.FC<CouponPageProps> = ({ mode }) => {
       className="min-h-dvh pb-[36px]"
       style={{ backgroundColor: t.canvasBg }}
     >
-      {/* M1: Sticky White NavigationBar (`11163:81242` / `11163:81236`) */}
-      <header
-        className={`sticky top-0 z-30 bg-card pt-[env(safe-area-inset-top)] ${
-          mode === 'expired' ? 'border-b border-subtle' : ''
-        }`}
-      >
+      {/* M1: Sticky White NavigationBar (`11163:81242` / `11163:81236` — pure white surface, no bottom border) */}
+      <header className="sticky top-0 z-30 bg-card pt-[env(safe-area-inset-top)]">
         <div className="relative h-[48px] px-[12px] flex items-center justify-between">
           <button
             type="button"
