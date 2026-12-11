@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { PRODUCTS, SEARCH_ASSETS } from '../../data/catalog';
+import { ASSETS, PRODUCTS, SEARCH_ASSETS } from '../../data/catalog';
 import { getTotalCartCount, useAppStore } from '../../store/useAppStore';
 import { BrandIcon } from '../../components/shared/BrandIcon';
 import { CartCountBadge } from '../../components/shared/CartCountBadge';
@@ -13,7 +13,15 @@ import type { Product } from '../../types';
 
 type SortMode = 'relevance' | 'sales' | 'price_asc' | 'price_desc';
 
-const QUICK_FILTERS = [
+interface QuickFilterItem {
+  id: string;
+  label: string;
+  image: string;
+  imgClass: string;
+  match?: (product: Product) => boolean;
+}
+
+const QUICK_FILTERS_MILK: QuickFilterItem[] = [
   {
     id: 'Organic',
     label: 'Organic',
@@ -47,6 +55,163 @@ const QUICK_FILTERS = [
     imgClass: 'w-full h-full object-cover',
   },
 ];
+
+const QUICK_FILTERS_WINE: QuickFilterItem[] = [
+  {
+    id: 'Red wine',
+    label: 'Red wine',
+    image: ASSETS.wineBottleClean,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) =>
+      /red wine|shiraz|cabernet/i.test(
+        `${p.name} ${(p.specs?.brandCategories ?? []).join(' ')} ${(p.searchTags ?? []).join(' ')}`
+      ),
+  },
+  {
+    id: 'Champagne',
+    label: 'Champagne',
+    image: '/assets/figma/mp/preorder-champagne-1.png',
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) =>
+      /champagne|sparkling|blanc de blancs/i.test(
+        `${p.name} ${(p.specs?.brandCategories ?? []).join(' ')} ${(p.searchTags ?? []).join(' ')}`
+      ),
+  },
+  {
+    id: 'Whisky',
+    label: 'Whisky',
+    image: '/assets/figma/mp-v2/prod-aultmore-12yo.png',
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) =>
+      /whisky|single malt|islay|speyside/i.test(
+        `${p.name} ${(p.specs?.brandCategories ?? []).join(' ')} ${(p.searchTags ?? []).join(' ')}`
+      ),
+  },
+  {
+    id: 'Sake',
+    label: 'Sake',
+    image: '/assets/figma/mp-v2/prod-ryusei-sake.png',
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) =>
+      /sake|junmai/i.test(
+        `${p.name} ${(p.specs?.brandCategories ?? []).join(' ')} ${(p.searchTags ?? []).join(' ')}`
+      ),
+  },
+  {
+    id: 'White wine',
+    label: 'White wine',
+    image: '/assets/figma/mp/quality-rose.png',
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) =>
+      /white wine|rosé|rose|chardonnay/i.test(
+        `${p.name} ${(p.specs?.brandCategories ?? []).join(' ')} ${(p.searchTags ?? []).join(' ')}`
+      ),
+  },
+];
+
+const QUICK_FILTERS_NOODLES: QuickFilterItem[] = [
+  {
+    id: 'Instant Noodles',
+    label: 'Instant Noodles',
+    image: ASSETS.nissinBowl,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) =>
+      /noodle|nissin/i.test(
+        `${p.name} ${(p.specs?.brandCategories ?? []).join(' ')} ${(p.searchTags ?? []).join(' ')}`
+      ),
+  },
+  {
+    id: 'Bowl Noodle',
+    label: 'Bowl Noodle',
+    image: ASSETS.nissinBowl,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => /bowl/i.test(p.name),
+  },
+  {
+    id: 'Case Deal',
+    label: 'Case Deal',
+    image: ASSETS.nissinPack,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) =>
+      /case/i.test(`${p.name} ${(p.specs?.brandCategories ?? []).join(' ')}`),
+  },
+  {
+    id: 'Hong Kong',
+    label: 'Hong Kong',
+    image: ASSETS.nissinBowl,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => p.specs?.origin?.toLowerCase() === 'hong kong',
+  },
+  {
+    id: 'Pantry',
+    label: 'Pantry',
+    image: '/assets/figma/home-v2/prod-golden-elephant-rice.png',
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => p.category === 'Noodles & Pantry',
+  },
+];
+
+const QUICK_FILTERS_GENERAL: QuickFilterItem[] = [
+  {
+    id: 'Meat & Seafood',
+    label: 'Meat & Seafood',
+    image: SEARCH_ASSETS.meatRibeye200g,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => p.category === 'Meat & Seafood',
+  },
+  {
+    id: 'Fruit & Vegetable',
+    label: 'Fruit & Vegetable',
+    image: ASSETS.kiwi,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => p.category === 'Fruit & Vegetable',
+  },
+  {
+    id: 'Snacks & Dairy',
+    label: 'Snacks & Dairy',
+    image: SEARCH_ASSETS.milkMeadowsFull,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => p.category === 'Snacks & Dairy',
+  },
+  {
+    id: 'Wine & Spirits',
+    label: 'Wine & Spirits',
+    image: ASSETS.wineBottleClean,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => p.category === 'Wine & Spirits',
+  },
+  {
+    id: 'Noodles & Pantry',
+    label: 'Noodles & Pantry',
+    image: ASSETS.nissinBowl,
+    imgClass: 'w-full h-full object-contain p-[6px]',
+    match: (p) => p.category === 'Noodles & Pantry',
+  },
+];
+
+const QUERY_SYNONYMS: Record<string, string[]> = {
+  酒: ['wine', 'spirits', 'shiraz', 'cabernet', 'champagne', 'whisky', 'sake', '酒'],
+  酒类: ['wine', 'spirits', 'shiraz', 'cabernet', 'champagne', 'whisky', 'sake', '酒'],
+  酒類: ['wine', 'spirits', 'shiraz', 'cabernet', 'champagne', 'whisky', 'sake', '酒'],
+  红酒: ['wine', 'red wine', 'shiraz', 'cabernet'],
+  紅酒: ['wine', 'red wine', 'shiraz', 'cabernet'],
+  wine: ['wine', 'spirits', 'shiraz', 'cabernet', 'champagne', 'whisky', 'sake'],
+  面条: ['noodle', 'noodles', 'nissin', '麵'],
+  麵條: ['noodle', 'noodles', 'nissin', '麵'],
+  面: ['noodle', 'noodles', 'nissin', '麵'],
+  麵: ['noodle', 'noodles', 'nissin', '麵'],
+  粉麵快食: ['noodle', 'noodles', 'nissin', '麵'],
+  noodles: ['noodle', 'noodles', 'nissin'],
+  noodle: ['noodle', 'noodles', 'nissin'],
+  牛奶: ['milk', '鲜奶', '鮮奶', '牛奶', '豆漿', '豆乳'],
+  鲜奶: ['milk', 'fresh milk', '鮮奶'],
+  鮮奶: ['milk', 'fresh milk', '鮮奶'],
+  milk: ['milk', 'dairy', 'soya milk'],
+  牛肉: ['beef', 'ribeye', 'wagyu', 'steak'],
+  水果: ['fruit', 'apple', 'kiwi', 'cherry', 'grape', 'strawberry', 'blueberry'],
+  奇异果: ['kiwi', 'kiwifruit'],
+  奇異果: ['kiwi', 'kiwifruit'],
+};
 
 const RELATED_SEARCHES_MILK = [
   { term: 'Milk powder', boldPart: 'Milk', rest: ' powder', boldFirst: true },
@@ -89,6 +254,10 @@ function matchProductByQuery(product: Product, rawQuery: string): boolean {
     .toLowerCase();
 
   if (haystacks.includes(q)) return true;
+  const expandedTerms = QUERY_SYNONYMS[q];
+  if (expandedTerms && expandedTerms.some((syn) => haystacks.includes(syn))) {
+    return true;
+  }
   const tokens = q.split(/\s+/).filter((tok) => tok.length >= 3);
   if (tokens.length > 1) {
     return tokens.some((tok) => haystacks.includes(tok));
@@ -165,11 +334,40 @@ export const SearchResultsPage: React.FC = () => {
     });
   };
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const isMilkContext =
+    normalizedQuery.includes('milk') || normalizedQuery.includes('奶');
+  const isWineContext =
+    normalizedQuery.includes('wine') ||
+    normalizedQuery.includes('酒') ||
+    normalizedQuery.includes('whisky') ||
+    normalizedQuery.includes('champagne') ||
+    normalizedQuery.includes('sake');
+  const isNoodlesContext =
+    normalizedQuery.includes('noodle') ||
+    normalizedQuery.includes('面') ||
+    normalizedQuery.includes('麵');
+
+  const quickFilters = useMemo<QuickFilterItem[]>(() => {
+    if (isMilkContext) return QUICK_FILTERS_MILK;
+    if (isWineContext) return QUICK_FILTERS_WINE;
+    if (isNoodlesContext) return QUICK_FILTERS_NOODLES;
+
+    const matchedCategories = new Set<string>(baseMatchedProducts.map((p) => p.category));
+    return [
+      ...QUICK_FILTERS_GENERAL.filter((item) => matchedCategories.has(item.id)),
+      ...QUICK_FILTERS_GENERAL.filter((item) => !matchedCategories.has(item.id)),
+    ];
+  }, [isMilkContext, isWineContext, isNoodlesContext, baseMatchedProducts]);
+
   const filteredAndSortedProducts = useMemo(() => {
     let list = [...baseMatchedProducts];
 
     if (activeQuickFilter) {
-      list = list.filter((p) => productMatchesFilterOption(p, activeQuickFilter));
+      const qf = quickFilters.find((item) => item.id === activeQuickFilter);
+      list = list.filter((p) =>
+        qf?.match ? qf.match(p) : productMatchesFilterOption(p, activeQuickFilter)
+      );
     }
 
     // Apply drawer filters (AND across groups, OR within a group)
@@ -190,7 +388,7 @@ export const SearchResultsPage: React.FC = () => {
     }
 
     return list;
-  }, [baseMatchedProducts, activeQuickFilter, selectedFilters, sortMode]);
+  }, [baseMatchedProducts, activeQuickFilter, quickFilters, selectedFilters, sortMode]);
 
   const youMayLikeProducts = useMemo(
     () =>
@@ -224,7 +422,6 @@ export const SearchResultsPage: React.FC = () => {
   }, [filteredAndSortedProducts.length]);
 
   const showFilterBar = baseMatchedProducts.length > 0;
-  const isMilkContext = searchQuery.toLowerCase().includes('milk');
 
   // Split products into left/right waterfall columns matching Figma 5923:73494 (infinite scroll)
   const expandedResults = useMemo(() => {
@@ -415,10 +612,10 @@ export const SearchResultsPage: React.FC = () => {
           </div>
         )}
 
-        {/* Quick Filter Visual Row (Figma 5923:49770) — 64x64 thumbnails strictly circular rounded-full across WE & MP */}
-        {showFilterBar && isMilkContext && (
+        {/* Quick Filter Visual Row (Figma 5923:49770) — Always visible whenever results exist (hidden only in no-results state) */}
+        {showFilterBar && (
           <div className="flex gap-[8px] overflow-x-auto no-scrollbar pt-[12px] px-[16px] pb-[4px]">
-            {QUICK_FILTERS.map((qf) => {
+            {quickFilters.map((qf) => {
               const selected = activeQuickFilter === qf.id;
               return (
                 <button

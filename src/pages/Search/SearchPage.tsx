@@ -10,9 +10,10 @@ import { useEffectiveTheme } from '../../theme/themeConfig';
 import { tc, useI18n } from '../../i18n/mpTc';
 
 const DISCOVER_TERMS = [
-  'Buy Cognac, Get 2 Bottles of Red or White Wine',
-  'Mooncake Offers',
+  'Wine',
+  'Noodles',
   'Milk',
+  'Buy Cognac, Get 2 Bottles of Red or White Wine',
   'Zespri Kiwifruit',
 ];
 
@@ -61,6 +62,7 @@ const TOP_MEAT_IDS = [
   'peppercorn-beef-burgers',
   'imported-ribeye-800g',
   'us-beef-blade',
+  'wagyu-ribeye-200g',
 ];
 
 export const SearchPage: React.FC = () => {
@@ -204,8 +206,8 @@ export const SearchPage: React.FC = () => {
               {searchHistory.map((term) => (
                 <FilterPill
                   key={term}
-                  label={term}
-                  onClick={() => submitSearch(term)}
+                  label={tc(term, isTc)}
+                  onClick={() => submitSearch(isTc ? tc(term, true) : term)}
                   className="min-w-[64px] font-normal"
                   style={{ backgroundColor: '#FFFFFF' }}
                 />
@@ -229,8 +231,8 @@ export const SearchPage: React.FC = () => {
             {DISCOVER_TERMS.map((term) => (
               <FilterPill
                 key={term}
-                label={term}
-                onClick={() => submitSearch(term)}
+                label={tc(term, isTc)}
+                onClick={() => submitSearch(isTc ? tc(term, true) : term)}
                 className="min-w-[64px] font-normal text-left"
                 style={{ backgroundColor: '#FFFFFF' }}
               />
@@ -308,7 +310,7 @@ export const SearchPage: React.FC = () => {
             </div>
           </section>
         ) : (
-          <section className="-mx-[12px] px-[12px] py-[12px] flex gap-[12px] overflow-x-auto no-scrollbar">
+          <section className="-mx-[12px] px-[12px] py-[12px] flex items-stretch gap-[12px] overflow-x-auto no-scrollbar">
             {/* Card 1: Trending picks */}
             <div
               className="w-[280px] shrink-0 rounded-[12px] border-2 border-white overflow-hidden relative flex flex-col"
@@ -401,25 +403,25 @@ export const SearchPage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex flex-col px-[4px] pb-[8px] relative z-10">
+              <div className="flex flex-col relative z-10">
                 {topMeatProducts.map((product) => (
                   <div
                     key={product.id}
                     onClick={() => navigate('pdp', product.id)}
-                    className="flex items-start gap-[8px] pt-[8px] pb-[4px] pl-[8px] pr-[4px] cursor-pointer active:bg-black/[0.02]"
+                    className="h-[88px] px-[12px] py-[8px] flex items-center gap-[8px] cursor-pointer active:bg-black/[0.02] transition-colors"
                   >
-                    <div className="w-[64px] h-[64px] rounded-[4px] bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden shrink-0 flex items-center justify-center">
                       <img
                         src={product.image}
                         alt={product.name}
                         className="w-full h-full object-contain"
                       />
                     </div>
-                    <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[76px]">
-                      <p className="text-[14px] leading-[20px] font-normal text-[#1A1A1A] line-clamp-2 pr-[4px]">
+                    <div className="flex-1 min-w-0 h-[72px] flex flex-col justify-between">
+                      <p className="text-[13px] leading-[18px] font-normal text-[#1A1A1A] line-clamp-2 pr-[4px]">
                         {tc(product.name, isTc)}
                       </p>
-                      <div className="relative flex items-end min-h-[32px] pt-[4px]">
+                      <div className="relative flex items-end min-h-[28px]">
                         <PriceBlock price={product.price} size="md" />
                         <ProductAddControl
                           productId={product.id}

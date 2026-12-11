@@ -265,4 +265,20 @@ export const COMMON_TC: Record<string, string> = {
   'Orders over $200': '買滿 $200 適用',
   'Orders over $400': '買滿 $400 適用',
   'Online orders over $500': '網購買滿 $500 適用',
+
+  // Search default terms & quick-filter category labels (Wave 20)
+  Wine: '酒',
+  Milk: '牛奶',
+  Beef: '牛肉',
+  'Zespri Kiwifruit': '佳沛奇異果',
+  'Red wine': '紅酒',
+  Champagne: '香檳',
+  Whisky: '威士忌',
+  Sake: '清酒',
+  'White wine': '白酒',
+  'Instant Noodles': '即食麵',
+  'Bowl Noodle': '碗麵',
+  'Case Deal': '原箱優惠',
+  'Hong Kong': '香港',
+  Pantry: '糧油雜貨',
 };

@@ -25,43 +25,62 @@ function isMotionBlocked(): boolean {
 
 function createFlake(width: number, height: number, scatterY: boolean): Snowflake {
   const depthRoll = Math.random();
-  const depth: 0 | 1 | 2 = depthRoll < 0.42 ? 0 : depthRoll < 0.78 ? 1 : 2;
+  const depth: 0 | 1 | 2 = depthRoll < 0.45 ? 0 : depthRoll < 0.8 ? 1 : 2;
 
   const radius =
     depth === 0
-      ? 1.2 + Math.random() * 0.6
+      ? 1.4 + Math.random() * 0.8
       : depth === 1
-        ? 1.8 + Math.random() * 0.7
-        : 2.5 + Math.random() * 0.9;
+        ? 2.2 + Math.random() * 1.1
+        : 3.1 + Math.random() * 1.3;
 
   const speedY =
     depth === 0
-      ? 0.35 + Math.random() * 0.18
+      ? 0.26 + Math.random() * 0.16
       : depth === 1
-        ? 0.52 + Math.random() * 0.22
-        : 0.72 + Math.random() * 0.23;
+        ? 0.4 + Math.random() * 0.18
+        : 0.56 + Math.random() * 0.18;
 
   const opacity =
     depth === 0
-      ? 0.28 + Math.random() * 0.2
+      ? 0.14 + Math.random() * 0.12
       : depth === 1
-        ? 0.45 + Math.random() * 0.22
-        : 0.62 + Math.random() * 0.2;
+        ? 0.22 + Math.random() * 0.15
+        : 0.32 + Math.random() * 0.17;
 
   return {
     x: Math.random() * Math.max(width, 1),
-    y: scatterY ? Math.random() * Math.max(height, 1) : -6 - Math.random() * 14,
+    y: scatterY ? Math.random() * Math.max(height, 1) : -8 - Math.random() * 16,
     radius,
     speedY,
-    swayAmp: 0.18 + depth * 0.12 + Math.random() * 0.15,
-    swayFreq: 0.012 + Math.random() * 0.014,
+    swayAmp: 0.16 + depth * 0.11 + Math.random() * 0.14,
+    swayFreq: 0.01 + Math.random() * 0.012,
     phase: Math.random() * Math.PI * 2,
     opacity,
     depth,
-    isStar: depth === 2 && Math.random() < 0.45,
+    isStar: depth === 2 && Math.random() < 0.4,
     rotation: Math.random() * Math.PI,
-    rotSpeed: (Math.random() - 0.5) * 0.012,
+    rotSpeed: (Math.random() - 0.5) * 0.01,
   };
+}
+
+function drawSoftFlake(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  opacity: number
+) {
+  const outerR = r * 1.85;
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, outerR);
+  grad.addColorStop(0, `rgba(255, 255, 255, ${opacity.toFixed(3)})`);
+  grad.addColorStop(0.42, `rgba(255, 255, 255, ${(opacity * 0.48).toFixed(3)})`);
+  grad.addColorStop(0.78, `rgba(255, 255, 255, ${(opacity * 0.12).toFixed(3)})`);
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, outerR, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function drawSixPointStar(
@@ -72,25 +91,42 @@ function drawSixPointStar(
   rotation: number,
   opacity: number
 ) {
+  // Subtle feathered aura behind the crystal
+  drawSoftFlake(ctx, x, y, r * 0.85, opacity * 0.45);
+
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotation);
-  ctx.strokeStyle = `rgba(255, 255, 255, ${opacity})`;
-  ctx.lineWidth = 0.85;
+  ctx.strokeStyle = `rgba(255, 255, 255, ${(opacity * 0.82).toFixed(3)})`;
+  ctx.lineWidth = 0.65;
   ctx.lineCap = 'round';
+  const arm = r * 1.15;
   for (let i = 0; i < 3; i++) {
     const angle = (i * Math.PI) / 3;
-    const dx = Math.cos(angle) * r * 1.15;
-    const dy = Math.sin(angle) * r * 1.15;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
     ctx.beginPath();
-    ctx.moveTo(-dx, -dy);
-    ctx.lineTo(dx, dy);
+    ctx.moveTo(-cos * arm, -sin * arm);
+    ctx.lineTo(cos * arm, sin * arm);
     ctx.stroke();
+
+    // Delicate crystalline side branches on both ends
+    if (r >= 3.4) {
+      const branchPos = arm * 0.62;
+      const branchLen = r * 0.34;
+      for (const dir of [-1, 1]) {
+        const bx = cos * branchPos * dir;
+        const by = sin * branchPos * dir;
+        for (const side of [-1, 1]) {
+          const bAngle = angle + (dir === -1 ? Math.PI : 0) + side * (Math.PI / 3.4);
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(bAngle) * branchLen, by + Math.sin(bAngle) * branchLen);
+          ctx.stroke();
+        }
+      }
+    }
   }
-  ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(opacity + 0.12, 0.9)})`;
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
-  ctx.fill();
   ctx.restore();
 }
 
@@ -178,16 +214,7 @@ export const HeroSnowfall: React.FC = () => {
         if (f.isStar) {
           drawSixPointStar(ctx, f.x, f.y, f.radius, f.rotation, f.opacity);
         } else {
-          if (f.depth >= 1) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${(f.opacity * 0.28).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.radius * 1.9, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-          ctx.fill();
+          drawSoftFlake(ctx, f.x, f.y, f.radius, f.opacity);
         }
       }
 

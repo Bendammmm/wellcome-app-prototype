@@ -720,7 +720,7 @@ export const useAppStore = create<AppState>()(
 
       toast: null,
       searchQuery: 'Milk',
-      searchHistory: ['Vitamins', 'Collagen peptides', 'Cocoa powder', 'Protein bars', 'Curcumin'],
+      searchHistory: ['Wine', 'Noodles', 'Milk', 'Beef', 'Zespri Kiwifruit'],
       authUser: INITIAL_SEED.authUser,
 
       navigate: (page, productId) => {
@@ -1510,7 +1510,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'wellcome-prototype-v2',
-      version: 2,
+      version: 3,
       migrate: (persistedState: unknown, version: number) => {
         const stateObj =
           typeof persistedState === 'object' && persistedState !== null
@@ -1524,6 +1524,24 @@ export const useAppStore = create<AppState>()(
           normalizedBase.appTheme = 'mp-opt1';
         } else if (stateObj.appTheme === 'mp-before-tc') {
           normalizedBase.appTheme = 'mp-opt1-tc';
+        }
+        if (version < 3) {
+          const prevHistory = Array.isArray(stateObj.searchHistory)
+            ? (stateObj.searchHistory as string[])
+            : [];
+          const hasLegacyDefault =
+            prevHistory.length === 0 ||
+            prevHistory.includes('Vitamins') ||
+            prevHistory.includes('Collagen peptides');
+          if (hasLegacyDefault) {
+            normalizedBase.searchHistory = [
+              'Wine',
+              'Noodles',
+              'Milk',
+              'Beef',
+              'Zespri Kiwifruit',
+            ];
+          }
         }
         if (version < 2) {
           let hasExplicitNonEmptyUrlSeed = false;
