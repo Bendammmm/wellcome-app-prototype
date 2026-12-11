@@ -7,6 +7,7 @@ import type {
   BrandId,
   CartItem,
   CartPromoEvaluation,
+  CollectionLandingId,
   Coupon,
   DesignVariant,
   FeedbackRecord,
@@ -199,6 +200,9 @@ interface AppState {
   activePage: RoutePage;
   activeProductId: string;
   activeRecipeId: string;
+  activeCollectionId: CollectionLandingId;
+  activeLandingCouponId: string;
+  orderListInitialTab: 'All' | 'To Pay' | 'To Ship' | 'To Receive' | 'To Review';
   activePromoGroupFilter: PromoGroupId | null;
   activeOrderId: string | null;
   activeRefundCaseNumber: string | null;
@@ -247,6 +251,9 @@ interface AppState {
   navigate: (page: RoutePage, productId?: string) => void;
   goBack: () => void;
   openRecipeDetail: (recipeId: string) => void;
+  openCollection: (collectionId: CollectionLandingId) => void;
+  openCouponLanding: (couponId: string) => void;
+  openOrderListTab: (tab: 'All' | 'To Pay' | 'To Ship' | 'To Receive' | 'To Review') => void;
   addAllRecipeItemsToCart: (recipeId: string) => number;
   setActivePromoGroupFilter: (promoGroupId: PromoGroupId | null) => void;
   openSmartTipsForPromo: (promoGroupId: PromoGroupId | null) => void;
@@ -671,6 +678,9 @@ export const useAppStore = create<AppState>()(
       activePage: 'home',
       activeProductId: 'belena-shiraz',
       activeRecipeId: 'grilled-chicken-avocado-salad',
+      activeCollectionId: 'recommended',
+      activeLandingCouponId: 'cp-we-30',
+      orderListInitialTab: 'All',
       activePromoGroupFilter: null,
       activeOrderId: INITIAL_SEED.activeOrderId,
       activeRefundCaseNumber: INITIAL_SEED.activeRefundCaseNumber,
@@ -792,6 +802,21 @@ export const useAppStore = create<AppState>()(
       openRecipeDetail: (recipeId) => {
         set({ activeRecipeId: recipeId });
         get().navigate('recipes-detail');
+      },
+
+      openCollection: (collectionId) => {
+        set({ activeCollectionId: collectionId });
+        get().navigate('collection');
+      },
+
+      openCouponLanding: (couponId) => {
+        set({ activeLandingCouponId: couponId });
+        get().navigate('coupon-landing');
+      },
+
+      openOrderListTab: (tab) => {
+        set({ orderListInitialTab: tab });
+        get().navigate('order-list');
       },
 
       addAllRecipeItemsToCart: (recipeId) => {

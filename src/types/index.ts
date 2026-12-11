@@ -37,9 +37,21 @@ export type RoutePage =
   | 'refund-success'
   | 'feedback'
   | 'pre-order'
+  | 'fresh-preorder'
+  | 'collection'
+  | 'coupon-landing'
   | 'recipes-list'
   | 'recipes-detail'
   | 'ui-kit';
+
+export type CollectionLandingId =
+  | 'recommended'
+  | 'flash-deals'
+  | 'todays-deal'
+  | 'new'
+  | 'signature'
+  | 'buy-again'
+  | 'top-sales';
 
 export interface AuthUser {
   method: 'phone' | 'google' | 'apple';
