@@ -89,34 +89,94 @@ type FeedTabId = (typeof FEED_TABS)[number]['id'];
 
 interface WaterfallPosterItem {
   id: string;
+  eyebrowEn: string;
+  eyebrowTc: string;
+  titleEn: string;
+  titleTc: string;
+  badgeEn: string;
+  badgeTc: string;
+  ctaEn: string;
+  ctaTc: string;
+  bgStyle: string;
+  titleColor: string;
+  badgeBg: string;
+  badgeColor: string;
   img: string;
-  alt: string;
+  secondaryImg?: string;
   promoGroupId?: PromoGroupId;
   pdpId?: string;
 }
 
 const WATERFALL_POSTERS: WaterfallPosterItem[] = [
   {
-    id: 'poster-maxims-mooncake',
-    img: '/assets/figma/home-v2/poster-maxims-mooncake.png',
-    alt: "Maxim's Mooncake Voucher Special Offer",
+    id: 'poster-winter-feast',
+    eyebrowEn: 'WINTER SOLSTICE',
+    eyebrowTc: '冬至團圓精選',
+    titleEn: 'Festive\nGifting',
+    titleTc: '冬至禮遇\n節慶精選',
+    badgeEn: 'Up to 24% Off',
+    badgeTc: '低至 76 折',
+    ctaEn: 'Explore',
+    ctaTc: '立即探索',
+    bgStyle: 'linear-gradient(165deg, #F6E4CE 0%, #EBD0B3 52%, #DFBC99 100%)',
+    titleColor: '#4A2511',
+    badgeBg: '#9B1C24',
+    badgeColor: '#FFFFFF',
+    img: '/assets/figma/home-v2/prod-amaou-strawberries.png',
+    secondaryImg: '/assets/figma/home-v2/prod-shine-muscat.png',
   },
   {
     id: 'poster-fruit',
-    img: '/assets/figma/banners/waterfall_fruit_deals.png',
-    alt: 'Fresh FruitFest 2 For 20% Off',
+    eyebrowEn: 'SEASONAL HARVEST',
+    eyebrowTc: '時令鮮果節',
+    titleEn: 'Fresh\nFruitFest',
+    titleTc: '鮮果巡禮\n時令直送',
+    badgeEn: '2 For 20% Off',
+    badgeTc: '任選 2 件 8 折',
+    ctaEn: 'Shop Now',
+    ctaTc: '立即選購',
+    bgStyle: 'linear-gradient(165deg, #F7F5EA 0%, #E7F2E6 55%, #D5E8D5 100%)',
+    titleColor: '#1E4620',
+    badgeBg: '#E40032',
+    badgeColor: '#FFFFFF',
+    img: ASSETS.fujiApple,
+    secondaryImg: ASSETS.kiwi,
     promoGroupId: '2-for-20-off',
   },
   {
     id: 'poster-wine',
-    img: '/assets/figma/banners/waterfall_wine_deals.png',
-    alt: 'Cellar Specials Top Wine Picks',
+    eyebrowEn: 'SOMMELIER PICKS',
+    eyebrowTc: '醇酒佳釀精選',
+    titleEn: 'Cellar\nSpecials',
+    titleTc: '酒窖精選\n紅白佳釀',
+    badgeEn: 'Top Wine Picks',
+    badgeTc: '精選美酒優惠',
+    ctaEn: 'Discover',
+    ctaTc: '探索佳釀',
+    bgStyle: 'linear-gradient(165deg, #F8F3EE 0%, #EDE2DC 55%, #E2D1C9 100%)',
+    titleColor: '#4A1822',
+    badgeBg: '#5C1A29',
+    badgeColor: '#F6E6D4',
+    img: ASSETS.wineBottleClean,
+    secondaryImg: ASSETS.eminaCheese,
     pdpId: 'belena-shiraz',
   },
   {
     id: 'poster-member',
-    img: BANNERS.weeklyDeals2,
-    alt: 'Member Specials Save 30%',
+    eyebrowEn: 'YUU EXCLUSIVE',
+    eyebrowTc: 'yuu 會員專享',
+    titleEn: 'Member\nSpecials',
+    titleTc: '會員狂賞\n限時立減',
+    badgeEn: 'Save Up to 30%',
+    badgeTc: '高達 7 折優惠',
+    ctaEn: 'View Deals',
+    ctaTc: '查看優惠',
+    bgStyle: 'linear-gradient(165deg, #FFF5F6 0%, #FFE4E8 55%, #FAD0D7 100%)',
+    titleColor: '#8A0F24',
+    badgeBg: '#E40032',
+    badgeColor: '#FFFFFF',
+    img: ASSETS.wagyuRibeye,
+    secondaryImg: ASSETS.atlanticSalmon,
   },
 ];
 
@@ -368,13 +428,6 @@ export const HomePage: React.FC = () => {
     if (!el || el.clientWidth === 0) return;
     const idx = Math.round(el.scrollLeft / el.clientWidth);
     setPosterSlide(Math.min(WATERFALL_POSTERS.length - 1, Math.max(0, idx)));
-  };
-
-  const scrollToPoster = (idx: number) => {
-    const el = posterTrackRef.current;
-    if (!el) return;
-    el.scrollTo({ left: idx * el.clientWidth, behavior: 'smooth' });
-    setPosterSlide(idx);
   };
 
   const currentAddr =
@@ -1303,32 +1356,61 @@ export const HomePage: React.FC = () => {
                                   navigate('smart-tips');
                                 }
                               }}
-                              className="w-full shrink-0 snap-center block active:opacity-95"
+                              style={{ background: poster.bgStyle }}
+                              className="relative w-full aspect-[184/256] shrink-0 snap-center flex flex-col justify-between p-[14px] text-left overflow-hidden active:opacity-95"
                             >
-                              <img
-                                src={poster.img}
-                                alt={poster.alt}
-                                className="w-full aspect-[184/256] object-cover block"
-                              />
+                              <div className="relative z-10 flex flex-col items-start gap-[5px]">
+                                <span
+                                  className="text-[9px] leading-[12px] font-bold tracking-[0.12em] uppercase opacity-75"
+                                  style={{ color: poster.titleColor }}
+                                >
+                                  {isTc ? poster.eyebrowTc : poster.eyebrowEn}
+                                </span>
+                                <h3
+                                  className="text-[20px] leading-[23px] font-extrabold tracking-[-0.02em] whitespace-pre-line"
+                                  style={{ color: poster.titleColor }}
+                                >
+                                  {isTc ? poster.titleTc : poster.titleEn}
+                                </h3>
+                                <span
+                                  className="mt-[2px] inline-flex items-center px-[8px] py-[2px] rounded-full text-[10px] leading-[14px] font-bold shadow-xs"
+                                  style={{
+                                    backgroundColor: poster.badgeBg,
+                                    color: poster.badgeColor,
+                                  }}
+                                >
+                                  {isTc ? poster.badgeTc : poster.badgeEn}
+                                </span>
+                              </div>
+
+                              <div className="relative flex-1 w-full flex items-end justify-center pt-[6px] pb-[18px]">
+                                {poster.secondaryImg && (
+                                  <img
+                                    src={poster.secondaryImg}
+                                    alt=""
+                                    className="w-[62px] h-[62px] object-contain rounded-[8px] bg-white/85 p-[4px] shadow-[0_6px_14px_rgba(0,0,0,0.10)] -mr-[14px] mb-[2px] -rotate-6"
+                                  />
+                                )}
+                                <img
+                                  src={poster.img}
+                                  alt={isTc ? poster.titleTc : poster.titleEn}
+                                  className="relative z-10 w-[86px] h-[86px] object-contain rounded-[10px] bg-white/95 p-[6px] shadow-[0_8px_18px_rgba(0,0,0,0.14)] rotate-3"
+                                />
+                              </div>
+
+                              <span
+                                className="relative z-10 self-start inline-flex items-center gap-[3px] h-[22px] px-[10px] rounded-full bg-white/90 text-[10px] leading-[14px] font-bold shadow-xs"
+                                style={{ color: poster.titleColor }}
+                              >
+                                <span>{isTc ? poster.ctaTc : poster.ctaEn}</span>
+                                <BrandIcon name="chevron-right" size={10} color={poster.titleColor} />
+                              </span>
                             </button>
                           ))}
                         </div>
-                        <span className="pointer-events-none absolute bottom-[6px] right-[6px] h-[25px] min-w-[46px] px-[10px] rounded-full bg-[#3A2715] text-white text-[11px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums shadow-xs">
+                        <span className="pointer-events-none absolute bottom-[8px] right-[8px] z-20 h-[20px] min-w-[34px] px-[8px] rounded-full bg-black/50 backdrop-blur-[2px] text-white text-[10px] leading-[14px] font-medium inline-flex items-center justify-center tabular-nums">
                           {posterSlide + 1}/{WATERFALL_POSTERS.length}
                         </span>
-                      </div>
-                      <div className="h-[20px] bg-white flex items-center justify-center gap-[5px]">
-                        {WATERFALL_POSTERS.map((poster, idx) => (
-                          <button
-                            key={poster.id}
-                            type="button"
-                            aria-label={`Poster ${idx + 1}`}
-                            onClick={() => scrollToPoster(idx)}
-                            className={`h-[4px] rounded-full transition-all ${
-                              posterSlide === idx ? 'w-[14px] bg-[#E40032]' : 'w-[5px] bg-[#D9D9D9]'
-                            }`}
-                          />
-                        ))}
                       </div>
                     </div>
 

@@ -67,11 +67,13 @@ export const ThresholdProgressBar: React.FC<ThresholdProgressBarProps> = ({
   const borderColor = 'var(--color-threshold-border)';
   const iconColor = 'var(--color-threshold-icon)';
 
-  const eligibleCoupon = couponId
-    ? coupons.find((c) => c.id === couponId && !c.claimed)
-    : coupons.find(
-        (c) => !c.claimed && subtotalAfterPromo > 0 && subtotalAfterPromo >= c.minSpend
-      );
+  const eligibleCoupon = !hasFreeDelivery
+    ? undefined
+    : couponId
+      ? coupons.find((c) => c.id === couponId && !c.claimed)
+      : coupons.find(
+          (c) => !c.claimed && subtotalAfterPromo > 0 && subtotalAfterPromo >= c.minSpend
+        );
 
   const resolvedActionMode: 'add-more' | 'get-coupon' | 'none' =
     actionMode ??

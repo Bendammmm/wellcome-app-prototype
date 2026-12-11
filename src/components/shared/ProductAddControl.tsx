@@ -111,7 +111,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
             }}
           >
             <BrandIcon name="plus" size={14} color={mpGold} />
-            <span>{tc('Add', isTc)}</span>
+            <span>{isTc ? '加購' : 'Add'}</span>
           </button>
         );
       }
@@ -136,7 +136,7 @@ export const ProductAddControl: React.FC<ProductAddControlProps> = ({
           }}
         >
           <BrandIcon name="plus" size={13} color={mpBaselineColor} />
-          <span>{tc('Add', isTc)}</span>
+          <span>{isTc ? '加購' : 'Add'}</span>
         </button>
       );
     }

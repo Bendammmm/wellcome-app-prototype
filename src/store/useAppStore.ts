@@ -894,7 +894,7 @@ export const useAppStore = create<AppState>()(
         );
       },
 
-      addToCart: (productId, qty = 1, variantId, silent = false) => {
+      addToCart: (productId, qty = 1, variantId, _silent = false) => {
         const product = getProductById(productId);
         const resolvedVariantId = variantId ?? product.variants?.[0]?.id;
         const key = `${productId}::${resolvedVariantId || 'default'}`;
@@ -922,10 +922,6 @@ export const useAppStore = create<AppState>()(
             ],
           };
         });
-
-        if (!silent) {
-          get().showToast(`Added to cart`);
-        }
       },
 
       setCartItemQty: (key, qty) => {

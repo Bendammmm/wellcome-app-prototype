@@ -240,15 +240,15 @@ export const CartPage: React.FC = () => {
     }
   }, [leadTimeDrawerOpen, extraLeadTimeItems.length]);
 
-  // Eligible unclaimed coupon for in-place `[Get Coupon]` on ThresholdProgressBar
+  // Eligible unclaimed coupon for in-place `[Get Coupon]` on ThresholdProgressBar (only after Step 2 free delivery)
   const bestEligibleUnclaimedCoupon = useMemo(() => {
-    if (pricing.subtotalAfterPromo <= 0) return undefined;
+    if (!pricing.hasFreeDelivery || pricing.subtotalAfterPromo <= 0) return undefined;
     const eligible = coupons.filter(
       (c) => !c.claimed && !c.expired && pricing.subtotalAfterPromo >= c.minSpend
     );
     if (eligible.length === 0) return undefined;
     return [...eligible].sort((a, b) => b.amount - a.amount)[0];
-  }, [coupons, pricing.subtotalAfterPromo]);
+  }, [coupons, pricing.hasFreeDelivery, pricing.subtotalAfterPromo]);
 
   const availableCouponsCount = useMemo(
     () =>
@@ -755,8 +755,8 @@ export const CartPage: React.FC = () => {
               </section>
             )}
 
-            {/* Configurable Redeem Module */}
-            {redeemVisible && (
+            {/* Configurable Redeem Module (WE only — hidden on MP) */}
+            {redeemVisible && !t.isMp && (
               <section
                 className={`bg-card ${
                   t.isMp ? 'px-[16px] py-[12px] rounded-none' : 'p-[12px] rounded-[12px]'

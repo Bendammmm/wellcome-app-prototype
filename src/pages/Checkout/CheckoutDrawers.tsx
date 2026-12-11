@@ -102,6 +102,12 @@ export const TimeSlotDrawer: React.FC<TimeSlotDrawerProps> = ({
                   : 'border border-[#808080] text-[#666666]'
               }`}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-[5px] right-[5px] w-[7px] h-[7px] rounded-full bg-[#2C8232]"
+                />
+              )}
               <span className="text-[12px] leading-[16px] font-semibold">
                 {t(date.weekday)}
               </span>

@@ -309,29 +309,41 @@ export const DeliveryAddressDrawer: React.FC<DeliveryAddressDrawerProps> = ({
                 />
               </div>
             </div>
+
+            {formMode.editingId && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idToRemove = formMode.editingId!;
+                    handleRemove(idToRemove);
+                    setFormMode(null);
+                  }}
+                  className="w-full h-[42px] rounded-btn border border-[var(--color-border-default)] bg-card text-[14px] font-semibold text-[#CC2B1E] active:bg-black/5 transition-colors"
+                >
+                  {isTc ? '刪除此地址' : 'Remove this address'}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <>
             {/* Top Action Subtitle Bar */}
             <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between shrink-0">
-              <span className="text-[14px] leading-[20px] font-bold text-[#1A1A1A]">
+              <span className="text-[13px] font-medium text-[var(--color-text-secondary)]">
                 {i18n('Select delivery address')}
               </span>
               <button
                 type="button"
                 onClick={openAddForm}
-                className="inline-flex items-center gap-1 text-[14px] leading-[20px] font-semibold text-brand active:opacity-75"
+                className="inline-flex items-center gap-[4px] text-[13px] font-medium text-[var(--color-text-muted)] active:opacity-75"
               >
-                <BrandIcon
-                  name="plus"
-                  size={16}
-                  color="var(--color-brand-primary)"
-                />
-                <span>{i18n('Add address')}</span>
+                <BrandIcon name="plus" size={14} />
+                <span>{i18n('Add')}</span>
               </button>
             </div>
 
-            {/* Scrollable Address Card List */}
+            {/* Scrollable Address Card List (1:1 aligned with Home FulfillmentSheet) */}
             <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4 space-y-3">
               {addresses.map((addr) => {
                 const active = draftAddressId === addr.id;
@@ -339,61 +351,63 @@ export const DeliveryAddressDrawer: React.FC<DeliveryAddressDrawerProps> = ({
                   <div
                     key={addr.id}
                     onClick={() => setDraftAddressId(addr.id)}
-                    className={`rounded-card p-[14px] border transition-colors cursor-pointer flex items-start gap-3 ${
-                      active
-                        ? 'border-[var(--color-brand-primary)] bg-brand-50'
-                        : 'border-[var(--color-border-default)] bg-card'
-                    }`}
+                    className="rounded-lg-token p-3.5 border transition-colors cursor-pointer flex items-start gap-3 bg-[#FFFFFF]"
+                    style={{
+                      borderColor: active
+                        ? 'var(--color-brand-primary)'
+                        : 'var(--color-border-default)',
+                      backgroundColor: '#FFFFFF',
+                    }}
                   >
-                    <BrandIcon
-                      name={active ? 'radio-checked' : 'radio-blank'}
-                      size={22}
-                      color={
-                        active
-                          ? 'var(--color-brand-primary)'
-                          : 'var(--color-icon-placeholder)'
-                      }
-                      className="mt-0.5 shrink-0"
-                    />
+                    <div className="pt-[1px] shrink-0">
+                      <BrandIcon
+                        name={active ? 'radio-checked' : 'radio-blank'}
+                        size={22}
+                        color={
+                          active
+                            ? 'var(--color-brand-primary)'
+                            : 'var(--color-icon-placeholder)'
+                        }
+                      />
+                    </div>
 
                     <div className="flex-1 min-w-0">
-                      <p className="text-[15px] leading-[22px] font-bold font-sans text-[#1A1A1A] line-clamp-2">
-                        {addr.tag
-                          ? `${formatAddressTag(addr.tag, isTc)} · ${i18n(addr.title)}`
-                          : i18n(addr.title)}
-                      </p>
-
-                      <p className="text-[13px] leading-[19px] text-[#3D3D3D] mt-1">
+                      <div className="flex items-start gap-1.5">
+                        {addr.tag && (
+                          <span
+                            className="mt-[3px] text-[10px] font-semibold border rounded-sm-token px-1.5 py-[0.5px] leading-[14px] shrink-0"
+                            style={{
+                              color: 'var(--color-brand-primary)',
+                              borderColor: 'var(--color-brand-primary)',
+                              backgroundColor: '#FFFFFF',
+                            }}
+                          >
+                            {formatAddressTag(addr.tag, isTc)}
+                          </span>
+                        )}
+                        <p className="text-[16px] leading-[24px] font-bold text-[var(--color-text-primary)] line-clamp-2">
+                          {i18n(addr.title)}
+                        </p>
+                      </div>
+                      <p className="text-[13px] text-[var(--color-text-secondary)] mt-1 leading-[18px]">
                         {i18n(addr.address)}
                       </p>
-
-                      <p className="text-[13px] leading-[18px] text-[#666666] mt-1 tabular-nums">
-                        {i18n(addr.recipient)} &nbsp;{addr.phone}
+                      <p className="text-[12px] text-[var(--color-text-placeholder)] mt-1 tabular-nums">
+                        {i18n(addr.recipient)} &nbsp; {addr.phone}
                       </p>
-
-                      <div className="mt-2 flex items-center justify-end gap-4">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditForm(addr);
-                          }}
-                          className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A] underline active:opacity-70"
-                        >
-                          {i18n('Edit')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemove(addr.id);
-                          }}
-                          className="text-[12px] leading-[16px] font-semibold text-[#1A1A1A] underline active:opacity-70"
-                        >
-                          {isTc ? '刪除' : 'Remove'}
-                        </button>
-                      </div>
                     </div>
+
+                    <button
+                      type="button"
+                      aria-label="Edit address"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openEditForm(addr);
+                      }}
+                      className="w-[28px] h-[28px] flex items-center justify-center shrink-0 text-[var(--color-icon-secondary)] active:opacity-70"
+                    >
+                      <BrandIcon name="edit" size={20} />
+                    </button>
                   </div>
                 );
               })}

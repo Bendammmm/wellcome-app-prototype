@@ -249,7 +249,7 @@ export const CouponTicketCard: React.FC<CouponTicketCardProps> = ({
             className="flex-1 min-w-0 text-[12px] leading-[16px]"
             style={{ color: descriptionTextColor }}
           >
-            <p className={expanded ? '' : 'line-clamp-2'}>{summaryText}</p>
+            <p className={expanded ? '' : 'line-clamp-1'}>{summaryText}</p>
             {expanded && detailText && (
               <p className="mt-[6px] pt-[6px] border-t border-dashed border-[#E8E8E8] text-[11px] leading-[16px] whitespace-pre-line">
                 {detailText}
